@@ -1,5 +1,6 @@
 // data/ 의 가장 새 주를 읽어 dist/ 에 정적 페이지를 만든다.
 import { mkdir, readFile, writeFile, readdir, cp, rm } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { scene } from './scene.mjs';
 
 const DATA = process.env.DATA_DIR ?? 'data';
@@ -52,8 +53,8 @@ const tool = (motion) => `<section class="tool" data-motion="${motion}" data-sta
 <fieldset class="pick"><legend>들이려는 기구</legend>${Object.entries(MOTIONS).map(([k, m]) => `<label><input type="radio" name="m" value="${k}"${k === motion ? ' checked' : ''}><span>${m.gear}</span></label>`).join('')}</fieldset>
 <p id="how" class="how"></p>
 <button id="go" class="go" type="button">폰을 바닥에 놓고 재기</button>
-<p id="note" class="note">움직임 센서의 값은 이 폰 안에서만 쓰고 보내지 않습니다.</p>
-<div id="desk" class="desk" hidden><div id="qr"></div><p>이 화면에는 움직임 센서가 없습니다. 폰으로 QR을 찍어 여세요. 어떤 식인지 먼저 보려면 <button id="try" type="button">연습으로 해 보기</button> 스페이스바나 화면 두드리기가 발구름을 대신합니다.</p></div>
+<p id="note" class="note">마이크로는 크기만 잽니다. 녹음하거나 보내지 않습니다.</p>
+<div id="desk" class="desk" hidden><div id="qr"></div><p>바닥에 놓을 수 있는 폰에서 잽니다. QR을 찍어 여세요. 어떤 식인지 먼저 보려면 <button id="try" type="button">연습으로 해 보기</button> 스페이스바나 화면 두드리기가 발구름을 대신합니다.</p></div>
 <div id="out" class="out" hidden>
 <p id="big" class="big"></p><p id="say" class="say"></p>
 <div class="bar" aria-hidden="true"><i id="b0"></i><i id="b1"></i><i id="b2"></i></div>
@@ -64,7 +65,7 @@ const tool = (motion) => `<section class="tool" data-motion="${motion}" data-sta
 </div></section>`;
 
 const limits = `<section class="limits"><h2>이 숫자가 말하는 것과 말하지 않는 것</h2>
-<p>폰은 바닥의 떨림을 재고, 내 걸음과 견줍니다. 아랫집에서 들리는 소리(dB)를 재는 것은 아닙니다. 천장 구조, 바닥 두께, 폰을 놓은 자리에 따라 달라지니 같은 자리에서 잰 값끼리만 견주세요. 걸음의 1.4배까지를 밤, 3.2배까지를 저녁, 그보다 크면 낮으로 나눈 것은 이 사이트가 정한 눈금입니다.</p>
+<p>폰 마이크로 바닥에서 울리는 낮은 소리(30~200Hz)를 듣고, 내 걸음과 견줍니다. 아랫집에서 들리는 소리(dB)를 재는 것은 아닙니다. 천장 구조, 바닥 두께, 폰을 놓은 자리에 따라 달라지니 같은 자리에서 잰 값끼리만 견주세요. 걸음의 1.4배까지를 밤, 3.2배까지를 저녁, 그보다 크면 낮으로 나눈 것은 이 사이트가 정한 눈금입니다.</p>
 <p>법에서 정한 층간소음 기준은 뛰거나 걷는 소리일 때 1분 평균 낮 39dB, 밤 34dB입니다. 밤은 22시부터 6시까지입니다. 이 기준은 아랫집에서 소음계로 잽니다. <a href="https://www.easylaw.go.kr/CSA/template/hwp/csm/1890/2-1-1-5/parsed/content.view.html">생활법령정보에서 기준 보기</a></p>
 <p>추천 이름은 AI가 답에 적은 것이고 품질이나 판매 순위가 아닙니다. 협찬과 광고는 없습니다.</p></section>`;
 
@@ -75,13 +76,15 @@ function page({ path, title, desc, h1, body, og }) {
 <meta property="og:type" content="website"><meta property="og:title" content="${h(title)}"><meta property="og:description" content="${h(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${ORIGIN}${ROOT}og/${og}.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#e2c48d"><link rel="icon" href="${ROOT}icon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&display=swap">
-<link rel="stylesheet" href="${ROOT}style.css"></head><body data-root="${ROOT}">
+<link rel="stylesheet" href="${ROOT}style.css?v=${stamp}"></head><body data-root="${ROOT}">
 <header><a class="logo" href="${ROOT}">쿵</a><nav>${Object.values(MOTIONS).map((m) => `<a href="${ROOT}${m.path}/"${path === m.path + '/' ? ' aria-current="page"' : ''}>${m.gear}</a>`).join('')}</nav></header>
 <main><h1>${h1}</h1>${body}</main>
 <footer><p>데이터 출처: GenRank.com (<a href="${GR}/c/${week.category}">홈트레이닝 및 피트니스 기구</a>, ${measured})</p><p>매주 새 측정이 나오면 저절로 바뀝니다.</p></footer>
-<script type="application/json" id="motions">${JSON.stringify(MOTIONS)}</script><script type="module" src="${ROOT}app.mjs"></script></body></html>`;
+<script type="application/json" id="motions">${JSON.stringify(MOTIONS)}</script><script type="module" src="${ROOT}app.mjs?v=${stamp}"></script></body></html>`;
 }
 
+// 파일 내용이 바뀌면 주소도 바뀌게 해서, 폰에 남은 옛 파일과 섞이지 않게 한다
+const js = await readFile('site/app.mjs', 'utf8'), stamp = createHash('sha1').update(js + await readFile('site/meter.mjs', 'utf8') + await readFile('site/style.css', 'utf8')).digest('hex').slice(0, 8);
 const pages = [];
 const top = Object.keys(MOTIONS);
 pages.push(page({ path: '', og: 'home', title: '쿵: 홈트 기구 사기 전, 우리 집 바닥부터 재 보기', desc: `폰을 바닥에 놓고 열 번 뛰면 내 걸음의 몇 배로 울리는지 알려 줍니다. AI가 추천한 러닝머신, 실내 자전거, 덤벨, 매트를 밤에 써도 될지 사기 전에 봅니다.`,
@@ -99,6 +102,7 @@ for (const e of ents.values()) { const k = e.in.find((x) => x.q.motion !== 'any'
 
 await rm('dist', { recursive: true, force: true });
 await cp('site', 'dist', { recursive: true });
+await writeFile('dist/app.mjs', js.replace('./meter.mjs', `./meter.mjs?v=${stamp}`));
 const paths = [];
 for (const html of pages) { const p = html.match(/rel="canonical" href="([^"]+)"/)[1].slice((ORIGIN + ROOT).length); paths.push(p); const dir = 'dist/' + decodeURIComponent(p); await mkdir(dir, { recursive: true }); await writeFile(dir + 'index.html', html); }
 await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map((p) => `<url><loc>${ORIGIN}${ROOT}${p}</loc><lastmod>${week.week_start}</lastmod></url>`).join('')}</urlset>`);

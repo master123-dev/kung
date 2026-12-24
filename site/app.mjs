@@ -1,4 +1,4 @@
-import { Meter, lying, compare, times } from './meter.mjs';
+import { Meter, compare, times } from './meter.mjs';
 
 const $ = (id) => document.getElementById(id);
 const tool = document.querySelector('.tool');
@@ -29,13 +29,33 @@ function start() {
   }
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  // --- 센서와 연습용 떨림
-  let feed = null, pose = null, seen = 0;
-  function onMotion(e) { const a = e.accelerationIncludingGravity; if (!a || a.x == null) return; seen++; pose = [a.x, a.y, a.z]; take(performance.now(), a.x, a.y, a.z); }
-  function take(t, x, y, z) { if (!meter) return; const m = meter.push(t, x, y, z); env = Math.max(env * 0.86, m); if (m > 0.05) kick = Math.max(kick, Math.min(1, m / 1.2)); }
+  // --- 마이크와 연습용 소리
+  let feed = null, mic = null, unit = 0, loud = 0, evened = false;
+  function take(v) {
+    if (!meter) return;
+    meter.push(performance.now(), v);
+    const m = meter.floor && v > meter.gate ? (0.3 * v) / (unit || meter.floor * 12) : 0;
+    env = Math.max(env * 0.86, Math.min(2, m)); if (m > 0.05) kick = Math.max(kick, Math.min(1, m / 1.2));
+  }
+  async function listen() {
+    mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    evened = mic.getAudioTracks()[0].getSettings?.().autoGainControl === true;
+    await audio.resume();
+    const src = audio.createMediaStreamSource(mic), raw = audio.createAnalyser(), low = audio.createAnalyser();
+    const hp = audio.createBiquadFilter(), lp = audio.createBiquadFilter(), lp2 = audio.createBiquadFilter();
+    hp.type = 'highpass'; hp.frequency.value = 30; lp.type = lp2.type = 'lowpass'; lp.frequency.value = lp2.frequency.value = 200;
+    raw.fftSize = low.fftSize = 2048; src.connect(raw); src.connect(hp).connect(lp).connect(lp2).connect(low);
+    const a = new Float32Array(2048), r = new Float32Array(2048);
+    feed = setInterval(() => {
+      low.getFloatTimeDomainData(a); raw.getFloatTimeDomainData(r);
+      let e = 0, top = 0; for (let i = 0; i < 2048; i++) { e += a[i] * a[i]; if (Math.abs(r[i]) > top) top = Math.abs(r[i]); }
+      if (top > 0.985) loud++;
+      take(Math.sqrt(e / 2048));
+    }, 20);
+  }
   let thump = 0;
   const soft = { run: 1, pedal: 0.35, drop: 1.4, jump: 1.8 };
-  function fake() { const t = performance.now(); const n = () => (Math.random() - 0.5) * 0.02; thump *= 0.8; take(t, n(), n(), 9.81 + n() + thump * Math.sin(t / 9)); }
+  function fake() { thump *= 0.8; take(0.001 + Math.random() * 0.0004 + thump * 0.05); }
   const stomp = (e) => { if (!practice || !busy) return; if (e.type === 'keydown') { if (e.code !== 'Space' || e.repeat) return; e.preventDefault(); } const s = tool.dataset.state; if (s !== 'walk' && s !== 'move') return; thump = s === 'walk' ? 0.4 : (run === 2 ? 0.55 : 1) * soft[motion]; };
   addEventListener('keydown', stomp); tool.querySelector('.stage').addEventListener('pointerdown', stomp);
 
@@ -67,50 +87,37 @@ function start() {
   }
 
   const fail = (msg) => { busy = false; state('idle'); live(''); $('note').hidden = false; $('note').textContent = msg; $('note').classList.add('bad'); $('go').hidden = false; stopFeed(); };
-  function stopFeed() { removeEventListener('devicemotion', onMotion); clearInterval(feed); feed = null; meter = null; lock?.release?.().catch(() => {}); lock = null; }
-
-  async function sensor() {
-    if (practice) { feed = setInterval(fake, 16); return true; }
-    if (typeof DeviceMotionEvent === 'undefined') return false;
-    if (typeof DeviceMotionEvent.requestPermission === 'function') {
-      const p = await DeviceMotionEvent.requestPermission().catch(() => 'denied');
-      if (p !== 'granted') throw new Error('denied');
-    }
-    seen = 0; addEventListener('devicemotion', onMotion);
-    for (let i = 0; i < 12 && seen < 3; i++) await wait(100);
-    return seen >= 3;
-  }
+  function stopFeed() { clearInterval(feed); feed = null; meter = null; mic?.getTracks().forEach((t) => t.stop()); mic = null; lock?.release?.().catch(() => {}); lock = null; }
 
   async function measure() {
     if (busy) return; busy = true;
     $('note').hidden = false; $('note').classList.remove('bad'); $('go').hidden = true; $('out').hidden = true; $('desk').hidden = true;
     try { audio ??= new (window.AudioContext ?? window.webkitAudioContext)(); audio.resume(); } catch { /* 소리 없이 진행 */ }
     try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch { /* 음성 없음 */ }
-    meter = new Meter();
-    let ok; try { ok = await sensor(); } catch { return fail('움직임 센서를 쓰도록 허용되지 않았습니다. 이 창을 완전히 닫았다 다시 열고 "허용"을 눌러 주세요. 안드로이드는 브라우저의 사이트 설정에서 동작 센서를 켜면 됩니다.'); }
-    if (!ok) { stopFeed(); busy = false; state('idle'); live(''); $('go').hidden = true; $('desk').hidden = false; qr(); return; }
+    if (!practice) {
+      if (!navigator.mediaDevices?.getUserMedia || !audio) return fail('이 브라우저에서는 마이크를 쓸 수 없습니다. 카카오톡 같은 앱 안이라면 크롬이나 사파리로 열어 주세요.');
+      try { await listen(); } catch (e) { return fail(e.name === 'NotFoundError' ? '마이크를 찾지 못했습니다.' : '마이크가 허용되지 않았습니다. 주소창 옆 사이트 설정에서 마이크를 허용하고 다시 눌러 주세요.'); }
+    } else feed = setInterval(fake, 20);
+    meter = new Meter(); unit = first?.walk ?? 0; loud = 0;
     navigator.wakeLock?.request('screen').then((l) => { lock = l; }).catch(() => {});
 
     state('place');
-    await tell(run === 2 ? '매트를 깔고, 폰은 아까 그 자리 맨바닥에 두세요.' : practice ? '연습입니다. 폰을 바닥에 놓았다고 치겠습니다.' : '화면이 위로 가게 폰을 맨바닥에 놓고, 한 걸음 옆에 서세요.');
-    const until = performance.now() + 25000;
-    for (;;) {
-      if (performance.now() > until) return fail('폰이 계속 움직여서 시작하지 못했습니다. 이불이나 매트 말고 맨바닥에 평평하게 놓아 주세요.');
-      meter.begin(); await wait(1500);
-      if (practice || (pose && lying(...pose) && meter.rms() < 0.09)) break;
-    }
-    meter.settle();
-    let walk = first?.walk;
+    await tell(run === 2 ? '매트를 깔고, 폰은 아까 그 자리 맨바닥에 두세요.' : practice ? '연습입니다. 폰을 바닥에 놓았다고 치겠습니다.' : '텔레비전을 끄고, 폰을 맨바닥에 놓은 뒤 한 걸음 옆에 서세요.');
+    await wait(practice ? 300 : 3500); await tell('잠깐 조용히 서 계세요.'); await wait(400);
+    meter.begin(); await wait(2000);
+    if (!meter.settle()) return fail('마이크에서 소리가 들어오지 않습니다. 다른 앱이 마이크를 쓰고 있는지 보고 다시 눌러 주세요.');
+    let walk = first?.walk, heard = first?.heard ?? true;
     if (!walk) {
       await tell(practice ? '스페이스바나 그림을 열 번 두드려 걸어 보세요.' : '삐 소리가 나면 폰 옆에서 평소처럼 열 걸음 걸으세요.');
-      state('walk'); beep(1); meter.begin(); await wait(WALK); walk = meter.level(); const steps = meter.peaks.length; beep(2, 660);
-      if (walk < 0.006 || steps < 2) return fail(practice ? '두드림이 없었습니다. 스페이스바를 누르거나 그림을 두드려 보세요.' : '걸음이 잡히지 않았습니다. 폰을 발에서 한 뼘 거리에 두고 다시 해 보세요.');
+      state('walk'); beep(1); await wait(500); meter.begin(); await wait(WALK); walk = meter.level(); heard = meter.heard(); beep(2, 660);
+      if (practice && !heard) return fail('두드림이 없었습니다. 스페이스바를 누르거나 그림을 두드려 보세요.');
+      unit = walk;
     }
-    state('rest');
+    state('rest'); await wait(500);
     await tell(practice ? '이번에는 운동입니다. 다시 열 번 두드리세요.' : `이번에는 ${M[motion].say}`);
-    state('move'); beep(1); meter.begin(); await wait(MOVE); const lv = meter.level(); const hits = meter.peaks.length; beep(3, 990);
-    if (hits < 2 && motion !== 'pedal') return fail('운동 동작이 잡히지 않았습니다. 폰 옆에서 다시 해 보세요.');
-    stopFeed(); busy = false; done(walk, lv);
+    state('move'); beep(1); await wait(500); loud = 0; meter.begin(); await wait(MOVE); const lv = meter.level(); const got = meter.heard(); beep(3, 990);
+    if (!got && (!heard || practice)) return fail('걸음도 운동도 폰이 듣지 못했습니다. 폰을 발에서 한 뼘 거리에 두고, 마이크가 있는 아래쪽을 발 쪽으로 돌려 다시 해 보세요.');
+    const clip = loud > 6; stopFeed(); busy = false; done(walk, lv, heard, got, clip);
   }
 
   const words = {
@@ -118,15 +125,20 @@ function start() {
     evening: ['저녁 10시 전에 끝내세요', '걸음보다 또렷하게 울립니다. 밤 10시부터는 쉬고, 매트를 깔아 얼마나 줄어드는지 재 보세요.'],
     day: ['낮에만, 그것도 매트부터', '걸음과는 다른 크기로 울립니다. 사기 전에 매트를 깔고 다시 재 보고, 그래도 이 값이면 다른 기구를 보세요.'],
   };
-  function done(walk, lv) {
+  function done(walk, lv, heard, got, clip) {
     const c = compare(lv, walk); state('done'); live('');
     const again = run === 2 && first;
-    const base = again ? first : { walk, r: c.ratio };
-    if (!again) first = { walk, r: c.ratio };
+    const base = again ? first : { walk, heard, r: c.ratio };
+    if (!again) first = base;
+    const edge = !got ? '많아야 ' : !heard ? '적어도 ' : '';
     $('note').hidden = true; $('out').hidden = false; $('out').classList.toggle('practice', practice);
-    $('big').innerHTML = `<small>${practice ? '연습 값, ' : ''}${again ? '매트를 깔면 ' : ''}내 걸음의</small> <b>${times(c.ratio)}</b><i>배</i>`;
+    $('big').innerHTML = `<small>${practice ? '연습 값, ' : ''}${again ? '매트를 깔면 ' : ''}내 걸음의 ${edge}</small> <b>${times(c.ratio)}</b><i>배</i>`;
     let [a, b] = words[c.band];
-    if (again) { const cut = Math.round((1 - c.ratio / base.r) * 100); b = cut >= 5 ? `맨바닥일 때보다 떨림이 ${cut}% 줄었습니다. ${b.split('. ')[0]}.` : '매트를 깔아도 거의 줄지 않았습니다. 더 두꺼운 것이거나 다른 기구가 필요합니다.'; }
+    if (again) { const cut = Math.round((1 - c.ratio / base.r) * 100); b = cut >= 5 ? `맨바닥일 때보다 소리가 ${cut}% 줄었습니다. ${b.split('. ')[0]}.` : '매트를 깔아도 거의 줄지 않았습니다. 더 두꺼운 것이거나 다른 기구가 필요합니다.'; }
+    if (!heard) b += ' 걸음은 폰이 듣지 못할 만큼 조용해서, 들을 수 있는 가장 작은 소리와 견줬습니다.';
+    if (!got) b += ' 운동 소리는 폰이 듣지 못할 만큼 작았습니다.';
+    if (clip) b += ' 소리가 너무 커서 폰이 다 담지 못했습니다. 실제 차이는 더 큽니다. 한 걸음 더 떨어져서 다시 재 보세요.';
+    if (evened && !practice) b += ' 이 폰은 소리 크기를 스스로 고르게 맞춰서 차이가 실제보다 작게 나올 수 있습니다.';
     $('say').innerHTML = `<strong>${a}</strong> ${b}`;
     const top = Math.max(1, base.r, c.ratio); const w = (v) => `${Math.max(1.5, (v / top) * 100)}%`;
     $('b0').style.width = w(1); $('b1').style.width = w(base.r); $('b2').style.width = again ? w(c.ratio) : '0';
@@ -134,7 +146,7 @@ function start() {
     $('mat').textContent = again ? '다른 매트로 다시 재기' : '매트 깔고 다시 재기';
     if (!practice) { const l = store.get(); if (again && l.at(-1)?.k === motion) l.at(-1).mat = c.ratio; else l.push({ k: motion, t: Date.now(), r: c.ratio }); store.put(l); }
     tool.dataset.band = c.band;
-    if (!practice) tell(`${again ? '매트를 깔면 ' : ''}내 걸음의 ${times(c.ratio)}배입니다. ${a}.`).then(() => live(''));
+    if (!practice) tell(`${again ? '매트를 깔면 ' : ''}내 걸음의 ${edge}${times(c.ratio)}배입니다. ${a}.`).then(() => live(''));
   }
 
   $('go').addEventListener('click', () => { run = 1; practice = false; first = null; measure(); });

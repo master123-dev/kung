@@ -1,29 +1,26 @@
-// 바닥에 놓인 폰의 가속도에서 중력을 빼고 떨림만 남긴다. 화면과 떨어져 있어 node 로도 시험한다.
+// 폰 마이크로 들어온 낮은 소리(30~200Hz)의 짧은 구간 크기를 받아 쿵 소리만 골라낸다.
+// 화면과 떨어져 있어 node 로도 시험한다.
 export class Meter {
-  constructor() { this.g = null; this.last = null; this.d = []; this.peaks = []; this.hold = 0; this.floor = 0.012; }
-  push(t, x, y, z) {
-    if (x == null || Number.isNaN(x)) return 0;
-    if (!this.g) { this.g = [x, y, z]; this.last = t; return 0; }
-    const dt = Math.min(100, Math.max(1, t - this.last)); this.last = t;
-    const k = 1 - Math.exp(-dt / 350);
-    const v = [x, y, z].map((a, i) => { const r = a - this.g[i]; this.g[i] += r * k; return r; });
-    const m = Math.hypot(...v);
-    this.d.push([t, m]);
-    const gate = Math.max(this.floor * 5, 0.05);
-    if (m > gate) {
-      const p = this.peaks[this.peaks.length - 1];
-      if (p && t - p.t < 230) { if (m > p.m) { p.m = m; } } else this.peaks.push({ t, m });
-    }
-    return m;
+  constructor() { this.floor = 0; this.begin(); }
+  begin() { this.v = []; this.hits = []; }
+  get gate() { return this.floor * 2.5; }
+  push(t, v) {
+    if (!Number.isFinite(v)) return;
+    this.v.push(v);
+    if (!this.floor || v < this.gate) return;
+    const p = this.hits.at(-1);
+    if (p && t - p.t < 250) { if (v > p.v) p.v = v; } else this.hits.push({ t, v });
   }
-  begin() { this.d = []; this.peaks = []; }
-  rms() { return this.d.length ? Math.sqrt(this.d.reduce((s, [, m]) => s + m * m, 0) / this.d.length) : 0; }
-  settle() { this.floor = Math.max(0.004, this.rms()); return this.floor; }
-  // 가만히 둔 폰의 떨림을 빼고 남은 크기
-  level() { return Math.sqrt(Math.max(1e-8, this.rms() ** 2 - this.floor ** 2)); }
+  // 조용히 있는 동안의 크기. 어쩌다 난 소리 하나에 끌려가지 않게 80번째 백분위를 쓴다
+  settle() { const s = [...this.v].sort((a, b) => a - b); this.floor = s.length ? s[Math.floor(s.length * 0.8)] : 0; return this.floor; }
+  heard() { return this.hits.length >= 3; }
+  // 큰 쪽 여덟 번의 평균에서 주변 소리를 뺀 크기. 못 들었으면 들을 수 있는 가장 작은 크기
+  level() {
+    if (!this.heard()) return this.gate;
+    const top = this.hits.map((h) => h.v).sort((a, b) => b - a).slice(0, 8);
+    return top.reduce((s, v) => s + Math.sqrt(v * v - this.floor * this.floor), 0) / top.length;
+  }
 }
-
-export const lying = (x, y, z) => { const n = Math.hypot(x, y, z); return n > 7 && n < 13 && Math.abs(z) / n > 0.94; };
 
 export function compare(level, walk) {
   const ratio = level / walk;

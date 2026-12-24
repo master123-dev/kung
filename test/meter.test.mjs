@@ -1,28 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Meter, lying, compare, times } from '../site/meter.mjs';
+import { Meter, compare, times } from '../site/meter.mjs';
 import { distill, motionOf, noiseSentence } from '../src/distill.mjs';
 
+// hit: 쿵 한 번의 크기. 주변 소리는 0.001 안팎
 function run(hit, every = 500, secs = 8) {
-  const m = new Meter(); let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5) * 0.02;
-  for (let t = 0; t < 2000; t += 16) m.push(t, rnd(), rnd(), 9.81 + rnd());
+  const m = new Meter(); let seed = 7; const bg = () => 0.0008 + 0.0004 * ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let t = 0; t < 2000; t += 20) m.push(t, bg());
   m.settle(); m.begin();
-  for (let t = 2000; t < 2000 + secs * 1000; t += 16) {
-    const p = (t - 2000) % every; const s = hit * Math.exp(-p / 40) * Math.cos(p / 6);
-    m.push(t, rnd(), rnd(), 9.81 + rnd() + s);
-  }
+  for (let t = 2000; t < 2000 + secs * 1000; t += 20) m.push(t, Math.hypot(bg(), hit * Math.exp(-((t - 2000) % every) / 60)));
   return m;
 }
-test('세게 구르면 크게, 비율은 두드린 세기를 따라간다', () => {
-  const walk = run(0.4), jump = run(1.6);
-  const c = compare(jump.level(), walk.level());
-  assert.ok(c.ratio > 3.2 && c.ratio < 4.8, String(c.ratio));
-  assert.equal(c.band, 'day');
+test('세게 구르면 크게, 비율은 구른 세기를 따라간다', () => {
+  const walk = run(0.01), jump = run(0.04); const c = compare(jump.level(), walk.level());
+  assert.ok(c.ratio > 3.8 && c.ratio < 4.2, String(c.ratio)); assert.equal(c.band, 'day');
   assert.equal(compare(walk.level(), walk.level()).band, 'night');
 });
-test('발 구른 횟수를 센다', () => { const n = run(0.8).peaks.length; assert.ok(n >= 15 && n <= 17, String(n)); });
-test('가만히 두면 구른 횟수가 0', () => assert.equal(run(0).peaks.length, 0));
-test('눕힌 폰만 알아본다', () => { assert.ok(lying(0.1, 0.2, 9.8)); assert.ok(lying(0, 0, -9.8)); assert.ok(!lying(0, 9.8, 0.3)); });
+test('발 구른 횟수를 센다', () => { const n = run(0.02).hits.length; assert.equal(n, 16); });
+test('가만히 두면 0번, 못 들은 크기는 문턱값', () => { const m = run(0); assert.equal(m.hits.length, 0); assert.equal(m.heard(), false); assert.equal(m.level(), m.gate); });
+test('조용한 걸음도 주변 소리의 네 배면 듣는다', () => assert.ok(run(0.004).heard()));
+test('조용히 있을 때 한 번 난 큰 소리에 끌려가지 않는다', () => { const m = new Meter(); for (let i = 0; i < 100; i++) m.push(i * 20, i === 50 ? 0.5 : 0.001); assert.equal(m.settle(), 0.001); });
 test('배수 표기', () => { assert.equal(times(4.24), '4.2'); assert.equal(times(1), '1'); assert.equal(times(12.4), '12'); });
 test('질문을 운동으로 나눈다', () => {
   assert.equal(motionOf('집에서 쓰기 좋은 접이식 러닝머신 추천해 줘'), 'run');
