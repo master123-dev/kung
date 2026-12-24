@@ -1,32 +1,105 @@
 # 쿵
 
-홈트 기구를 사기 전에, 폰을 바닥에 놓고 우리 집 바닥이 얼마나 울리는지 재 보는 웹입니다.
+**홈트 기구를 사기 전에, 폰을 바닥에 놓고 우리 집 바닥이 얼마나 울리는지 재 보는 웹입니다.**
 
-아파트에서 러닝머신이나 덤벨을 사려는 사람이 결제 직전에 씁니다. 폰 옆에서 열 걸음 걷고, 그 기구로 할 동작을 열 번 흉내 내면 "내 걸음의 몇 배"인지 나오고, 매트를 깔고 다시 재면 얼마나 줄었는지 나옵니다. 아래에는 AI가 그 기구로 추천한 이름과, 그 답에 소음 이야기가 있었는지가 붙습니다.
+- 열어 보기: https://master123-dev.github.io/kung/
+- 시연 영상: https://www.youtube.com/watch?v=LK_M-VFhNGs
+- 출처: GenRank.com
 
-## 무엇을 재나
-- 폰 마이크로 들어온 소리에서 30~200Hz만 남기고, 쿵 소리의 크기를 내 걸음과 견줍니다 (`site/meter.mjs`). 처음에는 움직임 센서로 쟀지만 실제 폰에서 걸음을 잡지 못해 바꿨습니다.
-- 걸음이나 운동이 너무 조용해 들리지 않으면 "적어도", "많아야"로 적습니다.
-- 아랫집에서 들리는 소리(dB)는 재지 않습니다. 같은 자리에서 잰 값끼리만 견줄 수 있습니다.
-- 밤, 저녁, 낮을 나누는 3dB, 10dB 선은 이 사이트가 정한 눈금이고 법 기준이 아닙니다.
-- 소리는 녹음하지 않고 서버로 보내지 않습니다. 지난 결과는 그 브라우저에만 남습니다.
+![첫 화면, 재는 중, 결과, 이제 할 일](docs/phone-measure.png)
+
+아파트에 사는 사람이 러닝머신이나 덤벨을 결제하기 직전에 엽니다. AI에게 물으면 "저소음"이라는 답이 돌아오지만, 아랫집에 들리는 것은 기계 소리가 아니라 발이 바닥을 치는 소리입니다. 폰을 바닥에 놓고 열 걸음 걷고, 그 기구로 할 동작을 열 번 해 보면 "내 걸음의 몇 배"인지 나옵니다. 앱을 깔거나 가입하지 않습니다.
+
+## 답을 하나씩 읽어서는 보이지 않던 것
+
+GenRank.com에 쌓인 10주(2026년 10월 18일 주부터 12월 20일 주까지) 홈트 기구 답 408개를 겹쳐 보고 찾았습니다. 모두 [`src/finding.mjs`](src/finding.mjs)가 자료에서 세고, 새 주가 들어오면 다시 셉니다. 답과 출처는 [AI가 적은 소음](https://master123-dev.github.io/kung/noise/)에서 하나씩 볼 수 있습니다.
+
+1. **조용하다는 숫자는 글 한 편에서 나왔습니다.** 실내 자전거를 8~12dB라고 적은 답은 13개입니다. AI 4종이 8주에 걸쳐 따로 적었는데 출처를 모아 보니 13개 모두 같은 블로그 글을 달고 있었습니다. 그 글을 달지 않은 답 41개에는 이런 숫자가 한 번도 없었습니다.
+2. **그 숫자는 판매 사양과 다릅니다.** 답 8개가 8dB라고 적은 엑사이더 ES370이 다나와에는 45dB입니다. 이름 붙은 숫자를 다나와와 맞춰 본 제품 10개 가운데 3개가 34~45dB 달랐고 7개는 같았습니다.
+3. **잰 자리가 빠졌습니다.** 이고진 U3의 20.1dB는 AI가 인용한 글에서 아래층에 전해진 소리였는데, 답에는 제품 소음으로 적혔습니다.
+4. **발 충격은 잘 말하지 않습니다.** 러닝머신 답 66개가 모두 소음을 말했지만, 모터가 조용해도 발 충격은 따로라고 알린 답은 20개입니다. 그래서 쿵은 기계가 아니라 바닥을 잽니다.
+
+![dB 자, 출처 한 곳으로 모이는 답, 밤에 연 화면, 아랫집 폰](docs/phone-finding.png)
+
+AI 답의 숫자와 출처는 모두 API 응답에서 옵니다. 견줄 다나와 사양만 2026년 12월 24일에 확인해 주소와 함께 [`src/checked.json`](src/checked.json)에 적어 두었습니다.
+
+## 재고 나서 할 일
+
+- 값이 크면 매트를 깔고 같은 자리에서 다시 재고, AI 답에서 걷기용이나 고무 소재라고 적힌 이름을 봅니다. 작으면 아랫집에 쪽지를 보냅니다.
+- 쪽지에는 [아랫집 폰](https://master123-dev.github.io/kung/listen/) 주소가 붙습니다. 아랫집이 그 주소를 열어 두면 윗집이 뛰는 동안 쿵 소리를 몇 번 듣는지 셉니다.
+- 다시 오면 우리 집 값과 밤 10시까지 남은 시간, 그 사이 AI 답에 새로 나온 이름이 첫 화면에 나옵니다. 서울시가 운동기구를 쓰지 말라고 안내하는 시간(밤 10시~아침 6시)에는 재기를 말립니다.
+
+## 주소
+
+| 주소 | 내용 |
+|---|---|
+| [`/`](https://master123-dev.github.io/kung/) | 재기, 찾아낸 사실, 이름 찾기 |
+| [`/run/`](https://master123-dev.github.io/kung/run/) [`/bike/`](https://master123-dev.github.io/kung/bike/) [`/dumbbell/`](https://master123-dev.github.io/kung/dumbbell/) [`/mat/`](https://master123-dev.github.io/kung/mat/) | 기구마다 |
+| [`/q/{질문}/`](https://master123-dev.github.io/kung/q/sports-fitness-best-general-2/) | 질문마다. 이번 주 답이 소음을 어떻게 말했는지 |
+| [`/e/{이름}/`](https://master123-dev.github.io/kung/e/%EC%97%91%EC%82%AC%EC%9D%B4%EB%8D%94-es370/) | 제품과 상표마다. AI가 적은 말, 숫자, 그 답이 단 출처 |
+| [`/c/products-sports-fitness/`](https://master123-dev.github.io/kung/c/products-sports-fitness/) | 카테고리의 이름 모두 |
+| [`/noise/`](https://master123-dev.github.io/kung/noise/) | AI가 적은 소음 숫자의 출처 |
+| [`/listen/`](https://master123-dev.github.io/kung/listen/) | 아랫집 폰 |
+
+모두 정적 HTML이라 본문이 첫 응답에 들어 있습니다. 쪽마다 제목, 설명, 공유 그림이 다르고 [sitemap.xml](https://master123-dev.github.io/kung/sitemap.xml)에 실려 있습니다.
+
+## 자료가 비거나 늦거나 오류일 때
+
+![API 오류, 느린 응답, 받지 못함, 찾은 결과](docs/phone-states.png)
+
+받아 오는 쪽이 결과를 `status.json`에 적고, 화면은 그걸 읽어 맨 위에 알립니다. 어느 때든 저장해 둔 답은 보이고 바닥 재기는 됩니다. 주소 끝에 붙이면 미리 볼 수 있습니다.
+
+| 때 | 화면에 나오는 말 | 미리 보기 |
+|---|---|---|
+| API 오류 | 오늘 GenRank.com에서 새 답을 받지 못했습니다(503). 저장해 둔 … | [`?state=error`](https://master123-dev.github.io/kung/?state=error) |
+| 답이 빈 주 | 12월 27일 주는 답이 비어 있었습니다. 대신 … | [`?state=empty`](https://master123-dev.github.io/kung/?state=empty) |
+| 새 주를 재는 중 | GenRank.com이 12월 27일 주를 재는 중입니다. | [`?state=measuring`](https://master123-dev.github.io/kung/?state=measuring) |
+| 이틀 넘게 확인 못 함 | 이틀 넘게 새 답을 확인하지 못했습니다. | [`?state=stale`](https://master123-dev.github.io/kung/?state=stale) |
+| 느린 응답 | 인터넷이 느려 아직 불러오는 중입니다. | [`?state=slow`](https://master123-dev.github.io/kung/?state=slow#find) 이름 찾기 |
+| 끊김, 요청 실패 | 까닭과 `다시 불러오기` 단추 | [`?state=offline`](https://master123-dev.github.io/kung/?state=offline#find) 이름 찾기 |
+| 찾는 이름이 없음 | 10주 동안 AI 답에 나오지 않았습니다. 다나와에서 사양 찾기 | 이름 찾기 |
+| 마이크가 막힘, 끊김, 무음 | 무엇을 하면 되는지와 다시 재기 | |
+
+일부 답만 비면 몇 개 가운데 몇 개를 뺐는지 아래에 적습니다.
 
 ## 쓴 GenRank.com API
-- `GET /api/v2/categories/products-sports-fitness/questions`
-- `GET /api/v2/questions/{slug}/results`
 
-답변 원문에서 추천 이름과 소음 문장 하나만 뽑아 `data/<주>.json`에 저장합니다 (`src/distill.mjs`). 하루 한 번 새 주가 나왔는지 보고, 나왔으면 전체를 다시 받아 페이지를 만듭니다. API가 멈추면 저장해 둔 지난 자료로 만듭니다.
+`https://www.genrank.com/api/v2` 아래 세 경로입니다 ([`src/fetch.mjs`](src/fetch.mjs)).
+
+- `GET /runs?language=ko` 끝난 주와 재는 중인 주
+- `GET /categories/products-sports-fitness/questions?language=ko` 질문 목록
+- `GET /questions/{slug}/results?language=ko&week={주}` 답, 추천 이름, 출처
+
+매일 오전 10시 20분에 GitHub Actions가 주 목록을 보고, 새 주가 끝났을 때만 답을 받아 `data/{주}.json`에 저장하고 쪽을 다시 만듭니다. 답 원문은 저장하지 않고 이름, 소음 문장, dB 숫자, 숫자를 적은 답의 출처 주소만 남깁니다 ([`src/distill.mjs`](src/distill.mjs)). 분당 한도 아래로 나눠 부르고, 429와 5xx는 기다렸다 다시 부릅니다.
 
 ## 돌리는 법
+
 ```
 npm ci
-npm test
-GENRANK_API_KEY=... npm run fetch
-npm run build        # dist/
+npm test                              # 받기부터 쪽 만들기까지 가짜 API로 시험
+GENRANK_API_KEY=... npm run fetch     # data/ 에 빠진 주를 채움
+npm run build                         # dist/
+npm run sample                        # 키 없이, 지어낸 답으로 dist/ 만들기
 ```
-키는 저장소 비밀값 `GENRANK_API_KEY`에만 두고 브라우저로 보내지 않습니다. 화면만 보려면 `DATA_DIR=test/sample npm run build` (지어낸 예시 자료).
 
-## 만든 도구
-코드와 문구는 Claude Code의 도움으로 만들었습니다. 그림은 직접 쓴 SVG입니다. QR은 qrcode-generator(MIT), 글꼴은 Black Han Sans와 Gowun Dodum(OFL)입니다.
+키는 저장소 비밀값 `GENRANK_API_KEY`에만 있고 브라우저로 보내지 않습니다.
 
-데이터 출처: GenRank.com
+## 무엇을 재나
+
+- 폰 마이크로 들어온 소리에서 30~200Hz만 남겨 쿵 소리의 크기를 내 걸음과 견줍니다 ([`site/ear.mjs`](site/ear.mjs), [`site/meter.mjs`](site/meter.mjs)). 처음에는 움직임 센서로 쟀지만 실제 아이폰에서 걸음을 잡지 못해 바꿨습니다.
+- 아래층에서 들리는 dB를 재는 것이 아닙니다. 같은 자리에서 잰 값끼리만 견줄 수 있습니다. 폰이 듣지 못하면 "적어도", "많아야"로 적습니다.
+- 말을 바꾸는 3dB, 10dB 선은 쿵이 정한 눈금이고 법 기준이 아닙니다.
+- 녹음하지 않고 아무것도 서버로 보내지 않습니다. 지난 값은 그 브라우저에만 남습니다.
+
+## 파일
+
+| | |
+|---|---|
+| `src/fetch.mjs` `src/distill.mjs` | 받아서 줄이기 |
+| `src/finding.mjs` | 주를 겹쳐 사실 찾기 |
+| `src/build.mjs` `src/pages.mjs` `src/parts.mjs` `src/scene.mjs` `src/og.mjs` | 쪽, 그림, 공유 그림 |
+| `site/app.mjs` `site/after.mjs` `site/listen.mjs` `site/find.mjs` `site/fresh.mjs` | 재기, 그다음 할 일, 아랫집 폰, 이름 찾기, 자료 상태 |
+
+코드와 문구는 Claude Code의 도움으로 만들었습니다. 그림은 모두 직접 쓴 SVG입니다. QR은 qrcode-generator(MIT), 공유 그림은 resvg-js(MPL-2.0), 글꼴은 Black Han Sans와 Gowun Dodum(OFL)입니다.
+
+출처: GenRank.com
