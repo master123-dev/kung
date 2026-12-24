@@ -18,10 +18,10 @@ const [, mm, dd] = week.week_start.split('-').map(Number);
 const measured = `${mm}월 ${dd}일 주 측정`;
 
 export const MOTIONS = {
-  run: { path: 'run', gear: '러닝머신', act: '제자리에서 뛰기', say: '제자리에서 열 번 뛰세요', lead: '러닝머신을 사기 전에, 그 뜀이 아랫집에 어떤지' },
-  pedal: { path: 'bike', gear: '실내 자전거', act: '발뒤꿈치 들고 제자리 페달질', say: '발뒤꿈치를 들고 페달을 밟듯 열 번 움직이세요', lead: '실내 자전거를 들이기 전에, 페달질이 바닥에 얼마나 전해지는지' },
-  drop: { path: 'dumbbell', gear: '덤벨', act: '책 든 가방을 들었다 내려놓기', say: '가방을 열 번 들었다 내려놓으세요', lead: '덤벨을 사기 전에, 내려놓는 소리가 바닥을 얼마나 흔드는지' },
-  jump: { path: 'mat', gear: '매트 운동', act: '점프 스쿼트', say: '점프 스쿼트를 열 번 하세요', lead: '요가매트 한 장으로 점프가 얼마나 줄어드는지' },
+  run: { path: 'run', gear: '러닝머신', act: '제자리에서 뛰기', say: '제자리에서 열 번 뛰세요.', lead: '러닝머신을 사기 전에, 그 뜀이 아랫집에 어떤지' },
+  pedal: { path: 'bike', gear: '실내 자전거', act: '발뒤꿈치 들고 제자리 페달질', say: '발뒤꿈치를 들고 페달을 밟듯 열 번 움직이세요.', lead: '실내 자전거를 들이기 전에, 페달질이 바닥에 얼마나 전해지는지' },
+  drop: { path: 'dumbbell', gear: '덤벨', act: '책 든 가방을 들었다 내려놓기', say: '가방을 열 번 들었다 내려놓으세요.', lead: '덤벨을 사기 전에, 내려놓는 소리가 바닥을 얼마나 흔드는지' },
+  jump: { path: 'mat', gear: '매트 운동', act: '점프 스쿼트', say: '점프 스쿼트를 열 번 하세요.', lead: '요가매트 한 장으로 점프가 얼마나 줄어드는지' },
 };
 const qs = week.questions;
 const forMotion = (m) => qs.filter((q) => q.motion === m);

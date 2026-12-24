@@ -23,7 +23,8 @@ function start() {
     return new Promise((ok) => {
       if (!('speechSynthesis' in window) || practice) return setTimeout(ok, 1300);
       const u = new SpeechSynthesisUtterance(s); u.lang = 'ko-KR'; u.rate = 1.05;
-      const cap = setTimeout(ok, 6000); u.onend = u.onerror = () => { clearTimeout(cap); setTimeout(ok, 250); };
+      const cap = setTimeout(ok, 2500 + s.length * 230); // 아이폰은 끝났다는 신호를 빠뜨리기도 한다
+      u.onend = u.onerror = () => { clearTimeout(cap); setTimeout(ok, 250); };
       speechSynthesis.cancel(); speechSynthesis.speak(u);
     });
   }
@@ -37,25 +38,48 @@ function start() {
     const m = meter.floor && v > meter.gate ? (0.3 * v) / (unit || meter.floor * 12) : 0;
     env = Math.max(env * 0.86, Math.min(2, m)); if (m > 0.05) kick = Math.max(kick, Math.min(1, m / 1.2));
   }
-  async function listen() {
-    mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  // 음성 안내와 마이크를 함께 쓰면 아이폰이 소리 처리를 멈춘다. 그래서 말을 다 한 뒤에 여기서 새로 잇고, 재는 동안에는 삐 소리만 쓴다
+  let live0 = 0, dead = 0, where = '';
+  const within = (p, ms, name) => Promise.race([p, wait(ms).then(() => { throw Object.assign(new Error(name), { name }); })]);
+  const drop = () => { clearInterval(feed); feed = null; };
+  async function ask() {
+    mic?.getTracks().forEach((t) => t.stop());
+    mic = await within(navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }), 30000, 'mic-timeout');
     evened = mic.getAudioTracks()[0].getSettings?.().autoGainControl === true;
-    await audio.resume();
+  }
+  function wire() {
+    drop();
     const src = audio.createMediaStreamSource(mic), raw = audio.createAnalyser(), low = audio.createAnalyser();
     const hp = audio.createBiquadFilter(), lp = audio.createBiquadFilter(), lp2 = audio.createBiquadFilter();
     hp.type = 'highpass'; hp.frequency.value = 30; lp.type = lp2.type = 'lowpass'; lp.frequency.value = lp2.frequency.value = 200;
     raw.fftSize = low.fftSize = 2048; src.connect(raw); src.connect(hp).connect(lp).connect(lp2).connect(low);
     const mute = audio.createGain(); mute.gain.value = 0; low.connect(mute); raw.connect(mute); mute.connect(audio.destination); // 사파리는 출력까지 이어져야 계산한다
-    const a = new Float32Array(2048), r = new Float32Array(2048);
+    const a = new Float32Array(2048), r = new Float32Array(2048); let same = 0, n = 0;
     feed = setInterval(() => {
       low.getFloatTimeDomainData(a); raw.getFloatTimeDomainData(r);
       let e = 0, top = 0; for (let i = 0; i < 2048; i++) { e += a[i] * a[i]; if (Math.abs(r[i]) > top) top = Math.abs(r[i]); }
+      // 값이 없거나 0.5초 넘게 똑같으면 소리가 끊긴 것이다
+      const now = r[0] + r[700] + r[2047]; n = now === same ? n + 1 : 0; same = now;
+      if (!top || n > 25) { dead++; return; } live0++;
       if (top > 0.985) loud++;
       take(Math.sqrt(e / 2048));
     }, 20);
   }
-  // 아이폰은 음성 안내 뒤에 소리 처리가 멈춰 있을 때가 있다
-  const awake = () => (audio && audio.state !== 'running' ? Promise.race([audio.resume(), wait(800)]).catch(() => {}) : null);
+  const report = () => `상태 ${audio?.state ?? '없음'}, ${mic?.getAudioTracks()[0]?.readyState ?? '마이크 없음'}${mic?.getAudioTracks()[0]?.muted ? ', 막힘' : ''}, ${audio?.sampleRate ?? 0}Hz, ${where}`;
+  async function connect() {
+    for (let i = 1; i <= 3; i++) {
+      where = `연결 ${i}번째`;
+      try {
+        if (i > 1) { live(`마이크를 다시 잇는 중입니다 (${i}/3)`); audio.close?.().catch(() => {}); audio = null; await ask(); }
+        audio ??= new (window.AudioContext ?? window.webkitAudioContext)();
+        if (audio.state !== 'running') await Promise.race([audio.resume(), wait(1000)]);
+        live0 = dead = 0; wire(); await wait(900);
+        if (live0 >= 12) return true;
+      } catch (e) { where += ` ${e.name}`; }
+      drop();
+    }
+    return false;
+  }
   let thump = 0;
   const soft = { run: 1, pedal: 0.35, drop: 1.4, jump: 1.8 };
   function fake() { thump *= 0.8; take(0.001 + Math.random() * 0.0004 + thump * 0.05); }
@@ -89,38 +113,66 @@ function start() {
     p.textContent = `지난번(${d.getMonth() + 1}월 ${d.getDate()}일)에는 걸음의 ${times(r.r)}배${r.mat ? `, 매트를 깔고 ${times(r.mat)}배` : ''}였습니다.`;
   }
 
-  const fail = (msg) => { busy = false; state('idle'); live(''); $('note').hidden = false; $('note').textContent = msg; $('note').classList.add('bad'); $('go').hidden = false; stopFeed(); };
-  function stopFeed() { clearInterval(feed); feed = null; meter = null; mic?.getTracks().forEach((t) => t.stop()); mic = null; lock?.release?.().catch(() => {}); lock = null; }
+  const fail = (msg) => {
+    const spoken = !practice && tool.dataset.state !== 'idle';
+    busy = false; state('idle'); stopFeed(); $('note').hidden = false; $('note').textContent = msg; $('note').classList.add('bad'); $('go').hidden = false; $('go').textContent = '다시 재기';
+    if (spoken) tell(`멈췄습니다. ${msg.split('(')[0]}`).then(() => live('')); else live('');
+    $('note').scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+  };
+  function stopFeed() { drop(); meter = null; mic?.getTracks().forEach((t) => t.stop()); mic = null; lock?.release?.().catch(() => {}); lock = null; }
+
+  // 남은 시간을 화면에 보여 주며 듣는다
+  async function hear(ms, label) {
+    meter.begin(); live0 = dead = 0; loud = 0; where = label; const end = performance.now() + ms;
+    for (let left = ms; left > 0; left = end - performance.now()) { live(`${label} ${Math.ceil(left / 1000)}`); await wait(Math.min(250, left)); }
+    if (!practice && dead > live0) throw Object.assign(new Error('cut'), { name: 'cut' });
+  }
 
   async function measure() {
     if (busy) return; busy = true;
     $('note').hidden = false; $('note').classList.remove('bad'); $('go').hidden = true; $('out').hidden = true; $('desk').hidden = true;
-    try { audio ??= new (window.AudioContext ?? window.webkitAudioContext)(); audio.resume(); } catch { /* 소리 없이 진행 */ }
-    try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch { /* 음성 없음 */ }
+    try { await steps(); } catch (e) {
+      where += ` ${e.name}`;
+      fail(e.name === 'cut' ? `재는 도중 마이크 소리가 끊겼습니다. 전화나 다른 앱 소리가 없는지 보고 다시 눌러 주세요. (${report()})` : `재다가 멈췄습니다. 다시 눌러 주세요. (${report()})`);
+    }
+  }
+
+  async function steps() {
+    where = '시작';
     if (!practice) {
-      if (!navigator.mediaDevices?.getUserMedia || !audio) return fail('이 브라우저에서는 마이크를 쓸 수 없습니다. 카카오톡 같은 앱 안이라면 크롬이나 사파리로 열어 주세요.');
-      try { await listen(); } catch (e) { return fail(e.name === 'NotFoundError' ? '마이크를 찾지 못했습니다.' : '마이크가 허용되지 않았습니다. 주소창 옆 사이트 설정에서 마이크를 허용하고 다시 눌러 주세요.'); }
-    } else feed = setInterval(fake, 20);
-    meter = new Meter(); unit = first?.walk ?? 0; loud = 0;
+      if (!navigator.mediaDevices?.getUserMedia) return fail('이 브라우저에서는 마이크를 쓸 수 없습니다. 카카오톡 같은 앱 안이라면 크롬이나 사파리로 열어 주세요.');
+      try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch { /* 없는 브라우저 */ }
+      audio?.close?.().catch(() => {}); audio = new (window.AudioContext ?? window.webkitAudioContext)(); audio.resume();
+      try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch { /* 음성 없음 */ }
+      live('마이크 허용을 눌러 주세요.');
+      try { await ask(); } catch (e) { return fail(e.name === 'NotFoundError' ? '마이크를 찾지 못했습니다.' : `마이크가 허용되지 않았습니다. 주소창 옆 사이트 설정에서 마이크를 허용하고 다시 눌러 주세요. (${e.name})`); }
+    } else { audio ??= new AudioContext(); audio.resume(); }
     navigator.wakeLock?.request('screen').then((l) => { lock = l; }).catch(() => {});
 
-    state('place');
-    await tell(run === 2 ? '매트를 깔고, 폰은 아까 그 자리 맨바닥에 두세요.' : practice ? '연습입니다. 폰을 바닥에 놓았다고 치겠습니다.' : '텔레비전을 끄고, 폰을 맨바닥에 놓은 뒤 한 걸음 옆에 서세요.');
-    await wait(practice ? 300 : 3500); await tell('잠깐 조용히 서 계세요.'); await wait(400);
-    await awake(); meter.begin(); await wait(2000);
-    if (!meter.settle()) return fail('마이크에서 소리가 들어오지 않습니다. 다른 앱이 마이크를 쓰고 있는지 보고 다시 눌러 주세요.');
     let walk = first?.walk, heard = first?.heard ?? true;
+    state('place'); where = '안내';
+    if (practice) await tell('연습입니다. 폰을 바닥에 놓았다고 치겠습니다.');
+    else if (walk) await tell(`매트를 깔고, 폰은 아까 그 자리 맨바닥에 두세요. 삐 하면 ${M[motion].say} 삐삐삐 하면 끝입니다.`);
+    else await tell(`폰을 맨바닥에 놓고 한 걸음 옆에 서세요. 삐 하면 열 걸음 걷고, 삐삐 하면 멈추세요. 다시 삐 하면 ${M[motion].say} 삐삐삐 하면 끝입니다.`);
+    for (let i = practice ? 0 : 4; i > 0; i--) { live(`곧 시작합니다. 폰 옆에 서세요. ${i}`); await wait(1000); }
+
+    if (practice) feed = setInterval(fake, 20);
+    else if (!await connect()) return fail(`마이크에서 소리가 들어오지 않습니다. 다른 앱이 마이크를 쓰고 있는지 보고 다시 눌러 주세요. (${report()})`);
+    meter = new Meter(); unit = walk ?? 0;
+    await hear(2000, '조용히 서 계세요'); meter.settle();
+
     if (!walk) {
-      await tell(practice ? '스페이스바나 그림을 열 번 두드려 걸어 보세요.' : '삐 소리가 나면 폰 옆에서 평소처럼 열 걸음 걸으세요.');
-      state('walk'); await awake(); beep(1); await wait(500); meter.begin(); await wait(WALK); walk = meter.level(); heard = meter.heard(); beep(2, 660);
+      state('walk'); beep(1); live('열 걸음 걸으세요'); await wait(500);
+      await hear(WALK, practice ? '스페이스바나 그림을 열 번 두드리세요' : '열 걸음 걸으세요'); walk = meter.level(); heard = meter.heard(); beep(2, 660);
       if (practice && !heard) return fail('두드림이 없었습니다. 스페이스바를 누르거나 그림을 두드려 보세요.');
       unit = walk;
+      state('rest'); live('멈추세요'); await wait(2500);
     }
-    state('rest'); await wait(500);
-    await tell(practice ? '이번에는 운동입니다. 다시 열 번 두드리세요.' : `이번에는 ${M[motion].say}`);
-    state('move'); await awake(); beep(1); await wait(500); loud = 0; meter.begin(); await wait(MOVE); const lv = meter.level(); const got = meter.heard(); beep(3, 990);
-    if (!got && (!heard || practice)) return fail('걸음도 운동도 폰이 듣지 못했습니다. 폰을 발에서 한 뼘 거리에 두고, 마이크가 있는 아래쪽을 발 쪽으로 돌려 다시 해 보세요.');
-    const clip = loud > 6; stopFeed(); busy = false; done(walk, lv, heard, got, clip);
+    state('move'); beep(1); live(M[motion].say); await wait(500);
+    await hear(MOVE, practice ? '이번에는 운동입니다. 다시 열 번 두드리세요' : M[motion].say.replace(/\.$/, '')); const lv = meter.level(); const got = meter.heard(), clip = loud > 6; beep(3, 990);
+    await wait(600);
+    if (!got && (!heard || practice)) return fail('걸음도 운동도 폰이 듣지 못했습니다. 폰을 발에서 한 뼘 거리에 두고, 충전구가 있는 아래쪽을 발 쪽으로 돌려 다시 해 보세요.');
+    stopFeed(); busy = false; done(walk, lv, heard, got, clip);
   }
 
   const words = {
@@ -155,7 +207,7 @@ function start() {
   $('go').addEventListener('click', () => { run = 1; practice = false; first = null; measure(); });
   $('try').addEventListener('click', () => { run = 1; practice = true; first = null; measure(); });
   $('mat').addEventListener('click', () => { run = 2; measure(); });
-  $('again').addEventListener('click', () => { run = 0; first = null; practice = false; $('out').hidden = true; delete tool.dataset.band; state('idle'); $('go').hidden = false; past(); });
+  $('again').addEventListener('click', () => { run = 0; first = null; practice = false; $('out').hidden = true; delete tool.dataset.band; state('idle'); $('go').hidden = false; $('go').textContent = '폰을 바닥에 놓고 재기'; past(); });
   $('send').addEventListener('click', async () => {
     const text = `우리 집 바닥에서 ${M[motion].gear} 동작이 걸음의 ${$('big').querySelector('b').textContent}배로 울려.${practice ? ' (연습 값)' : ''}`; const url = new URL(`${root}${M[motion].path}/`, location.href).href;
     try { if (navigator.share) await navigator.share({ text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); $('send').textContent = '복사했습니다'; } } catch { /* 사용자가 닫음 */ }
