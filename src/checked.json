@@ -1,0 +1,26 @@
+{
+  "on": "2026-12-24",
+  "by": "다나와",
+  "specs": [
+    { "items": ["엑사이더-es370"], "name": "엑사이더 ES370", "listed": 45, "url": "https://prod.danawa.com/info/?pcode=19785089" },
+    { "items": ["이고진-718s"], "name": "이고진 718S", "listed": 55, "url": "https://prod.danawa.com/info/?pcode=17411126" },
+    { "items": ["이고진-u3"], "name": "이고진 U3", "listed": 54.5, "url": "https://prod.danawa.com/info/?pcode=14350811",
+      "note": "20.1dB는 AI가 인용한 글에서 아래층에 전해진 소리였습니다. 답에는 그 말이 빠졌습니다.", "from": "https://choicemon.com/home-treadmill/" },
+    { "items": ["멜킨-스마트-스핀바이크-15kg"], "name": "멜킨 스마트 스핀바이크 15kg", "listed": 9, "url": "https://prod.danawa.com/info/?pcode=19926716" },
+    { "items": ["멜킨-스마트-스핀바이크-18kg"], "name": "멜킨 스마트 스핀바이크 18kg", "listed": 9, "url": "https://prod.danawa.com/info/?pcode=19989878" },
+    { "items": ["멜킨스포츠-플렉스-트레일"], "name": "멜킨스포츠 플렉스 트레일", "listed": 47, "url": "https://prod.danawa.com/info/?pcode=12021779" },
+    { "items": ["멜킨-스마트-러닝머신-마실로", "멜킨스포츠-마실로-트레드밀-3"], "name": "멜킨 마실로 트레드밀", "listed": 32, "hi": 47, "url": "https://prod.danawa.com/info/?pcode=93443420" },
+    { "items": ["이고진-러닝머신-x3"], "name": "이고진 X3", "listed": 57.5, "url": "https://prod.danawa.com/info/?pcode=9981528" },
+    { "items": ["이고진-et5"], "name": "이고진 ET5", "listed": 53, "url": "https://prod.danawa.com/info/?pcode=95931104" },
+    { "items": ["샤오미-미지아-워킹패드-a1-프로"], "name": "샤오미 미지아 워킹패드 A1 프로", "listed": 65, "url": "https://prod.danawa.com/info/?pcode=9868848" }
+  ],
+  "shelf": {
+    "query": "실내자전거 마그네틱", "looked": 80,
+    "url": "https://search.danawa.com/dsearch.php?query=%EC%8B%A4%EB%82%B4%EC%9E%90%EC%A0%84%EA%B1%B0%20%EB%A7%88%EA%B7%B8%EB%84%A4%ED%8B%B1&limit=80",
+    "values": [9, 9, 9, 11, 25.3, 26.3, 30, 36, 36, 37, 37.2, 38.7, 38.8, 42.8, 43, 44, 44, 45, 45, 45, 45, 45, 45, 45.9, 46.5, 48, 48, 49, 49, 50, 50, 50, 58.3]
+  },
+  "read": {
+    "https://tilnote.io/pages/6a3b17e4478fbed2738c3b63": "표에 자전거 8대의 소음을 8~12dB로 적었습니다. 다나와와 멜킨, 엑사이더 공식몰 사양을 대조했다고 하지만 어디서 어떻게 쟀는지는 없습니다. 쿠팡 파트너스 수수료를 받는다고 밝힌 글입니다.",
+    "https://choicemon.com/home-treadmill/": "이고진 U3를 “아래층 전달 소음 20.1dB”로 적었습니다. 기계 옆이 아니라 아래층에서 들리는 크기라는 뜻입니다."
+  }
+}
