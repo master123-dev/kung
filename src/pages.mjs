@@ -1,6 +1,7 @@
 // 주소마다 어떤 내용이 들어가는지. 첫 화면, 기구, 질문, 이름, 카테고리, 소음 숫자, 아랫집 폰.
-import { MOTIONS, GR, h, enc, day, db, range, link, quote, pair, lone, claim, saidText, tagText, suits, house, board, both, finder, nameRow, limits } from './parts.mjs';
+import { MOTIONS, GR, h, enc, day, db, range, link, quote, pair, lone, claim, saidText, tagText, suits, house, board, both, finder, nameRow, echo, limits } from './parts.mjs';
 import { neighbour } from './scene.mjs';
+import { josa } from '../site/words.mjs';
 
 export function pages(site) {
   const { root, week, facts, all, weeks } = site, CAT = week.category;
@@ -9,11 +10,12 @@ export function pages(site) {
   const now = all.filter((n) => n.last === week.week_start);
   const ofGear = (k) => now.filter((n) => n.motion === k);
   const loud = (n) => (n.db.length ? 2 : n.noise ? 1 : 0), sorted = (l) => [...l].sort((a, b) => loud(b) - loud(a));
-  const short = (k, n) => ({ s: n.slug, n: n.name, q: n.db.length ? `AI ${n.db.map(db).join(', ')}` : n.noise?.text ?? (n.mm && k === 'jump' ? `답에 적힌 두께 ${n.mm}mm` : n.kmh && k === 'run' ? `답에 적힌 최고 속도 시속 ${n.kmh}km` : '') });
+  const short = (k, n) => ({ s: n.slug, n: n.name, q: n.db.length ? `AI ${n.db.map(db).join(', ')}` : (echo(n) ? null : n.noise?.text) ?? (n.mm && k === 'jump' ? `답에 적힌 두께 ${n.mm}mm` : n.kmh && k === 'run' ? `답에 적힌 최고 속도 시속 ${n.kmh}km` : '') });
   // 재고 나서 보여 줄 이름과, 지난번에 본 뒤로 새로 나온 이름
   const kit = {
     week: week.week_start, tags: Object.fromEntries(Object.keys(MOTIONS).map((k) => [k, tagText(k, facts)])), said: Object.fromEntries(Object.keys(MOTIONS).map((k) => [k, saidText(k, facts)])),
-    motions: Object.fromEntries(Object.entries(MOTIONS).map(([k, m]) => [k, { path: m.path, gear: m.gear, act: m.act, did: m.did, say: m.say, why: m.why }])),
+    motions: Object.fromEntries(Object.entries(MOTIONS).map(([k, m]) => [k, { path: m.path, gear: m.gear, thing: m.thing, before: m.before, act: m.act, did: m.did, say: m.say, why: m.why }])),
+    asked: Object.fromEntries(Object.keys(MOTIONS).map((k) => [k, qs.find((q) => q.motion === k)?.slug ?? null])),
     fit: Object.fromEntries(Object.keys(MOTIONS).map((k) => [k, { low: ofGear(k).filter((n) => suits(k, n)).slice(0, 4).map((n) => short(k, n)), any: sorted(ofGear(k)).slice(0, 4).map((n) => short(k, n)) }])),
     news: Object.fromEntries(Object.keys(MOTIONS).map((k) => [k, all.filter((n) => n.motion === k && n.first >= (weeks.at(-3) ?? weeks[0]).week_start && n.first > weeks[0].week_start).slice(0, 8).map((n) => ({ s: n.slug, n: n.name, first: n.first }))])),
   };
@@ -30,7 +32,7 @@ ${told.length ? `<ul class="names wide">${told.slice(0, few).map((n) => nameRow(
   add({ path: '', og: { k: 'home', a: 'AI는 조용하다는데,', b: '우리 집 바닥도 그럴까', c: facts.cmp.off[0] && [facts.cmp.off[0].said, facts.cmp.off[0].listed] }, title: '쿵: AI는 조용하다는데, 우리 집 바닥도 그럴까', desc: '홈트 기구를 사기 전에 폰을 바닥에 놓고 뛰어 보세요. 내 걸음의 몇 배로 울리는지 1분 안에 나옵니다. AI가 추천하며 적은 소음 숫자가 어디서 왔는지도 봅니다.',
     app: true, find: true, body: tool('run', 'AI는 조용하다는데,<br>우리 집 바닥도 그럴까') + board(facts, root) + both(root) + find + `<div id="lists">${Object.keys(MOTIONS).map((k) => `<div data-for="${k}"${k === 'run' ? '' : ' hidden'}>${qs.filter((q) => q.motion === k).map((q) => asked(q, 5)).join('')}</div>`).join('')}</div>` + limits });
 
-  for (const [k, m] of Object.entries(MOTIONS)) add({ path: `${m.path}/`, og: { k, a: m.h1.split('<br>')[0], b: m.h1.split('<br>')[1], c: null }, title: `${m.title} | 쿵`, desc: `폰을 바닥에 놓고 ${m.act}를 열 번 하면 내 걸음의 몇 배로 울리는지 나옵니다. AI가 추천한 ${m.gear} 이름과 답에 적힌 소음 이야기도 봅니다.`,
+  for (const [k, m] of Object.entries(MOTIONS)) add({ path: `${m.path}/`, og: { k, a: m.h1.split('<br>')[0], b: m.h1.split('<br>')[1], c: null }, title: `${m.title} | 쿵`, desc: `폰을 바닥에 놓고 ${josa(m.act, '을', '를')} 열 번 하면 내 걸음의 몇 배로 울리는지 나옵니다. AI가 추천한 ${m.thing} 이름과 답에 적힌 소음 이야기도 봅니다.`,
     app: true, find: true, body: tool(k, m.h1) + qs.filter((q) => q.motion === k).map((q) => asked(q, 24)).join('') + both(root) + find + limits });
 
   for (const q of qs) {

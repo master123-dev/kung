@@ -1,6 +1,7 @@
 // 화면 조각. 문장에 들어가는 숫자는 모두 finding.mjs 가 센 값이거나 checked.json 에 확인한 날짜와 함께 적어 둔 값이다.
 import { room, trace, neighbour, twin } from './scene.mjs';
 import { KNOWN } from './finding.mjs';
+import { josa } from '../site/words.mjs';
 
 export const h = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const enc = encodeURIComponent;
@@ -13,10 +14,10 @@ export const db = (d) => `${d.v}${d.hi ? `~${d.hi}` : ''}dB`;
 export const range = (a, b) => db({ v: a, hi: a === b ? null : b });
 
 export const MOTIONS = {
-  run: { path: 'run', gear: '러닝머신', act: '제자리에서 뛰기', did: '뛰기', say: '제자리에서 열 번 뛰세요.', h1: '러닝머신에서 뛰면<br>아래층엔 어떻게 들릴까', title: '러닝머신 층간소음, 사기 전에 우리 집 바닥에서 재 보기', trait: 'walk', why: '걷기용이라고 적힌 이름' },
-  pedal: { path: 'bike', gear: '실내 자전거', act: '발뒤꿈치 들고 제자리 페달질', did: '페달질', say: '발뒤꿈치를 들고 페달을 밟듯 열 번 움직이세요.', h1: '실내 자전거, 정말<br>숲속보다 조용할까', title: '실내 자전거 소음 8dB, 정말일까? 우리 집 바닥에서 재 보기', trait: 'noise', why: '소음 이야기가 함께 적힌 이름' },
-  drop: { path: 'dumbbell', gear: '덤벨', act: '책 든 가방을 들었다 내려놓기', did: '내려놓기', say: '가방을 열 번 들었다 내려놓으세요.', h1: '덤벨 내려놓는 소리,<br>아래층엔 어떻게 들릴까', title: '덤벨 층간소음, 내려놓는 소리를 폰으로 재 보기', trait: 'soft', why: '고무나 네오프렌으로 감쌌다고 적힌 이름' },
-  jump: { path: 'mat', gear: '매트 운동', act: '점프 스쿼트', did: '점프', say: '점프 스쿼트를 열 번 하세요.', h1: '요가매트 한 장이면<br>집에서 뛰어도 될까', title: '요가매트로 층간소음이 얼마나 줄까? 폰으로 재 보기', trait: 'thick', why: '두께가 10mm 이상이라고 적힌 이름' },
+  run: { path: 'run', gear: '러닝머신', thing: '러닝머신', before: '집에서 쓸 러닝머신을 사기 전에', act: '제자리에서 뛰기', did: '뛰기', say: '제자리에서 열 번 뛰세요.', h1: '러닝머신에서 뛰면<br>아래층엔 어떻게 들릴까', title: '러닝머신 층간소음, 사기 전에 우리 집 바닥에서 재 보기', trait: 'walk', why: '걷기용이라고 적힌 이름' },
+  pedal: { path: 'bike', gear: '실내 자전거', thing: '실내 자전거', before: '집에서 쓸 실내 자전거를 사기 전에', act: '발뒤꿈치 들고 제자리 페달질', did: '페달질', say: '발뒤꿈치를 들고 페달을 밟듯 열 번 움직이세요.', h1: '실내 자전거, 정말<br>숲속보다 조용할까', title: '실내 자전거 소음 8dB, 정말일까? 우리 집 바닥에서 재 보기', trait: 'noise', why: '소음 이야기가 함께 적힌 이름' },
+  drop: { path: 'dumbbell', gear: '덤벨', thing: '덤벨', before: '집에서 쓸 덤벨을 사기 전에', act: '책 든 가방을 들었다 내려놓기', did: '내려놓기', say: '가방을 열 번 들었다 내려놓으세요.', h1: '덤벨 내려놓는 소리,<br>아래층엔 어떻게 들릴까', title: '덤벨 층간소음, 내려놓는 소리를 폰으로 재 보기', trait: 'soft', why: '고무나 네오프렌으로 감쌌다고 적힌 이름' },
+  jump: { path: 'mat', gear: '매트 운동', thing: '매트', before: '집에서 매트 운동을 시작하기 전에', act: '점프 스쿼트', did: '점프', say: '점프 스쿼트를 열 번 하세요.', h1: '요가매트 한 장이면<br>집에서 뛰어도 될까', title: '요가매트로 층간소음이 얼마나 줄까? 폰으로 재 보기', trait: 'thick', why: '두께가 10mm 이상이라고 적힌 이름' },
 };
 export const suits = (k, i) => (MOTIONS[k].trait === 'thick' ? i.mm >= 10 : Boolean(i[MOTIONS[k].trait]));
 
@@ -30,7 +31,7 @@ export const lone = (n, unit) => `<p class="pair"><span class="ai"><small>AI 답
 export function claim(k, { cmp, by, dates }) {
   const o = cmp.off.find((x) => x.motion === k), n = by[k] ?? { n: 0, noise: 0, floor: 0, step: 0, told: 0, thick: 0, leap: 0 };
   const src = o ? from(o.qslug, o.rows.map((r) => r.week)) : n.slug ? from(n.slug, dates) : '';
-  const say = o ? pair(o.said, o.listed) + `<p class="tell"><strong>같은 ${MOTIONS[k].gear}입니다.</strong> ${o.note ? h(o.note) : `${h(o.name)}을 ${o.said}dB라고 적은 답이 ${o.n}개입니다.${o.said < 10 ? ' 숲속보다 조용하다는 숫자입니다.' : ''}`}</p>`
+  const say = o ? pair(o.said, o.listed) + `<p class="tell"><strong>같은 ${MOTIONS[k].gear}입니다.</strong> ${o.note ? h(o.note) : `${h(josa(o.name, '을', '를'))} ${o.said}dB라고 적은 답이 ${o.n}개입니다.${o.said < 10 ? ' 숲속보다 조용하다는 숫자입니다.' : ''}`}</p>`
     : k === 'drop' ? lone(n.told, '개') + `<p class="tell"><strong>덤벨 답 ${n.n}개 가운데</strong> 내려놓는 소리가 몇 dB인지 적은 답입니다. 층간소음이라는 말은 ${n.floor}개에 있었습니다.</p>`
     : k === 'jump' ? lone(n.leap, '번') + `<p class="tell"><strong>요가매트 답 ${n.n}개에 ‘점프’가 나온 횟수입니다.</strong> 두께는 ${n.thick}개가 적었습니다.</p>`
     : lone(n.noise, '개') + `<p class="tell"><strong>${MOTIONS[k].gear} 답 ${n.n}개 가운데</strong> 소음을 말한 답입니다. 발 충격이 따로라고 알린 답은 ${n.step}개입니다.</p>`;
@@ -42,7 +43,7 @@ export function saidText(k, { cmp, by }) {
   const o = cmp.off.find((x) => x.motion === k), n = by[k];
   if (o) return `AI가 ${o.name}에 적은 소음은 ${o.said}dB였습니다. 우리 집 바닥이 얼마나 울리는지는 적혀 있지 않았습니다.`;
   if (k === 'drop') return `AI 답 ${n?.n ?? 0}개 가운데 내려놓는 소리를 숫자로 적은 답은 ${n?.told ?? 0}개였습니다.`;
-  if (k === 'jump') return `AI 답 ${n?.n ?? 0}개는 매트 두께를 말했고, 그 위에서 뛰면 어떤지는 ${n?.leap ? `${n.leap}개만 말했습니다` : '말하지 않았습니다'}.`;
+  if (k === 'jump') return `AI 답 ${n?.n ?? 0}개 가운데 ${n?.thick ?? 0}개가 매트 두께를 말했습니다. 그 위에서 뛰면 어떤지 말한 답은 ${n?.leap ? `${n.leap}개뿐입니다` : '없었습니다'}.`;
   return `AI 답 ${n?.n ?? 0}개 가운데 발 충격이 따로라고 알린 답은 ${n?.step ?? 0}개였습니다.`;
 }
 
@@ -62,7 +63,7 @@ export const house = ({ motion, facts, root, h1, own, sub = '아파트에서 홈
 </div>${neighbour}<div id="past" class="past"><p>한 번 재 두면 다음에 왔을 때 우리 집 값과 밤 10시까지 남은 시간, 그 사이 AI 답에 새로 나온 이름이 여기에 나옵니다.</p></div></div></section>
 <section id="after" class="after" hidden><h2>이제 할 일</h2><p id="next" class="next"></p>
 <div class="acts"><button id="mat" type="button">매트 깔고 다시 재기</button><button id="memo" type="button">아랫집에 쪽지 쓰기</button><button id="keep" type="button">기록지 그림으로 보내기</button><button id="ics" type="button">밤 10시 멈춤 알림</button><button id="again" class="plain" type="button">처음부터 다시 재기</button></div>
-<div id="slip" class="slip" hidden><label for="words">아랫집에 보낼 쪽지. 고쳐 써도 됩니다</label><textarea id="words" rows="7"></textarea><p>쪽지에 적힌 주소를 열면 아랫집 폰이 쿵 소리를 몇 번 듣는지 세어 줍니다.</p><button id="send" type="button">쪽지 보내기</button></div>
+<div id="slip" class="slip" hidden><label for="words">아랫집에 보낼 쪽지. 고쳐 써도 됩니다</label><textarea id="words" rows="8"></textarea><p>쪽지에 적힌 주소를 열면 아랫집 폰이 쿵 소리를 몇 번 듣는지 세어 줍니다.</p><button id="send" type="button">쪽지 보내기</button></div>
 <div id="fit" class="fit"></div><h2>오늘 잰 기록지</h2><div id="paper" class="paper"></div><p id="facts" class="facts"></p></section>
 <noscript><p class="notice" data-level="warn">자바스크립트가 꺼져 있어 바닥 재기와 이름 찾기가 되지 않습니다. AI가 적은 소음은 아래에서 읽을 수 있습니다.</p></noscript>`;
 
@@ -115,9 +116,13 @@ export const both = (root) => `<section class="twin" id="twin">${twin}<div class
 
 export const finder = (root, n, weeks) => `<section class="find" id="find"><div class="in"><h2>사려는 제품이 정해졌다면</h2><form id="ff" role="search"><label for="q">AI가 그 제품에 적은 소음 찾기</label><div class="line"><input id="q" type="search" placeholder="예: 이고진 U3" autocomplete="off" enterkeyhint="search"><button type="submit">찾기</button></div></form><p id="fs" class="fs" role="status">${weeks}주 동안 AI가 답에 적은 이름 ${n}개에서 찾습니다. <a href="${root}c/products-sports-fitness/">이름 모두 보기</a></p><ul id="fr" class="names"></ul></div></section>`;
 
+// 답이 상품 이름만 옮겨 적었으면 소음 이야기가 이름과 똑같다. 그때는 같은 말을 두 번 보여 주지 않는다
+const bare = (t) => t.replace(/[\s/|-]+/g, '').toLowerCase();
+export const echo = (n) => Boolean(n.noise) && bare(n.noise.text) === bare(n.name);
+
 // 이름 한 줄. AI가 적은 소음이 있으면 그 말을, 없으면 없다고 적는다
 export function nameRow(n, root) {
-  const s = n.spec, said = n.db.length ? `<b class="num">AI ${n.db.map(db).join(', ')}${s ? `, 다나와 ${db({ v: s.listed, hi: s.hi })}` : ''}</b>` : n.noise ? quote(n.noise.text) : '<span class="none">소음 이야기 없음</span>';
+  const s = n.spec, said = n.db.length ? `<b class="num">AI ${n.db.map(db).join(', ')}${s ? `, 다나와 ${db({ v: s.listed, hi: s.hi })}` : ''}</b>` : echo(n) ? '<span class="none">상품 이름에 적힌 말뿐</span>' : n.noise ? quote(n.noise.text) : '<span class="none">소음 이야기 없음</span>';
   return `<li><a href="${root}e/${enc(n.slug)}/">${h(n.name)}</a>${said} <a class="gr" href="${GR}/e/${enc(n.slug)}" rel="noopener">GenRank.com, ${day(n.last)} 주</a></li>`;
 }
 

@@ -1,7 +1,7 @@
 // 잰 값을 말로 바꾼다. 화면과 떨어져 있어 node 로도 시험한다.
 export const times = (r) => (r >= 9.95 ? String(Math.round(r)) : (Math.round(r * 10) / 10).toFixed(1).replace(/\.0$/, ''));
-// 받침이 있으면 앞의 것, 없으면 뒤의 것을 붙인다
-export const josa = (word, a, b) => { const c = word.charCodeAt(word.length - 1) - 0xac00; return word + (c >= 0 && c < 11172 && c % 28 ? a : b); };
+// 받침이 있으면 앞의 것, 없으면 뒤의 것을 붙인다. ES370(칠십을)이나 X3(삼을)처럼 숫자와 영어로 끝나면 읽는 소리를 따른다
+export const josa = (word, a, b) => { const z = word.at(-1), c = z.charCodeAt(0) - 0xac00; return word + ((c >= 0 && c < 11172 ? c % 28 : /[013678LMNR]/i.test(z)) ? a : b); };
 const HEAD = { night: '걷는 만큼 울립니다', evening: '걷기보다 또렷하게 울립니다', day: '걷기와는 다른 크기로 울립니다' };
 const BODY = {
   night: '평소 집 안을 걸어 다닐 때와 비슷합니다. 그래도 밤 10시부터 아침 6시까지는 쉬세요. 서울시가 운동기구를 쓰지 말라고 안내하는 시간입니다.',
@@ -30,8 +30,8 @@ export function night(d = new Date()) {
 }
 
 // 아랫집에 보낼 쪽지
-export function letter({ gear, ratio, mat, url }) {
-  return `안녕하세요, 윗집입니다.\n집에서 쓸 ${josa(gear, '을', '를')} 사기 전에 바닥을 재 봤더니 제가 걸을 때보다 ${times(ratio)}배로 울렸습니다.${mat ? ` 매트를 깔면 ${times(mat)}배입니다.` : ''}\n밤 10시부터 아침 6시까지는 쓰지 않겠습니다.\n아래 주소를 열어 폰을 두시면 제가 뛰는 동안 몇 번 들리는지 세어 줍니다. 들리면 편하게 말씀해 주세요.\n${url}`;
+export function letter({ before, ratio, mat, url }) {
+  return `안녕하세요, 윗집입니다.\n${before} 바닥을 재 봤더니 제가 걸을 때보다 ${times(ratio)}배로 울렸습니다.${mat ? ` 매트를 깔면 ${times(mat)}배입니다.` : ''}\n밤 10시부터 아침 6시까지는 쓰지 않겠습니다.\n아래 주소를 열어 폰을 두시면 제가 뛰는 동안 몇 번 들리는지 세어 줍니다. 들리면 편하게 말씀해 주세요.\n${url}`;
 }
 
 export function calendar({ gear, now = new Date() }) {

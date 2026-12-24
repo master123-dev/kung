@@ -15,6 +15,6 @@ export async function card({ m, ratio, bare, edge, band, practice, waves, top, s
     const h = 380 / all.length, y = 440 + i * h; box(70, y + 40, W - 140, h - 56, '#fffaf0'); text(name, 70, y + 30, 32, '#241f18');
     const half = (h - 56) / 2, mid = y + 40 + half; g.beginPath(); g.moveTo(70, mid); list.forEach((v, k) => g.lineTo(70 + ((k + 0.5) * (W - 140)) / list.length, mid - (k % 2 ? 1 : -1) * Math.min(1, v / top) * (half - 4))); g.lineTo(W - 70, mid); g.strokeStyle = color; g.lineWidth = 5; g.lineJoin = 'round'; g.stroke();
   });
-  lines(said, 70, 930, 40, '#e8e5f2', W - 140); text('폰을 바닥에 놓고 1분', 70, 1190, 54, '#ffd56a'); text(site.replace(/\/$/, ''), 70, 1260, 38, '#e8e5f2', '"Gowun Dodum"'); g.textAlign = 'right'; text('쿵', W - 70, 1262, 130, '#ff8a73');
+  const y = lines(said, 70, 930, 40, '#e8e5f2', W - 140); text('출처: GenRank.com', 70, y + 52, 32, '#a7afcb', '"Gowun Dodum"'); text('폰을 바닥에 놓고 1분', 70, 1190, 54, '#ffd56a'); text(site.replace(/\/$/, ''), 70, 1260, 38, '#e8e5f2', '"Gowun Dodum"'); g.textAlign = 'right'; text('쿵', W - 70, 1262, 130, '#ff8a73');
   const blob = await new Promise((ok) => c.toBlob(ok, 'image/png')); return new File([blob], 'kung.png', { type: 'image/png' });
 }

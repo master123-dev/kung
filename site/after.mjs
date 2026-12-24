@@ -44,12 +44,12 @@ export class After {
     const ul = el('ul', '', { className: 'names' });
     for (const i of low ? l.low : l.any) { const li = el('li', ''); li.append(el('a', i.n, { href: `${this.root}e/${encodeURIComponent(i.s)}/` })); if (i.q) li.append(i.q.startsWith('AI ') || i.q.startsWith('답에') ? el('b', i.q, { className: 'num' }) : el('q', i.q.replace(/(\s*\|\s*-?\s*)+/g, ' / '))); ul.append(li); }
     const [, mm, dd] = this.kit.week.split('-').map(Number);
-    box.replaceChildren(el('h3', low ? `덜 울릴 만한 이름: ${m.why}` : `이번 주 AI 답에 나온 ${m.gear}`), ul, el('p', `출처: GenRank.com, ${mm}월 ${dd}일 주 측정`, { className: 'src' }));
+    box.replaceChildren(el('h3', low ? `덜 울릴 만한 이름: ${m.why}` : `이번 주 AI 답에 나온 ${m.thing}`), ul, el('p', '', { className: 'src', innerHTML: `출처: GenRank.com ${this.kit.asked[motion] ? `<a href="https://www.genrank.com/ko-kr/q/${encodeURIComponent(this.kit.asked[motion])}" rel="noopener">이 질문의 답</a>` : ''}, ${mm}월 ${dd}일 주 측정` }));
   }
 
   write() {
     const slip = $('slip'); slip.hidden = !slip.hidden; if (slip.hidden) return;
-    $('words').value = letter({ gear: this.gear, ratio: this.r.bare ?? this.r.ratio, mat: this.r.bare ? this.r.ratio : null, url: new URL(`${this.root}listen/`, location.href).href });
+    $('words').value = letter({ before: this.kit.motions[this.r.motion].before, ratio: this.r.bare ?? this.r.ratio, mat: this.r.bare ? this.r.ratio : null, url: new URL(`${this.root}listen/`, location.href).href });
     slip.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
   async send(button, data) {

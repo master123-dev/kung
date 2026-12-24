@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile, readdir, cp, rm } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { motionCss } from './scene.mjs';
 import { flat, quiet, compare, byMotion, dots, names } from './finding.mjs';
-import { GR, h, day, db } from './parts.mjs';
+import { GR, h, day, db, echo } from './parts.mjs';
 import { pages as plan } from './pages.mjs';
 import { draw } from './og.mjs';
 import { describe } from '../site/fresh.mjs';
@@ -61,7 +61,7 @@ await writeFile(`${OUT}/404.html`, page({ path: '404.html', og: { k: 'home' }, t
   body: `<section class="plainhead"><div class="in"><h1>이 주소에는<br>아무도 살지 않습니다</h1><p>주소가 바뀌었거나 잘못 적힌 것 같습니다. 찾는 제품이 있으면 <a href="${root}c/${week.category}/">이름 모두 보기</a>에서 찾고, 아니면 <a href="${root}">바닥부터 재 보세요</a>.</p></div></section>` }));
 
 await writeFile(`${OUT}/status.json`, JSON.stringify(status));
-await writeFile(`${OUT}/names.json`, JSON.stringify({ week: week.week_start, weeks: weeks.length, names: site.all.map((n) => ({ s: n.slug, n: n.name, ...(n.motion === 'any' ? {} : { m: n.motion }), l: n.last, ...(n.db.length ? { a: n.db.map(db).join(', ') } : {}), ...(n.spec ? { d: db({ v: n.spec.listed, hi: n.spec.hi }) } : {}), ...(n.noise ? { q: n.noise.text } : {}) })) }));
+await writeFile(`${OUT}/names.json`, JSON.stringify({ week: week.week_start, weeks: weeks.length, names: site.all.map((n) => ({ s: n.slug, n: n.name, ...(n.motion === 'any' ? {} : { m: n.motion }), l: n.last, ...(n.db.length ? { a: n.db.map(db).join(', ') } : {}), ...(n.spec ? { d: db({ v: n.spec.listed, hi: n.spec.hi }) } : {}), ...(n.noise && !echo(n) ? { q: n.noise.text } : {}) })) }));
 await writeFile(`${OUT}/manifest.webmanifest`, JSON.stringify({ name: '쿵', short_name: '쿵', description: '우리 집 바닥이 얼마나 울리는지 폰으로 재 보기', lang: 'ko', start_url: root, scope: root, display: 'standalone', background_color: '#e2bd78', theme_color: '#e2bd78', icons: [192, 512].map((s) => ({ src: `${root}icon-${s}.png`, sizes: `${s}x${s}`, type: 'image/png', purpose: 'any maskable' })) }));
 await writeFile(`${OUT}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.filter((p) => p.listed !== false).map((p) => `<url><loc>${ORIGIN}${root}${p.path}</loc><lastmod>${week.week_start}</lastmod></url>`).join('')}</urlset>`);
 await writeFile(`${OUT}/robots.txt`, `User-agent: *\nAllow: /\nSitemap: ${ORIGIN}${root}sitemap.xml\n`);
