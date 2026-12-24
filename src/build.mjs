@@ -29,7 +29,7 @@ const all = qs.flatMap((q) => q.answers);
 const floorN = all.filter((a) => a.floor).length;
 
 const weekTag = `<span class="wk">${measured}</span>`;
-const itemRow = (it, q) => `<li><a class="nm" href="${ROOT}e/${enc(it.slug)}/">${h(it.name)}</a><span class="by">${h(it.by.join(', '))}</span>${it.noise ? `<q>${h(it.noise.text)}</q>` : '<span class="mute">소음 이야기 없음</span>'}<a class="gr" href="${GR}/e/${enc(it.slug)}">GenRank.com에서 이 이름 보기</a></li>`;
+const itemRow = (it, q) => `<li><a class="nm" href="${ROOT}e/${enc(it.slug)}/">${h(it.name)}</a><span class="by">${h(it.by.join(', '))}</span>${it.noise ? `<q>${h(it.noise.text)}</q>` : '<span class="mute">이 이름과 함께 적힌 소음 이야기 없음</span>'}<a class="gr" href="${GR}/e/${enc(it.slug)}">GenRank.com에서 이 이름 보기</a></li>`;
 const newIn = (q) => {
   const old = before?.questions.find((x) => x.slug === q.slug); if (!old) return [];
   const had = new Set(old.items.map((i) => i.id)); return q.items.filter((i) => !had.has(i.id));

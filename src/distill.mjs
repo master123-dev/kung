@@ -11,18 +11,26 @@ export function motionOf(text) {
 }
 
 const clean = (s) => s
+  .replace(/\[강조 표시 (시작|끝)\]/g, '')
   .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/https?:\/\/\S+/g, '')
-  .replace(/\[\d+\]|\\n|[*_#`>|]/g, ' ').replace(/\s+/g, ' ').trim();
+  .replace(/\[\d+\]|\\n|[*_#`>|]/g, ' ').replace(/\s+/g, ' ').replace(/\s+([,.:)])/g, '$1').replace(/^\s*[-•·]\s*/, '').trim();
+
+const sentences = (raw) => raw.split(/\n+|(?<=[.!?。])\s+|(?<=[다요음함])\.\s*/).map(clean).filter((s) => s.length > 6);
+const flat = (s) => s.toLowerCase().replace(/[\s()\-]/g, '');
+export const plain = (name) => name.replace(/\s*\([^)]*브랜드\)$/, '');
+const names = (line, name) => flat(line).includes(flat(plain(name)));
+
+function cut(hit, re) {
+  if (hit.length <= 110) return hit;
+  const from = Math.max(0, hit.search(re) - 50);
+  return (from ? '… ' : '') + hit.slice(from, from + 104).trim() + ' …';
+}
 
 export function noiseSentence(raw, re = NOISE) {
   if (!raw) return null;
-  const parts = raw.split(/\n+|(?<=[.!?。])\s+|(?<=[다요음함])\.\s*/).map(clean).filter((s) => s.length > 6);
+  const parts = sentences(raw);
   const hit = parts.find((s) => FLOOR.test(s) && re.test(s)) ?? parts.find((s) => re.test(s));
-  if (!hit) return null;
-  if (hit.length <= 110) return hit;
-  const at = hit.search(re);
-  const from = Math.max(0, at - 50);
-  return (from ? '… ' : '') + hit.slice(from, from + 104).trim() + ' …';
+  return hit ? cut(hit, re) : null;
 }
 
 export function distill(results, category) {
@@ -38,18 +46,14 @@ export function distill(results, category) {
     }));
     const items = new Map();
     for (const x of responses) for (const e of x.entities ?? []) {
-      const it = items.get(e.id) ?? { id: e.id, slug: e.slug, name: e.name, by: [], best: 99, noise: null };
+      const it = items.get(e.id) ?? { id: e.id, slug: e.slug, name: plain(e.name), by: [], best: 99, noise: null };
       const m = models.get(x.model_id) ?? x.model_id;
       if (!it.by.includes(m)) it.by.push(m);
       it.best = Math.min(it.best, e.rank ?? 99);
-      // 이름이 적힌 줄부터 다음 세 줄 안의 소음 이야기만 그 제품의 것으로 본다
+      // 이름과 소음이 한 문장에 같이 있을 때만 그 제품 이야기로 본다. 옆줄은 다른 제품일 수 있다
       if (!it.noise) {
-        const lines = x.response_text.split(/\n+/).filter((l) => l.trim());
-        const i = lines.findIndex((l) => l.includes(e.name));
-        if (i >= 0) {
-          const s = noiseSentence(lines.slice(i, i + 4).join('\n'));
-          if (s) it.noise = { model: m, text: s };
-        }
+        const s = sentences(x.response_text).find((l) => NOISE.test(l) && names(l, e.name));
+        if (s) it.noise = { model: m, text: cut(s, NOISE) };
       }
       items.set(e.id, it);
     }
