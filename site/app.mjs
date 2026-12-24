@@ -45,6 +45,7 @@ function start() {
     const hp = audio.createBiquadFilter(), lp = audio.createBiquadFilter(), lp2 = audio.createBiquadFilter();
     hp.type = 'highpass'; hp.frequency.value = 30; lp.type = lp2.type = 'lowpass'; lp.frequency.value = lp2.frequency.value = 200;
     raw.fftSize = low.fftSize = 2048; src.connect(raw); src.connect(hp).connect(lp).connect(lp2).connect(low);
+    const mute = audio.createGain(); mute.gain.value = 0; low.connect(mute); raw.connect(mute); mute.connect(audio.destination); // 사파리는 출력까지 이어져야 계산한다
     const a = new Float32Array(2048), r = new Float32Array(2048);
     feed = setInterval(() => {
       low.getFloatTimeDomainData(a); raw.getFloatTimeDomainData(r);
@@ -53,6 +54,8 @@ function start() {
       take(Math.sqrt(e / 2048));
     }, 20);
   }
+  // 아이폰은 음성 안내 뒤에 소리 처리가 멈춰 있을 때가 있다
+  const awake = () => (audio && audio.state !== 'running' ? Promise.race([audio.resume(), wait(800)]).catch(() => {}) : null);
   let thump = 0;
   const soft = { run: 1, pedal: 0.35, drop: 1.4, jump: 1.8 };
   function fake() { thump *= 0.8; take(0.001 + Math.random() * 0.0004 + thump * 0.05); }
@@ -104,18 +107,18 @@ function start() {
     state('place');
     await tell(run === 2 ? '매트를 깔고, 폰은 아까 그 자리 맨바닥에 두세요.' : practice ? '연습입니다. 폰을 바닥에 놓았다고 치겠습니다.' : '텔레비전을 끄고, 폰을 맨바닥에 놓은 뒤 한 걸음 옆에 서세요.');
     await wait(practice ? 300 : 3500); await tell('잠깐 조용히 서 계세요.'); await wait(400);
-    meter.begin(); await wait(2000);
+    await awake(); meter.begin(); await wait(2000);
     if (!meter.settle()) return fail('마이크에서 소리가 들어오지 않습니다. 다른 앱이 마이크를 쓰고 있는지 보고 다시 눌러 주세요.');
     let walk = first?.walk, heard = first?.heard ?? true;
     if (!walk) {
       await tell(practice ? '스페이스바나 그림을 열 번 두드려 걸어 보세요.' : '삐 소리가 나면 폰 옆에서 평소처럼 열 걸음 걸으세요.');
-      state('walk'); beep(1); await wait(500); meter.begin(); await wait(WALK); walk = meter.level(); heard = meter.heard(); beep(2, 660);
+      state('walk'); await awake(); beep(1); await wait(500); meter.begin(); await wait(WALK); walk = meter.level(); heard = meter.heard(); beep(2, 660);
       if (practice && !heard) return fail('두드림이 없었습니다. 스페이스바를 누르거나 그림을 두드려 보세요.');
       unit = walk;
     }
     state('rest'); await wait(500);
     await tell(practice ? '이번에는 운동입니다. 다시 열 번 두드리세요.' : `이번에는 ${M[motion].say}`);
-    state('move'); beep(1); await wait(500); loud = 0; meter.begin(); await wait(MOVE); const lv = meter.level(); const got = meter.heard(); beep(3, 990);
+    state('move'); await awake(); beep(1); await wait(500); loud = 0; meter.begin(); await wait(MOVE); const lv = meter.level(); const got = meter.heard(); beep(3, 990);
     if (!got && (!heard || practice)) return fail('걸음도 운동도 폰이 듣지 못했습니다. 폰을 발에서 한 뼘 거리에 두고, 마이크가 있는 아래쪽을 발 쪽으로 돌려 다시 해 보세요.');
     const clip = loud > 6; stopFeed(); busy = false; done(walk, lv, heard, got, clip);
   }
