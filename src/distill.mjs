@@ -136,5 +136,5 @@ export function distill(results, category) {
       items: [...items.values()].sort((a, b) => b.by.length - a.by.length || a.best - b.best).slice(0, 24),
     };
   });
-  return { week_start: results[0].week_start, category, questions, sources };
+  return { week_start: results[0]?.week_start ?? null, category, questions, sources };
 }

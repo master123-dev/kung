@@ -30,7 +30,7 @@ export function serve(mode = 'ok', { newest = null } = {}) {
     if (req.headers.authorization !== 'Bearer test-key') return send(401, { error: 'key' });
     if (mode === 'down') return send(500, { error: 'down' });
     if (mode === 'busy' && seen.length === 1) return send(429, { error: 'slow down' }, { 'retry-after': '0' });
-    if (p === '/runs') return send(200, { runs: [...WEEKS.map((w) => ({ scope: 'national', status: 'completed', week_start: w })), ...(newest ? [{ scope: 'national', status: 'running', week_start: newest }] : [])] });
+    if (p === '/runs') return send(200, { runs: [...WEEKS.slice(-2).map((w) => ({ scope: 'national', status: 'completed', week_start: w })), ...(newest ? [{ scope: 'national', status: 'running', week_start: newest }] : [])] });
     if (p.endsWith('/questions')) return send(200, { questions: QUESTIONS.map(([s, text]) => ({ slug: s, text, status: 'active', first_measured_week: WEEKS[0] })) });
     const m = p.match(/^\/questions\/(.+)\/results$/), w = u.searchParams.get('week');
     if (m) return send(200, results(m[1], w, mode === 'blank' && w === WEEKS.at(-1)));

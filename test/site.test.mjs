@@ -19,7 +19,7 @@ async function fetchWith(mode, opts, cwd) { const api = await serve(mode, opts),
 
 test('빠진 주를 모두 채우고, 두 번째에는 새 주가 있는지만 본다', async () => {
   const first = await fetchWith('ok'); assert.equal(first.code, 0, first.out); assert.deepEqual(first.files.sort(), WEEKS.map((w) => `${w}.json`)); assert.equal(first.status.state, 'ok');
-  const again = await fetchWith('ok', {}, first.dir); assert.equal(again.seen.length, 1); assert.equal(again.status.state, 'ok');
+  const again = await fetchWith('ok', {}, first.dir); assert.equal(again.seen.length, 2); assert.equal(again.status.state, 'ok');
   assert.ok(!(await readFile(join(first.dir, 'data', first.files[0]), 'utf8')).includes('response_text'), '답 원문은 저장하지 않는다');
 });
 test('새 주를 재는 중이면 그렇게 적는다', async () => { const r = await fetchWith('ok', { newest: '2026-12-27' }); assert.deepEqual([r.status.state, r.status.next_week], ['measuring', '2026-12-27']); });

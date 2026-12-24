@@ -6,7 +6,7 @@ on:
       again: { type: boolean, default: false, description: 가장 새 주를 다시 받기 }
       all: { type: boolean, default: false, description: 모든 주를 다시 받기 }
   schedule:
-    - cron: '20 1 * * *' # 매일 10:20 KST. 새 주가 없으면 주 목록만 확인하고 끝난다
+    - cron: '20 1 * * *' # 매일 10:20 KST. 새 주가 없으면 주와 질문 목록만 확인하고 끝난다
 permissions: { contents: write, pages: write, id-token: write }
 concurrency: { group: site, cancel-in-progress: false }
 jobs:
