@@ -1,5 +1,5 @@
 // 화면 조각. 문장에 들어가는 숫자는 모두 finding.mjs 가 센 값이거나 checked.json 에 확인한 날짜와 함께 적어 둔 값이다.
-import { room, trace, neighbour } from './scene.mjs';
+import { room, trace, neighbour, twin } from './scene.mjs';
 import { KNOWN } from './finding.mjs';
 
 export const h = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -49,7 +49,7 @@ export function saidText(k, { cmp, by }) {
 const claims = (motion, facts, root, own) => Object.keys(MOTIONS).map((k) => `<div class="claim" data-for="${k}"${k === motion ? '' : ' hidden'}>${k === motion && own ? own : claim(k, facts)}<p class="more"><a href="${root}noise/">이 숫자가 어디서 왔는지 보기</a></p></div>`).join('');
 
 // 두 층을 자른 첫 화면. 위층에서 고르고, 바닥에서 재고, 아래층에서 결과를 읽는다
-export const house = ({ motion, facts, root, h1, own, sub = '홈트 기구 사기 전, 폰으로 바닥부터 재 보세요' }) => `<section class="house" id="house" data-motion="${motion}" data-state="idle" data-act="still">
+export const house = ({ motion, facts, root, h1, own, sub = '아파트에서 홈트 기구 사기 전, 폰으로 바닥이 얼마나 울리는지 재 보세요' }) => `<section class="house" id="house" data-motion="${motion}" data-state="idle" data-act="still">
 <div class="up"><div class="wall"><h1${h1.replace(/<br>/g, '').length > 28 ? ' class="long"' : ''}>${h1}</h1><p class="sub">${sub}</p>
 <fieldset class="pick"><legend>사려는 기구</legend>${Object.entries(MOTIONS).map(([k, m]) => `<label><input type="radio" name="m" value="${k}"${k === motion ? ' checked' : ''}><span>${m.gear}</span></label>`).join('')}</fieldset>
 <div id="poster" class="poster" hidden><div id="qr"></div><p>폰으로 찍으면<br>바로 잴 수 있습니다</p></div></div>
@@ -109,6 +109,9 @@ export function board({ cmp, quiet: q, by, total, told, weeks, dates, checked, d
 ${ruler({ cmp, dots, checked }, root)}<p class="lead after-ruler">다나와에서 소음을 적은 실내 자전거 ${shelf.length}개 가운데 20dB 아래는 ${low.length}개였고 모두 멜킨스포츠 제품이었습니다. 나머지 ${rest.length}개는 ${Math.min(...rest)}~${Math.max(...rest)}dB입니다. 어떻게 쟀는지 적힌 곳은 없었습니다.</p>
 <div class="sheets">${sheets}</div>${full ? '' : `<p class="all"><a href="${root}noise/">답과 출처 하나씩 보기</a></p>`}</div></section>`;
 }
+
+// 폰 두 대로 재기
+export const both = (root) => `<section class="twin" id="twin">${twin}<div class="in"><h2>아랫집 폰도 같이 켜 보세요</h2><p>아랫집이 이 주소를 열어 두면, 윗집이 열 번 뛰는 동안 쿵 소리가 몇 번 들리는지 셉니다. 앱도 가입도 없이 두 집 폰 두 대로 확인합니다. 그림 속 숫자는 보기입니다.</p><div class="acts"><a class="btn" href="${root}listen/">아랫집 폰 화면 열기</a><button id="invite" type="button">주소 보내기</button></div></div></section>`;
 
 export const finder = (root, n, weeks) => `<section class="find" id="find"><div class="in"><h2>사려는 제품이 정해졌다면</h2><form id="ff" role="search"><label for="q">AI가 그 제품에 적은 소음 찾기</label><div class="line"><input id="q" type="search" placeholder="예: 이고진 U3" autocomplete="off" enterkeyhint="search"><button type="submit">찾기</button></div></form><p id="fs" class="fs" role="status">${weeks}주 동안 AI가 답에 적은 이름 ${n}개에서 찾습니다. <a href="${root}c/products-sports-fitness/">이름 모두 보기</a></p><ul id="fr" class="names"></ul></div></section>`;
 

@@ -1,5 +1,5 @@
 // 주소마다 어떤 내용이 들어가는지. 첫 화면, 기구, 질문, 이름, 카테고리, 소음 숫자, 아랫집 폰.
-import { MOTIONS, GR, h, enc, day, db, range, link, quote, pair, lone, claim, saidText, tagText, suits, house, board, finder, nameRow, limits } from './parts.mjs';
+import { MOTIONS, GR, h, enc, day, db, range, link, quote, pair, lone, claim, saidText, tagText, suits, house, board, both, finder, nameRow, limits } from './parts.mjs';
 import { neighbour } from './scene.mjs';
 
 export function pages(site) {
@@ -28,10 +28,10 @@ ${told.length ? `<ul class="names wide">${told.slice(0, few).map((n) => nameRow(
   };
 
   add({ path: '', og: { k: 'home', a: 'AI는 조용하다는데,', b: '우리 집 바닥도 그럴까', c: facts.cmp.off[0] && [facts.cmp.off[0].said, facts.cmp.off[0].listed] }, title: '쿵: AI는 조용하다는데, 우리 집 바닥도 그럴까', desc: '홈트 기구를 사기 전에 폰을 바닥에 놓고 뛰어 보세요. 내 걸음의 몇 배로 울리는지 1분 안에 나옵니다. AI가 추천하며 적은 소음 숫자가 어디서 왔는지도 봅니다.',
-    app: true, find: true, body: tool('run', 'AI는 조용하다는데,<br>우리 집 바닥도 그럴까') + board(facts, root) + find + `<div id="lists">${Object.keys(MOTIONS).map((k) => `<div data-for="${k}"${k === 'run' ? '' : ' hidden'}>${qs.filter((q) => q.motion === k).map((q) => asked(q, 5)).join('')}</div>`).join('')}</div>` + limits });
+    app: true, find: true, body: tool('run', 'AI는 조용하다는데,<br>우리 집 바닥도 그럴까') + board(facts, root) + both(root) + find + `<div id="lists">${Object.keys(MOTIONS).map((k) => `<div data-for="${k}"${k === 'run' ? '' : ' hidden'}>${qs.filter((q) => q.motion === k).map((q) => asked(q, 5)).join('')}</div>`).join('')}</div>` + limits });
 
   for (const [k, m] of Object.entries(MOTIONS)) add({ path: `${m.path}/`, og: { k, a: m.h1.split('<br>')[0], b: m.h1.split('<br>')[1], c: null }, title: `${m.title} | 쿵`, desc: `폰을 바닥에 놓고 ${m.act}를 열 번 하면 내 걸음의 몇 배로 울리는지 나옵니다. AI가 추천한 ${m.gear} 이름과 답에 적힌 소음 이야기도 봅니다.`,
-    app: true, find: true, body: tool(k, m.h1) + qs.filter((q) => q.motion === k).map((q) => asked(q, 24)).join('') + find + limits });
+    app: true, find: true, body: tool(k, m.h1) + qs.filter((q) => q.motion === k).map((q) => asked(q, 24)).join('') + both(root) + find + limits });
 
   for (const q of qs) {
     const k = q.motion === 'any' ? 'run' : q.motion, past = weeks.flatMap((w) => w.questions.filter((x) => x.slug === q.slug).flatMap((x) => x.answers)), f = past.filter((a) => a.floor).length, n = past.filter((a) => a.db.length).length;

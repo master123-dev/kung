@@ -128,5 +128,18 @@ async function poster() {
   const { default: make } = await import('./qrcode.mjs'), q = make(0, 'M'); q.addData(location.href.split('#')[0]); q.make();
   $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 4, scalable: true, title: '폰으로 여는 QR' }); show('poster', true);
 }
+
+// 두 집 그림: 화면에 들어오면 열 번 뛰고, 아래층 폰이 센다
+function twin(box) {
+  const hop = box.querySelector('.hop'), got = box.querySelectorAll('.got'), heard = [1, 2, 4, 5, 7, 8, 10];
+  $('invite').addEventListener('click', () => after.send($('invite'), { text: `윗집이 열 번 뛰는 동안 이 주소를 열어 두면 쿵 소리가 몇 번 들리는지 셉니다. ${new URL(`${root}listen/`, location.href).href}` }));
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  new IntersectionObserver(([e], io) => {
+    if (!e.isIntersecting) return; io.disconnect(); box.classList.add('on'); let i = 0; const put = (up, low) => { hop.textContent = up; for (const x of got) x.textContent = low; }; put(0, 0);
+    const beat = setInterval(() => { i++; put(i, heard.filter((x) => x <= i).length); if (i === 10) { clearInterval(beat); box.classList.remove('on'); } }, 1050);
+  }, { threshold: 0.8 }).observe(box.querySelector('svg'));
+}
+if ($('twin')) twin($('twin'));
+
 stage.clock(); ready(); pick(house.querySelector('[name=m]:checked')?.value ?? motion); setTimeout(() => { if (!job) stage.show(motion); }, 700);
 if (!touch) poster();
