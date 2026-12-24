@@ -1,1 +1,14 @@
-{ "name": "kung", "private": true, "type": "module", "scripts": { "test": "node --test", "fetch": "node src/fetch.mjs", "build": "node src/build.mjs" }, "dependencies": { "@resvg/resvg-js": "^2.6.2" } }
+{
+  "name": "kung",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "fetch": "node src/fetch.mjs",
+    "build": "node src/build.mjs",
+    "sample": "node test/sample.mjs"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}
