@@ -44,6 +44,6 @@ test('응답을 줄인다', () => {
   const q = w.questions[0];
   assert.equal(q.answers.length, 2);
   assert.deepEqual(q.items.map((i) => i.name), ['둘째', '시험덤벨']);
-  assert.equal(q.items[1].noise.text, '1. 시험덤벨은 바닥에 놓을 때 소음이 적음');
+  assert.equal(q.items[1].noise.text, '시험덤벨은 바닥에 놓을 때 소음이 적음');
   assert.equal(q.items[0].noise, null);
 });

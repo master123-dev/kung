@@ -85,7 +85,7 @@ function page({ path, title, desc, h1, body, og }) {
 const pages = [];
 const top = Object.keys(MOTIONS);
 pages.push(page({ path: '', og: 'home', title: '쿵: 홈트 기구 사기 전, 우리 집 바닥부터 재 보기', desc: `폰을 바닥에 놓고 열 번 뛰면 내 걸음의 몇 배로 울리는지 알려 줍니다. AI가 추천한 러닝머신, 실내 자전거, 덤벨, 매트를 밤에 써도 될지 사기 전에 봅니다.`,
-  h1: '폰을 바닥에 놓고 뛰어 보면,<br>밤에 써도 될 기구가 나옵니다',
+  h1: '폰을 바닥에 놓고 뛰어 보면,<br>밤에 해도 될지 나옵니다',
   body: tool('run') + `<section class="found"><p>AI에게 홈트 기구를 추천해 달라고 한 답 <b>${all.length}개</b> 중 층간소음을 말한 답은 <b>${floorN}개</b>입니다. ${weekTag} 말한 답도 우리 집 바닥은 모릅니다. <a href="${GR}/c/${week.category}">GenRank.com에서 답 모두 보기</a></p></section><div id="lists">${top.map((m) => `<div data-for="${m}"${m === 'run' ? '' : ' hidden'}>${forMotion(m).map((q) => qBlock(q)).join('')}</div>`).join('')}${general.map((q) => qBlock(q, 4)).join('')}</div>` + limits }));
 for (const [k, m] of Object.entries(MOTIONS)) pages.push(page({ path: `${m.path}/`, og: k, title: `${m.gear}, 밤에 써도 될까? 우리 집 바닥에서 재 보기 | 쿵`, desc: `${m.lead} 폰으로 잽니다. ${m.act} 열 번이면 됩니다. AI가 추천한 이름과 소음 이야기도 함께 봅니다.`,
   h1: `${m.lead}<br>폰으로 재 보세요`, body: tool(k) + forMotion(k).map((q) => qBlock(q, 12)).join('') + limits }));
