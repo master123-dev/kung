@@ -113,6 +113,6 @@ npm run sample                        # 키 없이, 지어낸 답으로 dist/ �
 | `src/build.mjs` `src/pages.mjs` `src/parts.mjs` `src/scene.mjs` `src/og.mjs` | 쪽, 그림, 공유 그림 |
 | `site/app.mjs` `site/after.mjs` `site/listen.mjs` `site/find.mjs` `site/fresh.mjs` | 재기, 그다음 할 일, 아랫집 폰, 이름 찾기, 자료 상태 |
 
-코드와 문구는 Claude Code의 도움으로 만들었습니다. 그림은 모두 직접 쓴 SVG입니다. QR은 qrcode-generator(MIT), 공유 그림은 resvg-js(MPL-2.0), 글꼴은 Black Han Sans와 Gowun Dodum(OFL)입니다.
+코드와 문구, 코드로 그린 SVG 그림은 Claude Code의 도움으로 만들었습니다. 이미지 생성 도구는 쓰지 않았습니다. QR은 qrcode-generator(MIT), 공유 그림은 resvg-js(MPL-2.0), 글꼴은 Black Han Sans와 Gowun Dodum(OFL)입니다.
 
 출처: GenRank.com
