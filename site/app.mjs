@@ -149,7 +149,7 @@ function start() {
     } else { audio ??= new AudioContext(); audio.resume(); }
     navigator.wakeLock?.request('screen').then((l) => { lock = l; }).catch(() => {});
 
-    let walk = first?.walk, heard = first?.heard ?? true;
+    let walk = first?.walk, heard = first?.heard ?? true, count = first?.count ?? 0;
     state('place'); where = '안내';
     if (practice) await tell('연습입니다. 폰을 바닥에 놓았다고 치겠습니다.');
     else if (walk) await tell(`매트를 깔고, 폰은 아까 그 자리 맨바닥에 두세요. 삐 하면 ${M[motion].say} 삐삐삐 하면 끝입니다.`);
@@ -163,16 +163,16 @@ function start() {
 
     if (!walk) {
       state('walk'); beep(1); live('열 걸음 걸으세요'); await wait(500);
-      await hear(WALK, practice ? '스페이스바나 그림을 열 번 두드리세요' : '열 걸음 걸으세요'); walk = meter.level(); heard = meter.heard(); beep(2, 660);
+      await hear(WALK, practice ? '스페이스바나 그림을 열 번 두드리세요' : '열 걸음 걸으세요'); walk = meter.level(); heard = meter.heard(); count = meter.hits.length; beep(2, 660);
       if (practice && !heard) return fail('두드림이 없었습니다. 스페이스바를 누르거나 그림을 두드려 보세요.');
       unit = walk;
       state('rest'); live('멈추세요'); await wait(2500);
     }
     state('move'); beep(1); live(M[motion].say); await wait(500);
-    await hear(MOVE, practice ? '이번에는 운동입니다. 다시 열 번 두드리세요' : M[motion].say.replace(/\.$/, '')); const lv = meter.level(); const got = meter.heard(), clip = loud > 6; beep(3, 990);
+    await hear(MOVE, practice ? '이번에는 운동입니다. 다시 열 번 두드리세요' : M[motion].say.replace(/\.$/, '')); const lv = meter.level(); const got = meter.heard(), clip = loud > 6, facts = { count, moves: meter.hits.length, floor: meter.floor }; beep(3, 990);
     await wait(600);
     if (!got && (!heard || practice)) return fail('걸음도 운동도 폰이 듣지 못했습니다. 폰을 발에서 한 뼘 거리에 두고, 충전구가 있는 아래쪽을 발 쪽으로 돌려 다시 해 보세요.');
-    stopFeed(); busy = false; done(walk, lv, heard, got, clip);
+    stopFeed(); busy = false; done(walk, lv, heard, got, clip, facts);
   }
 
   const words = {
@@ -180,10 +180,10 @@ function start() {
     evening: ['저녁 10시 전에 끝내세요', '걸음보다 또렷하게 울립니다. 밤 10시부터는 쉬고, 매트를 깔아 얼마나 줄어드는지 재 보세요.'],
     day: ['낮에만, 그것도 매트부터', '걸음과는 다른 크기로 울립니다. 사기 전에 매트를 깔고 다시 재 보고, 그래도 이 값이면 다른 기구를 보세요.'],
   };
-  function done(walk, lv, heard, got, clip) {
+  function done(walk, lv, heard, got, clip, facts) {
     const c = compare(lv, walk); state('done'); live('');
     const again = run === 2 && first;
-    const base = again ? first : { walk, heard, r: c.ratio };
+    const base = again ? first : { walk, heard, count: facts.count, r: c.ratio };
     if (!again) first = base;
     const edge = !got ? '많아야 ' : !heard ? '적어도 ' : '';
     $('note').hidden = true; $('out').hidden = false; $('out').classList.toggle('practice', practice);
@@ -193,11 +193,12 @@ function start() {
     if (!heard) b += ' 걸음은 폰이 듣지 못할 만큼 조용해서, 들을 수 있는 가장 작은 소리와 견줬습니다.';
     if (!got) b += ' 운동 소리는 폰이 듣지 못할 만큼 작았습니다.';
     if (clip) b += ' 소리가 너무 커서 폰이 다 담지 못했습니다. 실제 차이는 더 큽니다. 한 걸음 더 떨어져서 다시 재 보세요.';
+    if (got && heard && c.ratio < 1 && (motion === 'run' || motion === 'jump')) b += ' 걸음보다 작게 나왔으니 살살 움직였을 수 있습니다. 실제로 운동할 세기로 한 번 더 재 보세요.';
     if (evened && !practice) b += ' 이 폰은 소리 크기를 스스로 고르게 맞춰서 차이가 실제보다 작게 나올 수 있습니다.';
     $('say').innerHTML = `<strong>${a}</strong> ${b}`;
     const top = Math.max(1, base.r, c.ratio); const w = (v) => `${Math.max(1.5, (v / top) * 100)}%`;
     $('b0').style.width = w(1); $('b1').style.width = w(base.r); $('b2').style.width = again ? w(c.ratio) : '0';
-    $('legend').textContent = `위에서부터 내 걸음 1배, ${M[motion].act} ${times(base.r)}배${again ? `, 매트 위 ${times(c.ratio)}배` : ''}`;
+    $('legend').textContent = `위에서부터 내 걸음 1배, ${M[motion].act} ${times(base.r)}배${again ? `, 매트 위 ${times(c.ratio)}배` : ''}. 걸음 ${facts.count}번, 운동 ${facts.moves}번을 들었고 조용할 때보다 걸음은 ${times(walk / facts.floor)}배, 운동은 ${times(lv / facts.floor)}배 컸습니다.`;
     $('mat').textContent = again ? '다른 매트로 다시 재기' : '매트 깔고 다시 재기';
     if (!practice) { const l = store.get(); if (again && l.at(-1)?.k === motion) l.at(-1).mat = c.ratio; else l.push({ k: motion, t: Date.now(), r: c.ratio }); store.put(l); }
     tool.dataset.band = c.band;

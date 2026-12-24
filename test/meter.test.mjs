@@ -44,3 +44,6 @@ test('응답을 줄인다', () => {
   assert.equal(q.items[1].noise.text, '시험덤벨은 바닥에 놓을 때 소음이 적음');
   assert.equal(q.items[0].noise, null);
 });
+test('재는 동안 난 문 닫는 소리 하나로 값이 바뀌지 않는다', () => {
+  const m = run(0.01), before = m.level(); m.push(20000, 0.9); assert.ok(Math.abs(m.level() / before - 1) < 0.05);
+});

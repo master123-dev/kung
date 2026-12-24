@@ -14,11 +14,12 @@ export class Meter {
   // 조용히 있는 동안의 크기. 어쩌다 난 소리 하나에 끌려가지 않게 80번째 백분위를 쓴다
   settle() { const s = [...this.v].sort((a, b) => a - b); this.floor = s.length ? s[Math.floor(s.length * 0.8)] : 0; return this.floor; }
   heard() { return this.hits.length >= 3; }
-  // 큰 쪽 여덟 번의 평균에서 주변 소리를 뺀 크기. 못 들었으면 들을 수 있는 가장 작은 크기
+  // 큰 쪽 여덟 번의 가운뎃값에서 주변 소리를 뺀 크기. 문 닫는 소리 하나에 흔들리지 않는다. 못 들었으면 들을 수 있는 가장 작은 크기
   level() {
     if (!this.heard()) return this.gate;
     const top = this.hits.map((h) => h.v).sort((a, b) => b - a).slice(0, 8);
-    return top.reduce((s, v) => s + Math.sqrt(v * v - this.floor * this.floor), 0) / top.length;
+    const k = top.length >> 1, mid = top.length % 2 ? top[k] : (top[k - 1] + top[k]) / 2;
+    return Math.sqrt(mid * mid - this.floor * this.floor);
   }
 }
 
