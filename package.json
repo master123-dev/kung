@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test",
+    "test": "node --test test/*.test.mjs",
     "fetch": "node src/fetch.mjs",
     "build": "node src/build.mjs",
     "sample": "node test/sample.mjs"
