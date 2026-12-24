@@ -1,0 +1,1579 @@
+{
+ "week_start": "2026-12-20",
+ "category": "products-sports-fitness",
+ "questions": [
+  {
+   "slug": "sports-fitness-best-general-2",
+   "text": "가정용 실내 자전거 추천해 줘",
+   "motion": "pedal",
+   "answers": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "model": "Claude Haiku 5.5",
+     "noise": "- 숀리 엑스바이크 오리지널 G1 : 진동과 소음을 최소화해서 층간소음 걱정 없이 탈 수 있다는 평가가 있습니다",
+     "floor": true
+    },
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "model": "Gemini 3.5 Flash-Lite",
+     "noise": "층간소음이 적고(마그네틱 방식), 즈위프트(Zwift) 같은 가상 라이딩 앱과 연동되는 스마트 모델들이 인기가 많습니다",
+     "floor": true
+    },
+    {
+     "model_id": "openai/gpt-6-luna",
+     "model": "GPT-6 Luna",
+     "noise": null,
+     "floor": false
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "model": "Google AI Overviews",
+     "noise": "가정용 실내 자전거는 [강조 표시 시작] 공간 확보 여부, 층간소음 민감도, 운동 강도(스피닝 vs 가벼운 유산소)에 따라 고르는 게 가장 좋아요 [강조 표시 끝]",
+     "floor": true
+    },
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "model": "Naver AI Tab",
+     "noise": null,
+     "floor": false
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "model": "Naver AI Briefing",
+     "noise": "멜킨 폴민 접이식 실내자전거는 접이식이 가능하고 소음이 적어 아파트에서 사용하기 무난하며, 운동 초보자에게 적합합니다",
+     "floor": false
+    }
+   ],
+   "items": [
+    {
+     "id": "37528799-57f4-42b7-86b5-9f1bfe76e28d",
+     "slug": "멜킨스포츠-와이드형-폴민-바이크",
+     "name": "멜킨스포츠 와이드형 폴민 바이크",
+     "by": [
+      "Gemini 3.5 Flash-Lite",
+      "Naver AI Tab",
+      "Naver AI Briefing"
+     ],
+     "best": 1,
+     "noise": null
+    },
+    {
+     "id": "692e0ed8-494c-43f6-82be-9f9370ac2361",
+     "slug": "엑사이더-리얼-좌식-실내자전거-eb620",
+     "name": "엑사이더 리얼 좌식 실내자전거 EB620",
+     "by": [
+      "Claude Haiku 5.5",
+      "GPT-6 Luna"
+     ],
+     "best": 1,
+     "noise": null
+    },
+    {
+     "id": "cc18cad9-9797-4ebd-b2d9-aa483528a2ac",
+     "slug": "엑사이더-접이식-실내자전거",
+     "name": "엑사이더 접이식 실내자전거",
+     "by": [
+      "Claude Haiku 5.5",
+      "Gemini 3.5 Flash-Lite"
+     ],
+     "best": 1,
+     "noise": null
+    },
+    {
+     "id": "248f734f-8087-44c5-8f60-4cbbf9ecc341",
+     "slug": "숀리-엑스바이크-오리지널-g1",
+     "name": "숀리 엑스바이크 오리지널 G1",
+     "by": [
+      "Claude Haiku 5.5",
+      "Gemini 3.5 Flash-Lite"
+     ],
+     "best": 3,
+     "noise": {
+      "model": "Claude Haiku 5.5",
+      "text": "- 숀리 엑스바이크 오리지널 G1 : 진동과 소음을 최소화해서 층간소음 걱정 없이 탈 수 있다는 평가가 있습니다"
+     }
+    },
+    {
+     "id": "988c4fc6-3224-481c-9ad2-37c4efec626b",
+     "slug": "멜킨-그랜드",
+     "name": "멜킨 그랜드",
+     "by": [
+      "Naver AI Tab",
+      "Naver AI Briefing"
+     ],
+     "best": 3,
+     "noise": null
+    },
+    {
+     "id": "4aa82ff9-7935-486f-b067-e698e1558423",
+     "slug": "멜킨-스마트-스핀바이크-18kg",
+     "name": "멜킨 스마트 스핀바이크 18kg",
+     "by": [
+      "Claude Haiku 5.5",
+      "Gemini 3.5 Flash-Lite"
+     ],
+     "best": 6,
+     "noise": null
+    },
+    {
+     "id": "4fc023e6-d8c4-43f8-b1f2-56db866801f9",
+     "slug": "엑사이더-es370",
+     "name": "엑사이더 ES370",
+     "by": [
+      "Claude Haiku 5.5",
+      "Gemini 3.5 Flash-Lite"
+     ],
+     "best": 7,
+     "noise": {
+      "model": "Claude Haiku 5.5",
+      "text": "- 숀리 엑스바이크 오리지널 G1 : 진동과 소음을 최소화해서 층간소음 걱정 없이 탈 수 있다는 평가가 있습니다"
+     }
+    },
+    {
+     "id": "0d9f0dfd-b441-413c-809a-91941fd3b7fd",
+     "slug": "이고진-lpx1",
+     "name": "이고진 LPX1",
+     "by": [
+      "GPT-6 Luna"
+     ],
+     "best": 1,
+     "noise": null
+    },
+    {
+     "id": "1dfbc7bf-815c-45f1-9712-5a216dbe5a49",
+     "slug": "이고진-718s",
+     "name": "이고진 718S",
+     "by": [
+      "Google AI Overviews"
+     ],
+     "best": 1,
+     "noise": {
+      "model": "Google AI Overviews",
+      "text": "- 이고진 718S 실내자전거: 풀커버 설계와 정숙성을 내세운 스피닝 사이클 모델로, 2026년 구매가이드에서도 마그네틱 저항 방식의 대표 가성비 선택지로 꼽혀요"
+     }
+    },
+    {
+     "id": "76a81ec4-c3d6-46bc-a88d-c7dd7ce796d0",
+     "slug": "엑사이더-cf-918b",
+     "name": "엑사이더 CF-918B",
+     "by": [
+      "Naver AI Tab"
+     ],
+     "best": 1,
+     "noise": null
+    },
+    {
+     "id": "e10b93d9-fc9f-4bb1-b2b2-17844bcac32f",
+     "slug": "세종-l-bike-좌식-실내자전거",
+     "name": "세종 L-BIKE 좌식 실내자전거",
+     "by": [
+      "Claude Haiku 5.5"
+     ],
+     "best": 2,
+     "noise": null
+    },
+    {
+     "id": "21cb5bed-375a-46ed-8593-0f9de0249fda",
+     "slug": "숀리-엑스바이크-플래티넘",
+     "name": "숀리 엑스바이크 플래티넘",
+     "by": [
+      "Gemini 3.5 Flash-Lite"
+     ],
+     "best": 2,
+     "noise": null
+    },
+    {
+     "id": "0bbd1362-8e29-45d1-9d26-397881110439",
+     "slug": "igojin-스핀바이크-sp310",
+     "name": "IGOJIN 스핀바이크 SP310",
+     "by": [
+      "GPT-6 Luna"
+     ],
+     "best": 2,
+     "noise": null
+    },
+    {
+     "id": "d31fc3e7-2738-42f6-8f6e-8d55c5308360",
+     "slug": "렉스파-어썸바이크-yl-7000",
+     "name": "렉스파 어썸바이크 YL-7000",
+     "by": [
+      "Google AI Overviews"
+     ],
+     "best": 2,
+     "noise": null
+    },
+    {
+     "id": "84b4daca-04e6-44ad-9986-67355d474cbc",
+     "slug": "래피즈-미니-접이식-실내자전거",
+     "name": "래피즈 미니 접이식 실내자전거",
+     "by": [
+      "Naver AI Briefing"
+     ],
+     "best": 2,
+     "noise": {
+      "model": "Naver AI Briefing",
+      "text": "래피즈 미니 접이식 실내자전거는 마그네틱 휠을 사용하여 저소음이며, 접었을 때 부피가 작아 공간 활용도가 높습니다"
+     }
+    },
+    {
+     "id": "42276c63-8f8e-45b8-887e-3e1e47216674",
+     "slug": "이고진-201s",
+     "name": "이고진 201S",
+     "by": [
+      "Google AI Overviews"
+     ],
+     "best": 3,
+     "noise": null
+    },
+    {
+     "id": "58356c3e-deb3-450f-ab80-d98967805299",
+     "slug": "엑사이더-eb520",
+     "name": "엑사이더 EB520",
+     "by": [
+      "Naver AI Briefing"
+     ],
+     "best": 3,
+     "noise": null
+    },
+    {
+     "id": "08fbe6c6-a7d6-4c1c-a478-f0b162f17c60",
+     "slug": "숀리-엑스바이크-e4-메타",
+     "name": "숀리 엑스바이크 E4 메타",
+     "by": [
+      "Claude Haiku 5.5"
+     ],
+     "best": 4,
+     "noise": null
+    },
+    {
+     "id": "c17f0916-a858-4937-b0f9-872818ebaf57",
+     "slug": "이고진-듀얼바이크-254",
+     "name": "이고진 듀얼바이크 254",
+     "by": [
+      "Google AI Overviews"
+     ],
+     "best": 4,
+     "noise": null
+    },
+    {
+     "id": "ac12579f-826e-420d-bc59-adc156b899d8",
+     "slug": "숀리-엑스바이크-e3",
+     "name": "숀리 엑스바이크 E3",
+     "by": [
+      "Naver AI Tab"
+     ],
+     "best": 4,
+     "noise": null
+    }
+   ]
+  },
+  {
+   "slug": "sports-fitness-best-general-3",
+   "text": "홈트용 덤벨 추천해 줘",
+   "motion": "drop",
+   "answers": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "model": "Claude Haiku 5.5",
+     "noise": null,
+     "floor": false
+    },
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "model": "Gemini 3.5 Flash-Lite",
+     "noise": "노스디어(Northdeer) 강철 무게조절 덤벨: 고급스러운 크롬/강철 디자인으로 소음이 적고 크기가 아담해 인기가 높습니다",
+     "floor": false
+    },
+    {
+     "model_id": "openai/gpt-6-luna",
+     "model": "GPT-6 Luna",
+     "noise": null,
+     "floor": false
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "model": "Google AI Overviews",
+     "noise": "- 특징 : 고무 코팅 헤드로 층간 소음과 바닥 찍힘을 줄여주며, 굴러가지 않아 안전함",
+     "floor": true
+    },
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "model": "Naver AI Tab",
+     "noise": null,
+     "floor": false
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "model": "Naver AI Briefing",
+     "noise": "고무 코팅 재질은 바닥 보호, 소음 방지, 내구성 강화에 효과적이며, 그립감은 운동 효율과 안전에 직결되므로 확인해야 합니다",
+     "floor": false
+    }
+   ],
+   "items": [
+    {
+     "id": "f3ef203d-cc35-4fbe-bded-cf3d70bd68ed",
+     "slug": "코멧-스포츠-육각-덤벨",
+     "name": "코멧 스포츠 육각 덤벨",
+     "by": [
+      "Claude Haiku 5.5",
+      "Gemini 3.5 Flash-Lite"
+     ],
+     "best": 1,
+     "noise": null
+    },
+    {
+     "id": "83c0124c-a4c7-49f7-9250-c11430af86a9",
+     "slug": "바이줌-5단-무게조절-덤벨-5-6kg",
+     "name": "바이줌 5단 무게조절 덤벨 5.6kg",
+     "by": [
+      "Claude Haiku 5.5",
+      "Naver AI Briefing"
+     ],
+     "best": 1,
+     "noise": null
+    },
+    {
+     "id": "ceae0605-7c44-428a-a5d5-91a2e366facd",
+     "slug": "롤튼-무게조절-덤벨",
+     "name": "롤튼 무게조절 덤벨",
+     "by": [
+      "Naver AI Tab",
+      "Naver AI Briefing"
+     ],
+     "best": 1,
+     "noise": null
+    },
+    {
+     "id": "b8886637-b01b-443a-94ec-5697c9ca1bd9",
+     "slug": "멜킨스포츠-15단계-24kg",
+     "name": "멜킨스포츠 15단계 24KG",
+     "by": [
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews"
+     ],
+     "best": 2,
+     "noise": null
+    },
+    {
+     "id": "bc7589b4-08e9-45a0-b53f-c588b7abdf73",
+     "slug": "타니-무게조절-덤벨-바벨-조립식-세트",
+     "name": "타니 무게조절 덤벨 바벨 조립식 세트",
+     "by": [
+      "Claude Haiku 5.5"
+     ],
+     "best": 2,
+     "noise": null
+    },
+    {
+     "id": "cc56e06f-d86a-41ec-9850-b2f04db68014",
+     "slug": "이고진-원형-다이얼-덤벨-24kg",
+     "name": "이고진 원형 다이얼 덤벨 24kg",
+     "by": [
+      "GPT-6 Luna"
+     ],
+     "best": 2,
+     "noise": null
+    },
+    {
+     "id": "eb32ea9c-cf64-47eb-a78e-ffb6b68f2cfe",
+     "slug": "케이필-육각-아령",
+     "name": "케이필 육각 아령",
+     "by": [
+      "Naver AI Tab"
+     ],
+     "best": 2,
+     "noise": null
+    },
+    {
+     "id": "6365b3d2-f7a3-4ccd-a458-41e5653327dd",
+     "slug": "이고웰-파워풀-케틀벨-무게조절-덤벨-바벨-20kg",
+     "name": "이고웰 파워풀 케틀벨 무게조절 덤벨 바벨 20kg",
+     "by": [
+      "Claude Haiku 5.5"
+     ],
+     "best": 3,
+     "noise": null
+    },
+    {
+     "id": "949091f6-3be9-4a82-a6a7-267a76cf83ab",
+     "slug": "핏분",
+     "name": "핏분",
+     "by": [
+      "Gemini 3.5 Flash-Lite"
+     ],
+     "best": 3,
+     "noise": null
+    },
+    {
+     "id": "1588e809-85fc-4f95-a081-b90710f8240b",
+     "slug": "이고진-아이언코어-24kg-무게조절-덤벨",
+     "name": "이고진 아이언코어 24kg 무게조절 덤벨",
+     "by": [
+      "GPT-6 Luna"
+     ],
+     "best": 3,
+     "noise": null
+    },
+    {
+     "id": "6bf6c181-6ef9-4973-8521-db8df25269d6",
+     "slug": "멜킨-24kg-무게조절-덤벨-롤튼-4kg-중량조절-조립식-아령-세트",
+     "name": "멜킨 24kg 무게조절 덤벨 롤튼 4kg 중량조절 조립식 아령 세트",
+     "by": [
+      "Google AI Overviews"
+     ],
+     "best": 3,
+     "noise": null
+    },
+    {
+     "id": "c98162de-3245-4415-9054-84cbe4be8647",
+     "slug": "멜킨-롤튼-무게조절-덤벨-프레스-24kg-2kg-단위-중량조절-조립식-세트",
+     "name": "멜킨 롤튼 무게조절 덤벨 프레스 24kg 2kg 단위 중량조절 조립식 세트",
+     "by": [
+      "Naver AI Tab"
+     ],
+     "best": 3,
+     "noise": null
+    },
+    {
+     "id": "11205666-7feb-42ad-8361-388240d2b0ce",
+     "slug": "코멧-스포츠-운동기구-브랜드",
+     "name": "코멧 스포츠 (운동기구 브랜드)",
+     "by": [
+      "Naver AI Briefing"
+     ],
+     "best": 3,
+     "noise": null
+    },
+    {
+     "id": "9fb68da4-ac7d-488b-a9b7-bf38278b0856",
+     "slug": "플러그피트니스",
+     "name": "플러그피트니스",
+     "by": [
+      "Gemini 3.5 Flash-Lite"
+     ],
+     "best": 4,
+     "noise": null
+    },
+    {
+     "id": "d545dbcb-2d08-4a9f-819a-eaf2e7ee5ac1",
+     "slug": "cnk-32kg-제품",
+     "name": "CNK 32kg 제품",
+     "by": [
+      "GPT-6 Luna"
+     ],
+     "best": 4,
+     "noise": null
+    },
+    {
+     "id": "e3bd4a99-822e-40a8-9677-86f510153a23",
+     "slug": "멜킨-24kg-무게조절-덤벨-프레스-롤튼-4kg-조립식-아령",
+     "name": "멜킨 24kg 무게조절 덤벨 프레스 롤튼 4kg 조립식 아령",
+     "by": [
+      "Naver AI Tab"
+     ],
+     "best": 4,
+     "noise": null
+    },
+    {
+     "id": "ce421c4b-d095-4f5c-bc82-57b65a9d775d",
+     "slug": "아리프",
+     "name": "아리프",
+     "by": [
+      "Naver AI Briefing"
+     ],
+     "best": 4,
+     "noise": null
+    },
+    {
+     "id": "39b4438a-d8b3-4705-b800-67d80c7dd9ec",
+     "slug": "피테코-네오프렌-논슬립-아령-1kg-2개",
+     "name": "피테코 네오프렌 논슬립 아령 1kg 2개",
+     "by": [
+      "Claude Haiku 5.5"
+     ],
+     "best": 5,
+     "noise": null
+    },
+    {
+     "id": "abf3db71-f0c0-4ba4-9d8c-5e400826a07e",
+     "slug": "티에스-스마트-다이얼-덤벨",
+     "name": "티에스 스마트 다이얼 덤벨",
+     "by": [
+      "Gemini 3.5 Flash-Lite"
+     ],
+     "best": 5,
+     "noise": null
+    },
+    {
+     "id": "efa15922-de0c-4473-866b-ddf77124a148",
+     "slug": "이고진-네오프렌-미용-아령-덤벨-미용아령-네오프렌-2kg-2개-민트",
+     "name": "이고진 네오프렌 미용 아령 덤벨 미용아령 네오프렌 2kg 2개 민트",
+     "by": [
+      "Google AI Overviews"
+     ],
+     "best": 5,
+     "noise": null
+    }
+   ]
+  },
+  {
+   "slug": "sports-fitness-best-general",
+   "text": "집에서 쓰기 좋은 접이식 러닝머신 추천해 줘",
+   "motion": "run",
+   "answers": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "model": "Claude Haiku 5.5",
+     "noise": "- 층간소음 걱정이 있는 아파트: 킹스미스 R2는 조용한 모터로 아파트에서도 부담 없이 사용할 수 있는 접이식 러닝머신으로 소개됩니다",
+     "floor": true
+    },
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "model": "Gemini 3.5 Flash-Lite",
+     "noise": "집에서 사용하는 접이식 러닝머신(또는 워킹패드)은 ‘얼마나 속도를 내어 운동할 것인가’ , ‘운동이 끝나고 어떻게 보관할 것인가(공간 활용)’ , 그리고 ‘층간소음 방지’ 가 핵심 선택 기준입니다",
+     "floor": true
+    },
+    {
+     "model_id": "openai/gpt-6-luna",
+     "model": "GPT-6 Luna",
+     "noise": "아파트라면 매트를 깔아도 달릴 때의 충격·진동이 아래층에 전달될 수 있어 “저소음” 문구만으로 층간소음이 해결된다고 보긴 어렵습니다",
+     "floor": true
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "model": "Google AI Overviews",
+     "noise": "- 멜킨 마실로: 아파트에서 층간소음 걱정과 경사 운동을 함께 챙기고 싶을 때 눈여겨볼 만한 접이식 워킹패드 계열입니다",
+     "floor": true
+    },
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "model": "Naver AI Tab",
+     "noise": "- 멜킨 스마트 런닝머신 RX8 저소음 가정용 아파트 실내 인클라인 경사 인터벌 트레드밀",
+     "floor": false
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "model": "Naver AI Briefing",
+     "noise": "아파트에서 사용 시에는 층간소음 방지를 위해 전용 충격 흡수 매트를 함께 사용하는 것이 권장됩니다",
+     "floor": true
+    }
+   ],
+   "items": [
+    {
+     "id": "4b514111-f133-4da5-8c08-bda24221639b",
+     "slug": "킹스미스-워킹패드-c2",
+     "name": "킹스미스 워킹패드 C2",
+     "by": [
+      "Claude Haiku 5.5",
+      "Naver AI Tab",
+      "Naver AI Briefing"
+     ],
+     "best": 2,
+     "noise": null
+    },
+    {
+     "id": "8e8fb676-f4d6-48a2-aa3a-ab7c662b7c29",
+     "slug": "엑사이더-ew504",
+     "name": "엑사이더 EW504",
+     "by": [
+      "Gemini 3.5 Flash-Lite",
+      "GPT-6 Luna",
+      "Naver AI Tab"
+     ],
+     "best": 3,
+     "noise": {
+      "model": "GPT-6 Luna",
+      "text": "아파트라면 매트를 깔아도 달릴 때의 충격·진동이 아래층에 전달될 수 있어 “저소음” 문구만으로 층간소음이 해결된다고 보긴 어렵습니다"
+     }
+    },
+    {
+     "id": "4f44eae8-6595-4660-93ad-95ed39071d64",
+     "slug": "샤오미-킹스미스-g1",
+     "name": "샤오미 킹스미스 G1",
+     "by": [
+      "Gemini 3.5 Flash-Lite",
+      "Naver AI Briefing"
+     ],
+     "best": 1,
+     "noise": null
+    },
+    {
+     "id": "aaf98020-edc6-4d66-84b1-b982e0ca1163",
+     "slug": "이고진-wt1-런닝머신",
+     "name": "이고진 WT1 런닝머신",
+     "by": [
+      "GPT-6 Luna",
+      "Naver AI Tab"
+     ],
+     "best": 1,
+     "noise": {
+      "model": "Naver AI Tab",
+      "text": "- 이고진 WT1 런닝머신 자율주행 저소음 가정용 워킹머신 유산소 실내운동기구 접이식 트레드밀"
+     }
+    },
+    {
+     "id": "0e3d8f4b-8323-4878-98c8-5d8e20abed80",
+     "slug": "스포틀러-애슬레틱-런닝머신",
+     "name": "스포틀러 애슬레틱 런닝머신",
+     "by": [
+      "Claude Haiku 5.5",
+      "Gemini 3.5 Flash-Lite"
+     ],
+     "best": 3,
+     "noise": null
+    },
+    {
+     "id": "6b634a2d-e6e8-4372-ab9d-a43f24158273",
+     "slug": "멜킨-rx8",
+     "name": "멜킨 RX8",
+     "by": [
+      "Naver AI Tab",
+      "Naver AI Briefing"
+     ],
+     "best": 3,
+     "noise": null
+    },
+    {
+     "id": "0b57561b-613c-4eab-b7a9-147af9df8fa3",
+     "slug": "이고진-7500",
+     "name": "이고진 7500",
+     "by": [
+      "Gemini 3.5 Flash-Lite",
+      "Naver AI Tab"
+     ],
+     "best": 5,
+     "noise": null
+    },
+    {
+     "id": "7733a44b-3288-4f55-803a-d019e7e3e3e6",
+     "slug": "두스룬-접이식-워킹머신",
+     "name": "두스룬 접이식 워킹머신",
+     "by": [
+      "Claude Haiku 5.5"
+     ],
+     "best": 1,
+     "noise": {
+      "model": "Claude Haiku 5.5",
+      "text": "- 층간소음 걱정이 있는 아파트: 킹스미스 R2는 조용한 모터로 아파트에서도 부담 없이 사용할 수 있는 접이식 러닝머신으로 소개됩니다"
+     }
+    },
+    {
+     "id": "5972bdc4-60bc-47f9-a610-e26e8286e0b5",
+     "slug": "멜킨-마실로",
+     "name": "멜킨 마실로",
+     "by": [
+      "Google AI Overviews"
+     ],
+     "best": 1,
+     "noise": {
+      "model": "Google AI Overviews",
+      "text": "- 멜킨 마실로: 아파트에서 층간소음 걱정과 경사 운동을 함께 챙기고 싶을 때 눈여겨볼 만한 접이식 워킹패드 계열입니다"
+     }
+    },
+    {
+     "id": "4319fc8b-284d-4b25-8015-150656577634",
+     "slug": "샤오미-킹스미스-z1f",
+     "name": "샤오미 킹스미스 Z1F",
+     "by": [
+      "Naver AI Tab"
+     ],
+     "best": 1,
+     "noise": null
+    },
+    {
+     "id": "dbd4c3ff-b11a-4cbb-9c94-77791db78cd6",
+     "slug": "샤오미-킹스미스-r2",
+     "name": "샤오미 킹스미스 R2",
+     "by": [
+      "Claude Haiku 5.5"
+     ],
+     "best": 2,
+     "noise": null
+    },
+    {
+     "id": "21b6a154-559d-40a2-a53a-a9dc1cb1d791",
+     "slug": "킹스미스-x21",
+     "name": "킹스미스 X21",
+     "by": [
+      "Gemini 3.5 Flash-Lite"
+     ],
+     "best": 2,
+     "noise": null
+    },
+    {
+     "id": "e41ed6da-61ab-4e3d-bc3e-1090c7208217",
+     "slug": "킹스미스-r3-hybrid",
+     "name": "킹스미스 R3 HYBRID+",
+     "by": [
+      "GPT-6 Luna"
+     ],
+     "best": 2,
+     "noise": null
+    },
+    {
+     "id": "dc494385-afa1-4593-91dd-707f331e45e7",
+     "slug": "스포틀러-퍼포먼스-인클라인",
+     "name": "스포틀러 퍼포먼스 인클라인",
+     "by": [
+      "Naver AI Tab"
+     ],
+     "best": 2,
+     "noise": null
+    },
+    {
+     "id": "215148ba-17ce-425e-ae75-04b563b390ed",
+     "slug": "이고진-x4-런닝머신",
+     "name": "이고진 X4 런닝머신",
+     "by": [
+      "Naver AI Tab"
+     ],
+     "best": 4,
+     "noise": null
+    },
+    {
+     "id": "5608abaf-b014-4063-84b1-e5ca3f60118c",
+     "slug": "아이러너-p100",
+     "name": "아이러너 P100",
+     "by": [
+      "Claude Haiku 5.5"
+     ],
+     "best": 5,
+     "noise": null
+    },
+    {
+     "id": "3322e465-16b9-40fd-9d09-a62cf7534fa0",
+     "slug": "헬마-런닝머신",
+     "name": "헬마 런닝머신",
+     "by": [
+      "Claude Haiku 5.5"
+     ],
+     "best": 6,
+     "noise": null
+    },
+    {
+     "id": "65934586-0902-4cdf-95ce-1ecce84e909f",
+     "slug": "이고진-마에스트로-8200",
+     "name": "이고진 마에스트로 8200",
+     "by": [
+      "Gemini 3.5 Flash-Lite"
+     ],
+     "best": 6,
+     "noise": null
+    },
+    {
+     "id": "16cfe178-7dfa-47c2-9552-d411c2681142",
+     "slug": "킹스미스-r1-pro",
+     "name": "킹스미스 R1 PRO",
+     "by": [
+      "Naver AI Tab"
+     ],
+     "best": 6,
+     "noise": null
+    },
+    {
+     "id": "1f552ddb-ad66-495c-830c-5dd9a0a82d7b",
+     "slug": "이고진-러닝머신-x3",
+     "name": "이고진 러닝머신 X3",
+     "by": [
+      "Claude Haiku 5.5"
+     ],
+     "best": 7,
+     "noise": {
+      "model": "Claude Haiku 5.5",
+      "text": "- 아파트라면 층간소음 기능을 우선순위에 두는 것이 좋습니다"
+     }
+    }
+   ]
+  },
+  {
+   "slug": "home-gym-equipment-brands",
+   "text": "홈짐을 꾸리기에 가장 좋은 운동 기구 브랜드는?",
+   "motion": "any",
+   "answers": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "model": "Claude Haiku 5.5",
+     "noise": null,
+     "floor": false
+    },
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "model": "Gemini 3.5 Flash-Lite",
+     "noise": null,
+     "floor": false
+    },
+    {
+     "model_id": "openai/gpt-6-luna",
+     "model": "GPT-6 Luna",
+     "noise": "브랜드보다도 랙의 안전하중, 바닥 면적·천장 높이, 층간소음 대책, 국내 A/S 를 함께 따져보는 게 중요해요",
+     "floor": true
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "model": "Google AI Overviews",
+     "noise": "- 층간소음·바닥 하중: 원판 낙하나 스텝·런닝머신 진동은 매트 두께와 플랫폼 구성에 따라 체감이 크게 달라져요",
+     "floor": true
+    },
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "model": "Naver AI Tab",
+     "noise": "로잉머신 더 로워 는 자석 저항을 10단계로 조절할 수 있고, 사용 후기에서는 흔들림이 적고 소음이 거의 없었다고 평가해요",
+     "floor": false
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "model": "Naver AI Briefing",
+     "noise": null,
+     "floor": false
+    }
+   ],
+   "items": [
+    {
+     "id": "3fa69456-7b99-460b-86a1-7d50a90d04ae",
+     "slug": "멜킨스포츠",
+     "name": "멜킨스포츠",
+     "by": [
+      "Claude Haiku 5.5",
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews",
+      "Naver AI Tab",
+      "Naver AI Briefing"
+     ],
+     "best": 2,
+     "noise": null
+    },
+    {
+     "id": "279a6619-c083-48ab-b91d-4ef74c3c0dae",
+     "slug": "이고진",
+     "name": "이고진",
+     "by": [
+      "Gemini 3.5 Flash-Lite",
+      "GPT-6 Luna",
+      "Google AI Overviews",
+      "Naver AI Tab",
+      "Naver AI Briefing"
+     ],
+     "best": 3,
+     "noise": {
+      "model": "GPT-6 Luna",
+      "text": "브랜드보다도 랙의 안전하중, 바닥 면적·천장 높이, 층간소음 대책, 국내 A/S 를 함께 따져보는 게 중요해요"
+     }
+    },
+    {
+     "id": "119f9ae7-f3c2-47b5-b0a9-9c5a3ca686e3",
+     "slug": "바디솔리드",
+     "name": "바디솔리드",
+     "by": [
+      "Claude Haiku 5.5",
+      "Google AI Overviews"
+     ],
+     "best": 1,
+     "noise": null
+    },
+    {
+     "id": "2a248950-4aa8-46af-a097-f272575cb138",
+     "slug": "로그-피트니스",
+     "name": "로그 피트니스",
+     "by": [
+      "Claude Haiku 5.5",
+      "Gemini 3.5 Flash-Lite"
+     ],
+     "best": 1,
+     "noise": null
+    },
+    {
+     "id": "6a16550a-22bc-4177-bf6c-1b6758e8e87c",
+     "slug": "rep-fitness",
+     "name": "REP Fitness",
+     "by": [
+      "Gemini 3.5 Flash-Lite",
+      "GPT-6 Luna"
+     ],
+     "best": 1,
+     "noise": null
+    },
+    {
+     "id": "a5e80c53-b627-426b-90aa-1e218bd5f747",
+     "slug": "titan-fitness-2",
+     "name": "Titan Fitness",
+     "by": [
+      "Claude Haiku 5.5",
+      "Gemini 3.5 Flash-Lite"
+     ],
+     "best": 3,
+     "noise": null
+    },
+    {
+     "id": "9eeb46ce-dae2-4826-81ed-fffbcc61c8e7",
+     "slug": "바디스톤",
+     "name": "바디스톤",
+     "by": [
+      "Google AI Overviews"
+     ],
+     "best": 1,
+     "noise": null
+    },
+    {
+     "id": "dcaee315-32f9-4072-b2cd-4ca01e954ce1",
+     "slug": "멜킨",
+     "name": "멜킨",
+     "by": [
+      "Naver AI Tab"
+     ],
+     "best": 1,
+     "noise": null
+    },
+    {
+     "id": "40dbef9c-6abf-4ccc-beec-5e6198d9e643",
+     "slug": "엑사이더-운동기구-브랜드",
+     "name": "엑사이더 (운동기구 브랜드)",
+     "by": [
+      "Naver AI Briefing"
+     ],
+     "best": 1,
+     "noise": null
+    },
+    {
+     "id": "b8189d8c-1548-41df-a0e9-7011736b657d",
+     "slug": "마시모-운동-기구-브랜드",
+     "name": "마시모 (운동 기구 브랜드)",
+     "by": [
+      "Claude Haiku 5.5"
+     ],
+     "best": 2,
+     "noise": null
+    },
+    {
+     "id": "d6d0f48a-1b09-4f33-b841-71599f51eccf",
+     "slug": "노르드",
+     "name": "노르드",
+     "by": [
+      "Naver AI Briefing"
+     ],
+     "best": 2,
+     "noise": null
+    },
+    {
+     "id": "c64ffcfc-e054-4c7b-aed1-3d91596789b7",
+     "slug": "스피디앙스",
+     "name": "스피디앙스",
+     "by": [
+      "Claude Haiku 5.5"
+     ],
+     "best": 3,
+     "noise": null
+    },
+    {
+     "id": "7d46c671-6795-4841-8662-08b3f94d0e54",
+     "slug": "decathlon",
+     "name": "Decathlon",
+     "by": [
+      "GPT-6 Luna"
+     ],
+     "best": 3,
+     "noise": null
+    },
+    {
+     "id": "6b035952-5ab7-47f4-a35a-3c4084d040c5",
+     "slug": "나이키-스트렝스",
+     "name": "나이키 스트렝스",
+     "by": [
+      "Naver AI Briefing"
+     ],
+     "best": 3,
+     "noise": null
+    },
+    {
+     "id": "e1c64fc0-fa54-46c5-a0ae-96600bc99782",
+     "slug": "맥스프로-운동-기구-브랜드",
+     "name": "맥스프로 (운동 기구 브랜드)",
+     "by": [
+      "Claude Haiku 5.5"
+     ],
+     "best": 4,
+     "noise": null
+    },
+    {
+     "id": "ef9f8df7-3a15-4cb6-a51e-205648a36c37",
+     "slug": "디러스트",
+     "name": "디러스트",
+     "by": [
+      "Gemini 3.5 Flash-Lite"
+     ],
+     "best": 4,
+     "noise": null
+    },
+    {
+     "id": "9bb7209a-432b-4134-856a-1244db0c43df",
+     "slug": "corength",
+     "name": "Corength",
+     "by": [
+      "GPT-6 Luna"
+     ],
+     "best": 4,
+     "noise": {
+      "model": "GPT-6 Luna",
+      "text": "브랜드보다도 랙의 안전하중, 바닥 면적·천장 높이, 층간소음 대책, 국내 A/S 를 함께 따져보는 게 중요해요"
+     }
+    },
+    {
+     "id": "0a2be09d-e9ba-42de-8118-f7495668d4b1",
+     "slug": "아케",
+     "name": "아케",
+     "by": [
+      "Claude Haiku 5.5"
+     ],
+     "best": 5,
+     "noise": null
+    },
+    {
+     "id": "97bdce5d-1236-4686-9925-db7b74f0f94c",
+     "slug": "쿠성",
+     "name": "쿠성",
+     "by": [
+      "Gemini 3.5 Flash-Lite"
+     ],
+     "best": 5,
+     "noise": null
+    },
+    {
+     "id": "a325d9d2-3782-4ed9-9c8e-567a26f9ef8e",
+     "slug": "돔요스",
+     "name": "돔요스",
+     "by": [
+      "GPT-6 Luna"
+     ],
+     "best": 5,
+     "noise": null
+    }
+   ]
+  },
+  {
+   "slug": "sports-fitness-best-general-4",
+   "text": "미끄럽지 않은 요가매트 추천해 줘",
+   "motion": "jump",
+   "answers": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "model": "Claude Haiku 5.5",
+     "noise": null,
+     "floor": false
+    },
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "model": "Gemini 3.5 Flash-Lite",
+     "noise": null,
+     "floor": false
+    },
+    {
+     "model_id": "openai/gpt-6-luna",
+     "model": "GPT-6 Luna",
+     "noise": null,
+     "floor": false
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "model": "Google AI Overviews",
+     "noise": null,
+     "floor": false
+    },
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "model": "Naver AI Tab",
+     "noise": "- 비핏 요가매트 TPE 10mm 와이드 대형 층간소음방지 두꺼운 운동매트 홈트 헬스",
+     "floor": true
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "model": "Naver AI Briefing",
+     "noise": null,
+     "floor": false
+    }
+   ],
+   "items": [
+    {
+     "id": "5cd7192b-3f58-4389-8f8f-f85594b1a1fc",
+     "slug": "룰루레몬-더-매트-5mm",
+     "name": "룰루레몬 더 매트 5mm",
+     "by": [
+      "Google AI Overviews",
+      "Naver AI Briefing"
+     ],
+     "best": 1,
+     "noise": null
+    },
+    {
+     "id": "0daf35b6-f7ba-4810-972f-964e98fe9543",
+     "slug": "만두카-프로라이트",
+     "name": "만두카 프로라이트",
+     "by": [
+      "Claude Haiku 5.5",
+      "Naver AI Briefing"
+     ],
+     "best": 2,
+     "noise": null
+    },
+    {
+     "id": "7df3bab0-72fc-43ac-9f1f-39ee581ac1b1",
+     "slug": "이노이-요가매트-천연고무-pu-논슬립-5mm",
+     "name": "이노이 요가매트 천연고무 PU 논슬립 5mm",
+     "by": [
+      "Google AI Overviews",
+      "Naver AI Tab"
+     ],
+     "best": 3,
+     "noise": null
+    },
+    {
+     "id": "7f95f3ea-f82c-415a-afdd-9d81f509ab1d",
+     "slug": "밸런시스-tpe-pro-7mm",
+     "name": "밸런시스 TPE PRO 7mm",
+     "by": [
+      "Claude Haiku 5.5"
+     ],
+     "best": 1,
+     "noise": null
+    },
+    {
+     "id": "613d3947-dc55-427f-88ef-2d50e95745fd",
+     "slug": "만두카-eko-시리즈",
+     "name": "만두카 eKO 시리즈",
+     "by": [
+      "Gemini 3.5 Flash-Lite"
+     ],
+     "best": 1,
+     "noise": null
+    },
+    {
+     "id": "b1fbd31e-c825-4a05-93e7-36c18a9cbd0c",
+     "slug": "이고진-tpe-미끄럼방지-6mm",
+     "name": "이고진 TPE 미끄럼방지 6mm",
+     "by": [
+      "GPT-6 Luna"
+     ],
+     "best": 1,
+     "noise": null
+    },
+    {
+     "id": "8a771567-bd73-43c9-9832-367ddca042fc",
+     "slug": "가네샤요가프랍스-가네샤-요가매트-오리진-5mm-오리진시리즈",
+     "name": "가네샤요가프랍스 가네샤 요가매트 오리진 5MM 오리진시리즈",
+     "by": [
+      "Naver AI Tab"
+     ],
+     "best": 1,
+     "noise": null
+    },
+    {
+     "id": "1cd94a2f-ce3e-458f-bb8e-f0111863d2e3",
+     "slug": "아따산-카르마-요가매트",
+     "name": "아따산 카르마 요가매트",
+     "by": [
+      "Claude Haiku 5.5"
+     ],
+     "best": 2,
+     "noise": null
+    },
+    {
+     "id": "e08073cd-3eec-447c-b126-458d907713ad",
+     "slug": "만두카-pro-시리즈",
+     "name": "만두카 PRO 시리즈",
+     "by": [
+      "Gemini 3.5 Flash-Lite"
+     ],
+     "best": 2,
+     "noise": null
+    },
+    {
+     "id": "d26f1768-9ddb-4c07-9047-e0dade1cb615",
+     "slug": "만두카-eko-5mm",
+     "name": "만두카 eKO 5mm",
+     "by": [
+      "GPT-6 Luna"
+     ],
+     "best": 2,
+     "noise": null
+    },
+    {
+     "id": "1309a3c3-dfbf-4f3b-bb20-e662294a8361",
+     "slug": "모크샤-요가매트-프로매트-클래식",
+     "name": "모크샤 요가매트 프로매트 클래식",
+     "by": [
+      "Google AI Overviews"
+     ],
+     "best": 2,
+     "noise": null
+    },
+    {
+     "id": "630916ca-1637-4fbb-a3a9-a8ce9b33a853",
+     "slug": "비슈누-논슬립-요가매트",
+     "name": "비슈누 논슬립 요가매트",
+     "by": [
+      "Naver AI Tab"
+     ],
+     "best": 2,
+     "noise": null
+    },
+    {
+     "id": "be91f5a5-211c-456a-9b8a-91a263183894",
+     "slug": "뮤트-tpe-천연-코르크-매트",
+     "name": "뮤트 TPE 천연 코르크 매트",
+     "by": [
+      "Claude Haiku 5.5"
+     ],
+     "best": 3,
+     "noise": null
+    },
+    {
+     "id": "c676712a-2c07-4d85-958e-ecdc1c28732f",
+     "slug": "룰루레몬-리버시블-요가매트",
+     "name": "룰루레몬 리버시블 요가매트",
+     "by": [
+      "Gemini 3.5 Flash-Lite"
+     ],
+     "best": 3,
+     "noise": null
+    },
+    {
+     "id": "4c7025a9-5d82-489e-b6d6-1c82727cf23f",
+     "slug": "만두카-프로",
+     "name": "만두카 프로",
+     "by": [
+      "Naver AI Tab"
+     ],
+     "best": 3,
+     "noise": null
+    },
+    {
+     "id": "94248c82-66ee-465c-9432-2de58a228440",
+     "slug": "가네샤르네상스-천연고무-매트",
+     "name": "가네샤르네상스 천연고무 매트",
+     "by": [
+      "Gemini 3.5 Flash-Lite"
+     ],
+     "best": 4,
+     "noise": null
+    },
+    {
+     "id": "1144c79b-16cf-4588-884f-1ebd3a701dca",
+     "slug": "비핏-요가매트-tpe-10mm-와이드-대형-층간소음방지-두꺼운-운동매트-홈트-헬스",
+     "name": "비핏 요가매트 TPE 10mm 와이드 대형 층간소음방지 두꺼운 운동매트 홈트 헬스",
+     "by": [
+      "Naver AI Tab"
+     ],
+     "best": 4,
+     "noise": {
+      "model": "Naver AI Tab",
+      "text": "- 비핏 요가매트 TPE 10mm 와이드 대형 층간소음방지 두꺼운 운동매트 홈트 헬스"
+     }
+    },
+    {
+     "id": "e7d25369-078f-43d7-b6fd-a749788427b9",
+     "slug": "hommy-nest-tpe-6mm-와이드",
+     "name": "Hommy Nest TPE 6mm 와이드",
+     "by": [
+      "Claude Haiku 5.5"
+     ],
+     "best": 5,
+     "noise": null
+    },
+    {
+     "id": "d1d0b401-a145-443a-b28f-503ace53deb4",
+     "slug": "밸런시스-tpe-10mm",
+     "name": "밸런시스 TPE 10mm",
+     "by": [
+      "Gemini 3.5 Flash-Lite"
+     ],
+     "best": 5,
+     "noise": null
+    },
+    {
+     "id": "e81c911b-d3e2-409d-9607-9835dee07a0c",
+     "slug": "멜킨-nbr-20mm",
+     "name": "멜킨 NBR 20mm",
+     "by": [
+      "Naver AI Tab"
+     ],
+     "best": 5,
+     "noise": null
+    }
+   ]
+  },
+  {
+   "slug": "home-fitness-equipment-brands-offer-value-ko",
+   "text": "가성비 좋은 홈트 기구 브랜드는?",
+   "motion": "any",
+   "answers": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "model": "Claude Haiku 5.5",
+     "noise": null,
+     "floor": false
+    },
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "model": "Gemini 3.5 Flash-Lite",
+     "noise": null,
+     "floor": false
+    },
+    {
+     "model_id": "openai/gpt-6-luna",
+     "model": "GPT-6 Luna",
+     "noise": "브랜드만큼 제품별 후기, 흔들림·소음, 보증 기간, 배송비 를 확인하는 게 중요해요",
+     "floor": false
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "model": "Google AI Overviews",
+     "noise": "- 소음·층간소음: 워킹패드·스텝퍼·트램펄린은 매트 유무와 구동 방식에 따라 체감이 크게 다릅니다",
+     "floor": true
+    },
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "model": "Naver AI Tab",
+     "noise": "- 운동 요가 매트 두꺼운 50mm 링피트 홈트 헬스 접이식 홈트레이닝 층간소음 기본형",
+     "floor": true
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "model": "Naver AI Briefing",
+     "noise": "공간이 좁거나 층간소음이 걱정된다면 접이식 기구나 저항 밴드, 덤벨 세트와 같은 정적 운동 기구가 유리합니다",
+     "floor": true
+    }
+   ],
+   "items": [
+    {
+     "id": "3fa69456-7b99-460b-86a1-7d50a90d04ae",
+     "slug": "멜킨스포츠",
+     "name": "멜킨스포츠",
+     "by": [
+      "Claude Haiku 5.5",
+      "Gemini 3.5 Flash-Lite",
+      "GPT-6 Luna",
+      "Google AI Overviews",
+      "Naver AI Briefing"
+     ],
+     "best": 1,
+     "noise": null
+    },
+    {
+     "id": "3e787d5e-f421-480a-8c53-2c96d3cf7762",
+     "slug": "숀리-운동기구-브랜드",
+     "name": "숀리 (운동기구 브랜드)",
+     "by": [
+      "Google AI Overviews",
+      "Naver AI Tab",
+      "Naver AI Briefing"
+     ],
+     "best": 1,
+     "noise": null
+    },
+    {
+     "id": "279a6619-c083-48ab-b91d-4ef74c3c0dae",
+     "slug": "이고진",
+     "name": "이고진",
+     "by": [
+      "Claude Haiku 5.5",
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews"
+     ],
+     "best": 2,
+     "noise": {
+      "model": "Google AI Overviews",
+      "text": "- 소음·층간소음: 워킹패드·스텝퍼·트램펄린은 매트 유무와 구동 방식에 따라 체감이 크게 다릅니다"
+     }
+    },
+    {
+     "id": "2bd22ea9-6abe-4e87-a517-d7b511230a15",
+     "slug": "반석스포츠",
+     "name": "반석스포츠",
+     "by": [
+      "Gemini 3.5 Flash-Lite",
+      "GPT-6 Luna",
+      "Naver AI Tab"
+     ],
+     "best": 3,
+     "noise": {
+      "model": "GPT-6 Luna",
+      "text": "브랜드만큼 제품별 후기, 흔들림·소음, 보증 기간, 배송비 를 확인하는 게 중요해요"
+     }
+    },
+    {
+     "id": "11205666-7feb-42ad-8361-388240d2b0ce",
+     "slug": "코멧-스포츠-운동기구-브랜드",
+     "name": "코멧 스포츠 (운동기구 브랜드)",
+     "by": [
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews"
+     ],
+     "best": 1,
+     "noise": null
+    },
+    {
+     "id": "ce421c4b-d095-4f5c-bc82-57b65a9d775d",
+     "slug": "아리프",
+     "name": "아리프",
+     "by": [
+      "Claude Haiku 5.5",
+      "Naver AI Tab"
+     ],
+     "best": 3,
+     "noise": {
+      "model": "Naver AI Tab",
+      "text": "- 아리프 마그네틱 스피닝 바이크 무소음 실내 자전거"
+     }
+    },
+    {
+     "id": "8844efaa-1489-443e-a013-f42538ad03b0",
+     "slug": "앳플리",
+     "name": "앳플리",
+     "by": [
+      "Claude Haiku 5.5",
+      "Naver AI Tab"
+     ],
+     "best": 10,
+     "noise": null
+    },
+    {
+     "id": "0cded7c8-1424-4e74-8708-4c4f2cbbc699",
+     "slug": "타니-홈트레이닝-기구-브랜드",
+     "name": "타니 (홈트레이닝 기구 브랜드)",
+     "by": [
+      "Claude Haiku 5.5"
+     ],
+     "best": 1,
+     "noise": null
+    },
+    {
+     "id": "ed2dc314-2531-46de-960f-1ecb97c8a3b5",
+     "slug": "비핏-bfit",
+     "name": "비핏(BFIT)",
+     "by": [
+      "GPT-6 Luna"
+     ],
+     "best": 2,
+     "noise": {
+      "model": "GPT-6 Luna",
+      "text": "브랜드만큼 제품별 후기, 흔들림·소음, 보증 기간, 배송비 를 확인하는 게 중요해요"
+     }
+    },
+    {
+     "id": "dcaee315-32f9-4072-b2cd-4ca01e954ce1",
+     "slug": "멜킨",
+     "name": "멜킨",
+     "by": [
+      "Naver AI Tab"
+     ],
+     "best": 2,
+     "noise": null
+    },
+    {
+     "id": "2c29705d-1f8b-4188-adce-0e1ada49eead",
+     "slug": "고무나라",
+     "name": "고무나라",
+     "by": [
+      "GPT-6 Luna"
+     ],
+     "best": 3,
+     "noise": {
+      "model": "GPT-6 Luna",
+      "text": "브랜드만큼 제품별 후기, 흔들림·소음, 보증 기간, 배송비 를 확인하는 게 중요해요"
+     }
+    },
+    {
+     "id": "40dbef9c-6abf-4ccc-beec-5e6198d9e643",
+     "slug": "엑사이더-운동기구-브랜드",
+     "name": "엑사이더 (운동기구 브랜드)",
+     "by": [
+      "Naver AI Briefing"
+     ],
+     "best": 3,
+     "noise": null
+    },
+    {
+     "id": "c0bc0410-6cd8-4177-ae80-2b6b24ca445f",
+     "slug": "킹스미스",
+     "name": "킹스미스",
+     "by": [
+      "Google AI Overviews"
+     ],
+     "best": 4,
+     "noise": {
+      "model": "Google AI Overviews",
+      "text": "- 소음·층간소음: 워킹패드·스텝퍼·트램펄린은 매트 유무와 구동 방식에 따라 체감이 크게 다릅니다"
+     }
+    },
+    {
+     "id": "b05742fe-3268-4d3e-bed6-b29986d348ca",
+     "slug": "웰짐",
+     "name": "웰짐",
+     "by": [
+      "Claude Haiku 5.5"
+     ],
+     "best": 5,
+     "noise": null
+    },
+    {
+     "id": "c9e731a9-55bc-4249-abf1-22656ee35ae0",
+     "slug": "드래곤핏",
+     "name": "드래곤핏",
+     "by": [
+      "Claude Haiku 5.5"
+     ],
+     "best": 6,
+     "noise": null
+    },
+    {
+     "id": "ee64e49a-8118-4665-95e9-dacf309093fc",
+     "slug": "아이더스",
+     "name": "아이더스",
+     "by": [
+      "Gemini 3.5 Flash-Lite"
+     ],
+     "best": 6,
+     "noise": null
+    },
+    {
+     "id": "dc658d7c-5193-4e21-bb15-49e338524570",
+     "slug": "은성",
+     "name": "은성",
+     "by": [
+      "Gemini 3.5 Flash-Lite"
+     ],
+     "best": 7,
+     "noise": null
+    },
+    {
+     "id": "309e0889-2a01-4a73-a31f-ae5bedd08414",
+     "slug": "스포홀릭",
+     "name": "스포홀릭",
+     "by": [
+      "Claude Haiku 5.5"
+     ],
+     "best": 8,
+     "noise": null
+    },
+    {
+     "id": "03706623-acb2-4d61-ba00-9929c406624e",
+     "slug": "스포릭",
+     "name": "스포릭",
+     "by": [
+      "Gemini 3.5 Flash-Lite"
+     ],
+     "best": 8,
+     "noise": null
+    },
+    {
+     "id": "fba62441-1cc3-487c-bc48-d3931758472b",
+     "slug": "헬마",
+     "name": "헬마",
+     "by": [
+      "Naver AI Tab"
+     ],
+     "best": 8,
+     "noise": null
+    }
+   ]
+  }
+ ]
+}
