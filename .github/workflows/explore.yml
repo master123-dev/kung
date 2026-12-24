@@ -2,7 +2,17 @@ name: explore
 on: { push: { branches: [explore] } }
 permissions: { contents: read }
 jobs:
-  look:
+  history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - env: { GENRANK_API_KEY: '${{ secrets.GENRANK_API_KEY }}' }
+        run: node src/explore.mjs history
+  wide1:
+    needs: history
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -10,4 +20,14 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - env: { GENRANK_API_KEY: '${{ secrets.GENRANK_API_KEY }}' }
-        run: node src/explore.mjs
+        run: node src/explore.mjs wide1 products-music products-sports products-home products-baby
+  wide2:
+    needs: wide1
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - env: { GENRANK_API_KEY: '${{ secrets.GENRANK_API_KEY }}' }
+        run: node src/explore.mjs wide2 activities products-health products-pets services-realestate services-home products-electronics products-fashion-shoes products-fashion-accessories products-office animals
