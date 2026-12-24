@@ -12,7 +12,7 @@ concurrency: { group: site, cancel-in-progress: false }
 jobs:
   build:
     runs-on: ubuntu-latest
-    environment: { name: github-pages, url: '${{ steps.out.outputs.page_url }}' }
+    environment: { name: github-pages, url: '${{ steps.out.outputs.page_url || steps.again.outputs.page_url }}' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,4 +37,10 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
       - id: out
+        continue-on-error: true # GitHub 쪽 일시 오류면 잠깐 쉬었다 한 번 더 올린다
+        uses: actions/deploy-pages@v4
+      - if: steps.out.outcome == 'failure'
+        run: sleep 30
+      - id: again
+        if: steps.out.outcome == 'failure'
         uses: actions/deploy-pages@v4
