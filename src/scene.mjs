@@ -1,22 +1,62 @@
-// 아파트 두 층을 자른 그림. 위층은 나, 가운데 바닥이 떨림 기록지, 아래층은 잠든 이웃.
-export const scene = `<svg id="scene" class="scene" viewBox="0 0 360 372" role="img" aria-label="위층에서 운동하면 바닥이 떨리고 아래층 등이 흔들리는 단면 그림">
-<rect class="wall" x="0" y="0" width="360" height="172"/>
-<path class="paper" d="M30 0V172M60 0V172M90 0V172M120 0V172M150 0V172M180 0V172M210 0V172M240 0V172M270 0V172M300 0V172M330 0V172"/>
-<g class="win"><rect x="26" y="30" width="74" height="72"/><circle cx="80" cy="50" r="8"/><path d="M63 30V102M26 66H100"/></g>
-<path class="skirt" d="M0 166H360"/>
-<g id="gear-run" class="gear"><path d="M208 164h104l6-8H214zM304 156l8-78h-26"/></g>
-<g id="gear-pedal" class="gear"><circle cx="292" cy="142" r="21"/><path d="M232 166h74M250 166l12-58m-14 0h30M262 124l30 18l-6-56h18"/></g>
-<g id="gear-drop" class="gear"><path d="M250 162h34"/><rect x="238" y="150" width="14" height="17" rx="2"/><rect x="282" y="150" width="14" height="17" rx="2"/></g>
-<g id="gear-jump" class="gear"><path class="thick" d="M204 167h112"/></g>
-<g id="me" class="me"><circle cx="258" cy="72" r="13"/><path class="body" d="M258 86v38"/><path class="arm a1" d="M258 94l-19 17"/><path class="arm a2" d="M258 94l19 15"/><path class="leg l1" d="M258 122l-11 36"/><path class="leg l2" d="M258 122l12 36"/></g>
-<g id="phone" class="phone"><rect x="150" y="160" width="40" height="6" rx="2"/><path d="M156 163h20"/></g>
-<rect class="slab" x="0" y="172" width="360" height="58"/>
-<path class="grit" d="M14 182h5M52 220h7M96 181h4M133 222h6M171 180h5M224 221h5M266 183h7M311 219h4M340 181h6M30 201h3M205 201h3M330 203h4"/>
-<path class="zero" d="M0 201H360"/>
-<polyline id="trace" class="trace" points="0,201 360,201"/>
-<rect class="below" x="0" y="230" width="360" height="142"/>
-<g id="lamp" class="lamp"><path d="M120 230v36"/><path class="shade" d="M102 284q2-18 18-18t18 18z"/><path class="glow" d="M102 284h36l34 88H68z"/></g>
-<g class="bed"><path class="quilt" d="M196 352v-20q0-14 16-14h110q14 0 14 14v20z"/><path class="frame" d="M188 372v-24h156v24M344 372v-58"/><rect class="pillow" x="292" y="300" width="44" height="18" rx="8"/>
-<circle class="head" cx="312" cy="300" r="14"/><path class="hair" d="M298 298q2-15 16-13t12 12q-12-7-28 1z"/>
-<g class="shut"><path d="M303 304q3 3 6 0M315 304q3 3 6 0"/></g><g class="open"><circle cx="306" cy="303" r="2.4"/><circle cx="318" cy="303" r="2.4"/><path d="M302 297l6 1M322 297l-6 1"/></g></g>
+// 아파트 두 층을 자른 그림을 이루는 조각. 사람 다리는 발이 갈 자리를 먼저 정하고 무릎 각도를 계산해 움직인다.
+const A = 33, B = 32; // 허벅지, 종아리 길이
+const deg = (r) => (r * 180) / Math.PI;
+// 엉덩이를 (0,0)으로 놓고 발목이 (x,y)에 가려면 허벅지와 무릎을 몇 도 돌려야 하나. 오른쪽을 보고 서 있다
+function bend(x, y) {
+  const d = Math.min(Math.hypot(x, y), A + B - 0.2), to = Math.atan2(x, y);
+  const hip = Math.acos((A * A + d * d - B * B) / (2 * A * d)), knee = Math.PI - Math.acos((A * A + B * B - d * d) / (2 * A * B));
+  return [-deg(to + hip), deg(knee)];
+}
+const r1 = (n) => Math.round(n * 10) / 10;
+function legs(name, path, shift = 0) {
+  const n = path.length, at = (i) => bend(...path[(i + shift) % n]);
+  const row = (k) => Array.from({ length: n + 1 }, (_, i) => `${r1((i / n) * 100)}%{transform:rotate(${r1(at(i % n)[k])}deg)}`).join('');
+  return `@keyframes ${name}t{${row(0)}}@keyframes ${name}c{${row(1)}}`;
+}
+const still = (sel, p) => { const [t, c] = bend(...p); return `${sel} .t{transform:rotate(${r1(t)}deg)}${sel} .c{transform:rotate(${r1(c)}deg)}`; };
+
+const RUN = [[23, 55], [9, 62], [-10, 62], [-27, 50], [-30, 30], [-12, 30], [12, 36], [24, 46]];
+const WALK = [[17, 61], [6, 64], [-7, 64], [-18, 59], [-14, 52], [0, 53], [10, 56], [17, 59]];
+const CRANK = [17, 46], TURN = Array.from({ length: 8 }, (_, i) => [CRANK[0] + 12 * Math.cos((i * Math.PI) / 4), CRANK[1] + 12 * Math.sin((i * Math.PI) / 4)]);
+// 앉았다 일어날 때 발은 바닥에 붙어 있고 엉덩이가 내려간다. 뒤 숫자는 내려간 만큼
+const SQUAT = [[2, 64], [2, 52], [2, 40], [2, 52]], HOP = [[2, 64], [2, 42], [2, 64], [2, 65]];
+const drop = (p) => 64 - p[1];
+
+export const motionCss = [
+  legs('ra', RUN), legs('rb', RUN, 4), legs('wa', WALK), legs('wb', WALK, 4), legs('pa', TURN), legs('pb', TURN, 4), legs('sq', SQUAT), legs('hp', HOP),
+  `@keyframes sqy{0%,100%{transform:translateY(0)}50%{transform:translateY(${drop(SQUAT[2])}px)}}`,
+  `@keyframes hpy{0%{transform:translateY(0)}25%{transform:translateY(${drop(HOP[1])}px)}50%{transform:translateY(-2px)}72%{transform:translateY(-26px)}100%{transform:translateY(0)}}`,
+  // 멈춰 있을 때의 자세
+  still('.who .lf', RUN[0]), still('.who .lb', RUN[4]),
+  still('[data-motion=pedal] .lf', TURN[7]), still('[data-motion=pedal] .lb', TURN[3]),
+  still('[data-motion=drop] .leg', SQUAT[1]), still('[data-motion=jump] .leg', HOP[1]),
+  '[data-motion=drop] .who{transform:translateY(12px)}[data-motion=jump] .who{transform:translateY(22px)}',
+  ...[['ra', 'rb', '.52s', '[data-act=move][data-motion=run]'], ['pa', 'pb', '.8s', '[data-act=move][data-motion=pedal]'], ['wa', 'wb', '1s', '[data-act=walk]'], ['sq', 'sq', '1.5s', '[data-act=move][data-motion=drop]'], ['hp', 'hp', '1.05s', '[data-act=move][data-motion=jump]']]
+    .map(([a, b, t, s]) => `${s} .lf .t{animation:${a}t ${t} linear infinite}${s} .lf .c{animation:${a}c ${t} linear infinite}${s} .lb .t{animation:${b}t ${t} linear infinite}${s} .lb .c{animation:${b}c ${t} linear infinite}`),
+  '[data-act=move][data-motion=drop] .who{animation:sqy 1.5s linear infinite}[data-act=move][data-motion=jump] .who{animation:hpy 1.05s ease-in-out infinite}[data-act=walk] .who{transform:none}',
+].join('\n');
+
+const leg = (c) => `<g class="leg ${c}"><g class="t"><path class="thigh" d="M0 0V${A}"/><path class="short" d="M0 1V17"/><g transform="translate(0 ${A})"><g class="c"><path class="calf" d="M0 0V${B - 4}"/><path class="shoe" d="M-3 ${B - 2}H9"/></g></g></g></g>`;
+const arm = (c) => `<g class="arm ${c}"><path d="M0 0L-9 17"/><path d="M-9 17L6 25"/></g>`;
+
+export const room = `<svg id="room" class="room" viewBox="0 0 390 196" role="img" aria-label="폰을 바닥에 놓고 그 옆에서 운동하는 사람. 기구에는 AI가 적은 소음이 적힌 표가 달려 있다">
+<g class="win"><rect class="sky" x="17" y="18" width="62" height="74"/><circle class="sun" cx="62" cy="38" r="8"/><path class="town" d="M17 92V74h11v-9h13v14h10V68h15v10h13v14z"/><path class="sash" d="M48 18V92M17 55H79M13 92H83"/><rect class="frame" x="17" y="18" width="62" height="74"/></g>
+<g class="clock"><rect x="98" y="20" width="74" height="33" rx="4"/><text id="now" x="135" y="44.500" text-anchor="middle">--:--</text><path d="M98 36.500H172"/></g><text id="left" class="left" x="98" y="70">밤 10시부터 6시까지</text><text id="left2" class="left" x="98" y="85">운동기구는 쉬는 시간</text>
+<path class="skirt" d="M0 191H390"/>
+<g class="phone"><path class="hear" d="M112 180q8-9 16 0M106 174q14-16 28 0"/><rect x="98" y="183" width="44" height="7" rx="2.500"/><path class="lit" d="M105 186.500h22"/></g>
+<g class="gear g-run"><path class="base" d="M170 187h122"/><path class="deck" d="M176 180h112"/><path class="tube" d="M284 180L302 92M302 92H280"/><path class="wheel" d="M182 187h.1M286 187h.1"/></g>
+<g class="gear g-pedal"><path class="tube" d="M196 187H292M214 187L228 132M228 132L212 122M228 132L270 158M270 158L262 98M262 98l14-6"/><path class="seat" d="M200 121h24"/><circle class="fly" cx="272" cy="160" r="21"/><circle class="hub" cx="${212 + CRANK[0]}" cy="${115 + CRANK[1]}" r="4"/></g>
+<g class="gear g-drop"><path class="rack" d="M262 187h44"/><path class="bell" d="M270 180h9M289 180h9"/><path class="grip" d="M279 180h10"/></g>
+<g class="gear g-jump"><path class="mat" d="M168 187H292"/></g>
+<g class="spot"><g class="who">${`<g class="lbw">${leg('lb')}</g>`}<g class="top"><g transform="translate(2 -40)">${arm('ab')}</g><path class="shirt" d="M0 -3L3 -38"/><path class="neck" d="M4 -44V-50"/><circle class="face" cx="6" cy="-57" r="10.500"/><path class="hair" d="M-4 -53q-5-17 9-19t13 9q-9 1-13-1-1 7-6 7z"/><g transform="translate(3 -39)">${arm('af')}</g></g>${`<g class="lfw">${leg('lf')}</g>`}</g></g>
+<g class="tag"><path class="string" d="M300 96Q318 92 313 107"/><path class="card" d="M306 113l8-8h68v44H306z"/><circle cx="315" cy="114" r="2.600"/><text x="349" y="122" text-anchor="middle" class="t1">AI가 적은 소음</text><text id="tag" x="345" y="142" text-anchor="middle" class="t2">?</text></g>
 </svg>`;
+
+export const trace = '<svg class="strip" viewBox="0 0 360 52" preserveAspectRatio="none" aria-hidden="true"><path class="zero" d="M0 26H360"/><polyline id="trace" class="trace" points="0,26 360,26"/></svg>';
+
+export const neighbour = `<svg id="below" class="below" viewBox="0 0 190 150" role="img" aria-label="아래층에서 자는 이웃">
+<defs><linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd56a" stop-opacity=".42"/><stop offset="1" stop-color="#ffd56a" stop-opacity="0"/></linearGradient></defs><g id="lamp" class="lamp"><path class="cord" d="M34 0v24"/><path class="glow" d="M16 42h36l26 108H-10z"/><path class="shade" d="M16 42q2-18 18-18t18 18z"/></g>
+<path class="post" d="M180 74v74M60 148v-20h122"/><path class="quilt" d="M64 128v-22q0-15 17-15h83q14 0 14 14v23z"/><path class="fold" d="M96 92v35M124 91v36"/><rect class="pillow" x="134" y="70" width="44" height="21" rx="9"/>
+<circle class="face" cx="152" cy="70" r="14.500"/><path class="hair" d="M137 68q1-17 17-15t13 13q-13-7-30 2z"/>
+<g class="shut"><path d="M143 74q3 3 6 0M155 74q3 3 6 0"/></g><g class="open"><circle cx="146" cy="72" r="2.500"/><circle cx="158" cy="72" r="2.500"/><path d="M142 66l7 1M162 66l-7 1M149 80h6"/></g>
+<g class="zz"><text x="112" y="58">z</text><text x="122" y="44">z</text></g></svg>`;

@@ -14,6 +14,10 @@ export class Meter {
   // 조용히 있는 동안의 크기. 어쩌다 난 소리 하나에 끌려가지 않게 80번째 백분위를 쓴다
   settle() { const s = [...this.v].sort((a, b) => a - b); this.floor = s.length ? s[Math.floor(s.length * 0.8)] : 0; return this.floor; }
   heard() { return this.hits.length >= 3; }
+  // 열 번을 다 들었고 마지막 소리가 끝났으면 더 기다리지 않는다. 멈추지 않고 계속하면 몇 번 더 듣고 끝낸다
+  enough(t, n = 10) { return this.hits.length >= n + 4 || (this.hits.length >= n && t - this.hits.at(-1).t > 450); }
+  // 기록지에 그릴 만큼만 남긴 크기. 구간마다 가장 큰 값을 쓴다
+  strip(n = 120) { const k = Math.max(1, this.v.length / n); return Array.from({ length: Math.min(n, this.v.length) }, (_, i) => Math.max(...this.v.slice(Math.floor(i * k), Math.max(Math.floor(i * k) + 1, Math.floor((i + 1) * k))))); }
   // 큰 쪽 여덟 번의 가운뎃값에서 주변 소리를 뺀 크기. 문 닫는 소리 하나에 흔들리지 않는다. 못 들었으면 들을 수 있는 가장 작은 크기
   level() {
     if (!this.heard()) return this.gate;
@@ -29,5 +33,3 @@ export function compare(level, walk) {
   const band = db <= 3 ? 'night' : db <= 10 ? 'evening' : 'day';
   return { ratio, db, band };
 }
-
-export const times = (r) => (r >= 9.95 ? String(Math.round(r)) : (Math.round(r * 10) / 10).toFixed(1).replace(/\.0$/, ''));

@@ -1,0 +1,74 @@
+// 재고 난 다음: 기록지, 매트를 깐 뒤와 견주기, 아랫집 쪽지, 그림으로 보내기, 밤 10시 알림, 어울리는 이름, 다시 왔을 때 보여 줄 우리 집 값.
+import { times, night, letter, calendar, josa } from './words.mjs';
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, text, more = {}) => Object.assign(document.createElement(tag), { textContent: text, ...more });
+const today = (t) => { const d = new Date(t); return `${d.getMonth() + 1}월 ${d.getDate()}일`; };
+const read = (k, none) => { try { return JSON.parse(localStorage.getItem(k)) ?? none; } catch { return none; } };
+const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 저장이 막힌 창 */ } };
+// 녹음된 크기를 위아래로 흔들리는 선으로 바꾼다. 세 줄 모두 같은 눈금이라 높이를 그대로 견줄 수 있다
+const wavePath = (list, top, w = 600, half = 30) => `M0 ${half}${list.map((v, i) => `L${((i + 0.5) * (w / list.length)).toFixed(1)} ${(half - (i % 2 ? 1 : -1) * Math.min(1, v / top) * (half - 2)).toFixed(1)}`).join('')}L${w} ${half}`;
+
+export class After {
+  constructor({ kit, root }) {
+    this.kit = kit; this.root = root; this.seen = read('kung-week', null);
+    // 지난번에 본 주를 기억해 두고, 새 주가 들어오면 그 사이 새로 나온 이름을 알려 준다
+    this.fresh = this.seen && this.seen < kit.week; keep('kung-week', kit.week);
+    $('memo').addEventListener('click', () => this.write());
+    $('send').addEventListener('click', () => this.send($('send'), { text: $('words').value }));
+    $('keep').addEventListener('click', () => this.picture());
+    $('ics').addEventListener('click', () => this.save(new Blob([calendar({ gear: this.gear })], { type: 'text/calendar' }), 'kung-10pm.ics'));
+  }
+  get gear() { return this.kit.motions[this.r.motion].gear; }
+
+  open(r) {
+    this.r = r; const { waves, facts, motion } = r, m = this.kit.motions[motion], all = Object.values(waves).filter(Boolean), top = Math.max(...all.flat());
+    const line = (cls, name, value, list) => { const f = el('figure', '', { className: cls }); f.innerHTML = `<figcaption><span>${name}</span><b>${value}</b></figcaption><svg viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path d="${wavePath(list, top)}"/></svg>`; return f; };
+    $('paper').replaceChildren(line('walk', '내 걸음', '1배', waves.walk), line('bare', `${m.did}${waves.mat ? ', 맨바닥' : ''}`, `${times(r.bare ?? r.ratio)}배`, waves.bare), ...(waves.mat ? [line('soft', `${m.did}, 매트 위`, `${times(r.ratio)}배`, waves.mat)] : []));
+    $('facts').textContent = `걸음 ${facts.count}번, ${m.did} ${facts.moves}번을 들었습니다. 조용할 때보다 걸음은 ${times(facts.walk / facts.floor)}배, ${josa(m.did, '은', '는')} ${times(facts.lv / facts.floor)}배 컸습니다. ${waves.mat ? '세' : '두'} 줄은 같은 눈금입니다.`;
+    $('mat').textContent = r.bare ? '다른 매트로 다시 재기' : '매트 깔고 다시 재기';
+    this.plan(r); $('after').hidden = false; $('slip').hidden = true;
+    if (!r.practice) {
+      const l = read('kung', []); if (r.bare && l.at(-1)?.k === motion) l.at(-1).mat = r.ratio; else l.push({ k: motion, t: Date.now(), r: r.ratio }); keep('kung', l.slice(-12));
+    }
+    // 보내기를 누르는 순간 바로 공유 창을 열 수 있게 그림을 미리 그려 둔다
+    this.file = import('./card.mjs').then(({ card }) => card({ ...r, m, top, said: this.kit.said[motion], site: `${location.host}${this.root}` })).catch(() => null);
+  }
+  close() { $('after').hidden = true; }
+
+  // 잰 값에 따라 먼저 할 일이 달라진다. 크면 매트와 덜 울릴 만한 이름, 작으면 아랫집 확인과 이번 주에 나온 이름
+  plan({ motion, band, bare, ratio }) {
+    const m = this.kit.motions[motion], timid = !bare && ratio < 1 && (motion === 'run' || motion === 'jump'), fine = !timid && (band === 'night' || (bare && ratio / bare < 0.6)), l = this.kit.fit[motion], low = !fine && !timid && l.low.length, box = $('fit');
+    $('next').textContent = timid ? '걸음보다 작으면 살살 움직인 것일 수 있습니다. 실제로 운동할 세기로 한 번 더 재 보세요.' : fine ? '바닥은 괜찮은 편입니다. 아랫집에 쪽지를 보내 실제로 몇 번 들리는지 확인하고 사세요.' : bare ? '매트로는 모자랍니다. 아래 이름처럼 덜 울릴 만한 기구를 보거나 더 두꺼운 매트를 재 보세요.' : '매트를 깔고 같은 자리에서 다시 재 보세요. 그래도 크면 아래 이름처럼 덜 울릴 만한 기구를 보세요.';
+    $('after').dataset.first = timid ? 'again' : fine ? 'memo' : 'mat';
+    const ul = el('ul', '', { className: 'names' });
+    for (const i of low ? l.low : l.any) { const li = el('li', ''); li.append(el('a', i.n, { href: `${this.root}e/${encodeURIComponent(i.s)}/` })); if (i.q) li.append(i.q.startsWith('AI ') || i.q.startsWith('답에') ? el('b', i.q, { className: 'num' }) : el('q', i.q.replace(/(\s*\|\s*-?\s*)+/g, ' / '))); ul.append(li); }
+    const [, mm, dd] = this.kit.week.split('-').map(Number);
+    box.replaceChildren(el('h3', low ? `덜 울릴 만한 이름: ${m.why}` : `이번 주 AI 답에 나온 ${m.gear}`), ul, el('p', `출처: GenRank.com, ${mm}월 ${dd}일 주 측정`, { className: 'src' }));
+  }
+
+  write() {
+    const slip = $('slip'); slip.hidden = !slip.hidden; if (slip.hidden) return;
+    $('words').value = letter({ gear: this.gear, ratio: this.r.bare ?? this.r.ratio, mat: this.r.bare ? this.r.ratio : null, url: new URL(`${this.root}listen/`, location.href).href });
+    slip.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  async send(button, data) {
+    const back = button.textContent;
+    try { if (navigator.share) return await navigator.share(data); await navigator.clipboard.writeText(data.text); button.textContent = '복사했습니다. 붙여 넣어 보내세요'; } catch (e) { if (e.name === 'AbortError') return; button.textContent = '보내지 못했습니다. 글을 길게 눌러 복사하세요'; }
+    setTimeout(() => { button.textContent = back; }, 3500);
+  }
+  async picture() {
+    const file = await this.file; if (!file) { $('keep').textContent = '그림을 만들지 못했습니다'; return; }
+    if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch { /* 닫음 */ } } else this.save(file, file.name);
+  }
+  save(blob, name) { const a = el('a', '', { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+
+  // 다시 왔을 때: 우리 집에서 잰 값, 오늘 남은 시간, 그 사이 새로 나온 이름
+  past(motion) {
+    const r = read('kung', []).filter((x) => x.k === motion).at(-1), n = night(), m = this.kit.motions[motion], out = [];
+    if (r) out.push(`<p>우리 집 ${m.gear} <b>${times(r.r)}배</b>${r.mat ? ` 매트를 깔면 <b>${times(r.mat)}배</b>` : ''} (${today(r.t)})</p><p>${n.quiet ? '지금은 운동기구를 쉬는 시간입니다.' : `오늘은 밤 10시까지 ${n.text} 남았습니다.`}</p>`);
+    const news = this.fresh ? this.kit.news[motion].filter((x) => x.first > this.seen) : [];
+    if (news.length) out.push(`<p>지난번에 다녀간 뒤 AI 답에 새로 나온 이름: ${news.slice(0, 3).map((x) => { const a = el('a', x.n, { href: `${this.root}e/${encodeURIComponent(x.s)}/` }); return a.outerHTML; }).join(', ')}</p>`);
+    return out.join('');
+  }
+}
