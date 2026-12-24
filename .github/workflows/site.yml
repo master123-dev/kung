@@ -1,0 +1,37 @@
+name: site
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+  schedule:
+    - cron: '20 1 * * *' # 매일 10:20 KST. 새 주가 없으면 질문 하나만 확인하고 끝난다
+permissions: { contents: write, pages: write, id-token: write }
+concurrency: { group: site, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.out.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm test
+      - name: GenRank.com 답변 받기
+        id: fetch
+        continue-on-error: true # 받지 못하면 저장해 둔 지난 주 자료로 만든다
+        env: { GENRANK_API_KEY: '${{ secrets.GENRANK_API_KEY }}' }
+        run: node src/fetch.mjs
+      - name: 새 주 자료 저장
+        run: |
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add data
+          git diff --cached --quiet || { git commit -m "새 주 자료"; git push; }
+      - run: node src/build.mjs
+        env:
+          SITE_ORIGIN: https://${{ github.repository_owner }}.github.io
+          SITE_BASE: /${{ github.event.repository.name }}/
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+      - id: out
+        uses: actions/deploy-pages@v4
