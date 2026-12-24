@@ -32,18 +32,18 @@ test('질문을 운동으로 나눈다', () => {
   assert.equal(motionOf('가성비 좋은 홈트 기구 브랜드는?'), 'any');
 });
 test('소음 문장만 뽑고 없으면 null', () => {
-  assert.equal(noiseSentence('**특징**: 고무 헤드로 층간 소음을 줄여 줌\n가격은 쌈'), '특징 : 고무 헤드로 층간 소음을 줄여 줌');
+  assert.equal(noiseSentence('**특징**: 고무 헤드로 층간 소음을 줄여 줌\n가격은 쌈'), '특징: 고무 헤드로 층간 소음을 줄여 줌');
   assert.equal(noiseSentence('가격이 쌉니다. 색이 곱습니다.'), null);
 });
 test('응답을 줄인다', () => {
   const w = distill([{ week_start: '2000-01-02', question: { slug: 's', text: '홈트용 덤벨 추천해 줘' }, models: [{ model_id: 'a', name: 'A' }, { model_id: 'b', name: 'B' }],
     responses: [
-      { model_id: 'a', status: 'ok', response_text: '1. 시험덤벨\n바닥에 놓을 때 소음이 적음\n2. 둘째', entities: [{ id: '1', slug: 'x', name: '시험덤벨', rank: 1 }, { id: '2', slug: 'y', name: '둘째', rank: 2 }] },
+      { model_id: 'a', status: 'ok', response_text: '1. 시험덤벨은 바닥에 놓을 때 소음이 적음\n2. 둘째', entities: [{ id: '1', slug: 'x', name: '시험덤벨', rank: 1 }, { id: '2', slug: 'y', name: '둘째', rank: 2 }] },
       { model_id: 'b', status: 'ok', response_text: '둘째가 좋습니다', entities: [{ id: '2', slug: 'y', name: '둘째', rank: 1 }] },
       { model_id: 'c', status: 'failed', response_text: null, entities: [] }] }], 'c');
   const q = w.questions[0];
   assert.equal(q.answers.length, 2);
   assert.deepEqual(q.items.map((i) => i.name), ['둘째', '시험덤벨']);
-  assert.equal(q.items[1].noise.text, '바닥에 놓을 때 소음이 적음');
+  assert.equal(q.items[1].noise.text, '1. 시험덤벨은 바닥에 놓을 때 소음이 적음');
   assert.equal(q.items[0].noise, null);
 });

@@ -29,7 +29,7 @@ const all = qs.flatMap((q) => q.answers);
 const floorN = all.filter((a) => a.floor).length;
 
 const weekTag = `<span class="wk">${measured}</span>`;
-const itemRow = (it, q) => `<li><a class="nm" href="${ROOT}e/${enc(it.slug)}/">${h(it.name)}</a><span class="by">${h(it.by.join(', '))}</span>${it.noise ? `<q>${h(it.noise.text)}</q>` : '<span class="mute">이 이름과 함께 적힌 소음 이야기 없음</span>'}<a class="gr" href="${GR}/e/${enc(it.slug)}">GenRank.com에서 이 이름 보기</a></li>`;
+const itemRow = (it) => `<li><a class="nm" href="${ROOT}e/${enc(it.slug)}/">${h(it.name)}</a><span class="by">${h(it.by.join(', '))}</span><q>${h(it.noise.text)}</q><a class="gr" href="${GR}/e/${enc(it.slug)}">GenRank.com에서 이 이름 보기</a></li>`;
 const newIn = (q) => {
   const old = before?.questions.find((x) => x.slug === q.slug); if (!old) return [];
   const had = new Set(old.items.map((i) => i.id)); return q.items.filter((i) => !had.has(i.id));
@@ -37,11 +37,13 @@ const newIn = (q) => {
 function qBlock(q, n = 6) {
   const loud = q.answers.filter((a) => a.noise);
   const fresh = newIn(q);
+  const told = q.items.filter((i) => i.noise), rest = q.items.filter((i) => !i.noise);
   return `<section class="ask"><h2><a href="${ROOT}q/${enc(q.slug)}/">“${h(q.text)}”</a></h2>
 <p class="count">AI 답 ${q.answers.length}개 가운데 <b>${q.answers.filter((a) => a.floor).length}개</b>가 층간소음을 말했습니다. ${weekTag} <a href="${GR}/q/${enc(q.slug)}">GenRank.com에서 이 질문의 답 보기</a></p>
 ${loud.length ? `<ul class="said">${loud.slice(0, n > 6 ? 6 : 2).map((a) => `<li><q>${h(a.noise)}</q> <cite>${h(a.model)}</cite></li>`).join('')}</ul>` : ''}
 ${fresh.length ? `<p class="fresh">이번 주에 새로 나온 이름: ${fresh.slice(0, 4).map((i) => h(i.name)).join(', ')}</p>` : ''}
-<ol class="items">${q.items.slice(0, n).map((i) => itemRow(i, q)).join('')}</ol></section>`;
+${told.length ? `<h3>소음 이야기와 함께 나온 이름</h3><ol class="items">${told.map((i) => itemRow(i)).join('')}</ol>` : ''}
+${rest.length ? `<h3>소음 이야기 없이 나온 이름</h3><ul class="short">${rest.slice(0, n).map((i) => `<li><a href="${ROOT}e/${enc(i.slug)}/">${h(i.name)}</a> <a class="gr" href="${GR}/e/${enc(i.slug)}">GenRank.com</a></li>`).join('')}</ul>` : ''}</section>`;
 }
 
 const tool = (motion) => `<section class="tool" data-motion="${motion}" data-state="idle">
