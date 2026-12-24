@@ -5,7 +5,7 @@ body{margin:0;background:var(--slab);color:var(--ink);font:17px/1.65 "Gowun Dodu
 [hidden]{display:none!important}a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}p{margin:0 0 12px}
 h1,h2,h3,.head{font-family:var(--num);font-weight:400;letter-spacing:-.01em;margin:0}h1{font-size:clamp(27px,7.9vw,33px);line-height:1.2}h2,.head{font-size:clamp(24px,6.4vw,30px);line-height:1.3}h3{font-size:20px;line-height:1.35}
 .in{max-width:var(--in);margin:auto;padding:0 var(--side)}
-:focus-visible{outline:3px solid var(--red);outline-offset:3px}.down :focus-visible,.flat :focus-visible,.board :focus-visible{outline-color:var(--lamp)}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}input[type=search]:focus-visible,textarea:focus-visible{outline-offset:-2px}input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;width:18px;height:18px;cursor:pointer;background:linear-gradient(45deg,transparent 46%,var(--ink) 46% 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,var(--ink) 46% 54%,transparent 54%)}.down :focus-visible,.flat :focus-visible,.board :focus-visible{outline-color:var(--lamp)}
 
 /* 옛 아파트 벽지 */
 header,.up,.plainhead{background:var(--wall) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46'%3E%3Cg fill='none' stroke='%23d6ab5f' stroke-width='1.500'%3E%3Cpath d='M23 11q6 6 0 12q-6-6 0-12zM23 23q6 6 0 12q-6-6 0-12zM11 23q6-6 12 0q-6 6-12 0zM23 23q6-6 12 0q-6 6-12 0z'/%3E%3Cpath d='M0-6q4 6 0 12M0 40q4 6 0 12M46-6q-4 6 0 12M46 40q-4 6 0 12'/%3E%3C/g%3E%3C/svg%3E") 50% 0}
@@ -42,7 +42,7 @@ button{font:inherit;color:inherit;background:none;border:2px solid currentColor;
 
 /* 아래층 밤 */
 .down,.flat{background:var(--night);color:var(--moon)}.down{position:relative;display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden}
-.talk{position:relative;z-index:1;padding:14px var(--side) 0}.below{display:block;width:min(62vw,250px);justify-self:end;margin:6px -8px 0 0;height:auto}
+.talk{position:relative;z-index:1;padding:14px var(--side) 0}.below{display:block;width:min(62vw,250px);justify-self:end;margin:6px -8px 0 0;height:auto;overflow:visible}
 .pair{display:flex;gap:clamp(18px,7vw,44px);margin:0;font-family:var(--num);line-height:1}.pair span{display:block;white-space:nowrap}.pair small{display:block;font:15px/1.4 "Gowun Dodum",sans-serif}.pair b{font-weight:400;font-size:clamp(48px,15vw,76px);letter-spacing:-.02em}.pair i{font-style:normal;font-size:24px;margin-left:3px}.ai b,.ai i{color:var(--pink)}.spec b,.spec i{color:var(--lamp)}
 .tell{margin:10px 0 4px;max-width:34em}.tell strong{font-weight:400;font-family:var(--num);font-size:19px}.quote{font-size:19px}.more{margin:0}.more a,.all a{display:inline-block;padding:9px 0;color:var(--lamp)}
 .count{margin:0;font:22px/1 var(--num)}.count b{display:block;font-weight:400;font-size:clamp(170px,52vw,230px);line-height:.86;color:var(--lamp);letter-spacing:-.04em}
