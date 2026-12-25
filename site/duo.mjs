@@ -33,8 +33,8 @@ export class Duo {
     this.own = { ...own, about: this.about, walk: shift(own.walk), move: shift(own.move) }; this.line.tell({ s: 'done', ...this.own }); this.look(); return Boolean(this.lower && overlap(this.own, this.lower));
   }
   look() {
-    if (!this.line) return; const { on, near, other } = this.line, low = this.lower, hearing = near && (other?.s === 'quiet' || other?.s === 'listen');
-    $('duo').hidden = this.busy; $('duo').classList.toggle('ready', hearing); $('duo-say').textContent = linked({ on: on || near, near, s: other?.s, done: Boolean(this.drawn) }); $('duo-go').hidden = !hearing; $('duo-off').hidden = hearing;
+    if (!this.line) return; const { on, near, other } = this.line, low = this.lower, wait = Boolean(this.waiting && !this.drawn && near && low && overlap(this.own, low)), hearing = !wait && near && (other?.s === 'quiet' || other?.s === 'listen');
+    $('duo').hidden = this.busy; $('duo').classList.toggle('ready', hearing); $('duo-say').textContent = linked({ on: on || near, near, s: other?.s, done: Boolean(this.drawn), wait }); $('duo-go').hidden = !hearing; $('duo-off').hidden = hearing || wait;
     $('lower').hidden = !(this.busy && hearing && this.since); $('lower').querySelector('i').textContent = low?.at.filter((t) => t >= this.since - 200).length ?? 0;
     if (!this.own || !low || !overlap(this.own, low) || (this.waiting && other.s !== 'done')) return;
     const now = JSON.stringify(low); if (now === this.drawn) return; this.drawn = now; const r = this.draw(this.own, low); if (r.sure && r.walk.on + r.move.on > 3) this.about = r.off;

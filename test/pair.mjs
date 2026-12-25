@@ -50,7 +50,7 @@ async function once(job, seed) {
     const pass = (now === 'walk' ? job.walk ?? [] : round ? job.mat : job.move).map((n) => ({ t: at[n - 1], amp: 0.012 + (n % 3) * 0.004 })), stray = round ? [] : (job.stray ?? []).filter((x) => x[0] === now).map((x) => ({ t: start + x[1], amp: 0.05 }));
     await down.evaluate((l) => soon(l), [...pass, ...stray]); if (job.link === 'drop' && now === 'move') { lines.up.at(-1).cut(); lines.down.at(-1).cut(); }
   });
-  const read = (g) => g.evaluate(() => { const f = document.querySelector('#pairs svg'), n = (s) => f.querySelectorAll(s).length; return document.getElementById('pairs').hidden ? null : { on: [...f.querySelectorAll('.lo')].map((t) => parseInt(t.textContent, 10)), other: n('.else'), say: document.getElementById('p-say').textContent }; });
+  const read = (g) => g.evaluate(() => { const f = document.querySelector('#pairs svg'), n = (s) => f.querySelectorAll(s).length; return document.getElementById('pairs').hidden ? null : { on: [...f.querySelectorAll('.lo')].map((t) => parseInt(t.textContent, 10)), other: n('.else'), say: `${document.getElementById('p-say').textContent} ${document.getElementById('p-more').textContent}` }; });
   const settle = async (g) => { await g.waitForFunction(() => !document.getElementById('pairs').hidden, null, { timeout: 60000 }); await g.waitForTimeout(1800); return read(g); };
   try {
     await up.goto(site, { waitUntil: 'load' }); await up.waitForTimeout(800); await up.locator('#invite').click(); await up.waitForTimeout(400); await shot(up, 'up1-sent'); const link = (await up.evaluate(() => window.shared)).match(/http\S+/)[0];

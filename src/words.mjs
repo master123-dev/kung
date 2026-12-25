@@ -49,13 +49,14 @@ export function reply(n) {
     : { head: '아랫집 폰에 그대로 들립니다.', body: '사기 전에 매트부터 깔고 다시 세어 보세요. 그래도 줄지 않으면 덜 울리는 기구를 고르는 편이 낫습니다.' };
 }
 // 아랫집 폰과 이어진 상태를 윗집 화면에 한 줄로. on 중계에 닿았는지, near 아랫집이 열어 두었는지, s 아랫집 폰이 하는 일
-export function linked({ on, near, s, done = false }) {
+export function linked({ on, near, s, done = false, wait = false }) {
+  if (wait) return '두 폰의 시각을 맞추는 중입니다.';
   if (!near) return on ? '아랫집이 주소를 열면 여기에 나옵니다.' : '아직 바로 잇지 못했습니다. 아랫집이 보내는 답장 주소로도 맞춰 볼 수 있습니다.';
   if (s === 'quiet' || s === 'listen') return '아랫집 폰이 듣고 있습니다.';
   return s === 'done' ? (done ? '아랫집 화면에도 같은 결과가 나왔습니다.' : '아랫집이 듣기를 마쳤습니다. 다시 누르면 알려 드립니다.') : '아랫집이 주소를 열었습니다. 듣기 시작을 누르면 알려 드립니다.';
 }
 // 윗집이 하는 일을 아랫집 화면에 한 줄로
-export const above = (s, did) => ({ mic: '윗집이 폰을 바닥에 놓고 있습니다.', place: '윗집이 폰을 바닥에 놓고 있습니다.', quiet: '윗집이 곧 걷습니다.', walk: '윗집이 열 걸음 걷고 있습니다.', rest: '윗집이 잠깐 멈췄습니다.', move: `윗집이 ${did} 열 번을 하고 있습니다.`, done: '윗집이 다 쟀습니다. 맞춰 보는 중입니다.' })[s] ?? '윗집이 재기 시작하면 여기에 나옵니다.';
+export const above = (s, did) => ({ mic: '윗집이 폰을 바닥에 놓고 있습니다.', place: '윗집이 폰을 바닥에 놓고 있습니다.', quiet: '윗집이 곧 걷습니다.', walk: '윗집이 열 걸음 걷고 있습니다.', rest: '윗집이 잠깐 멈췄습니다.', move: `윗집이 ${did} 열 번을 하고 있습니다.`, done: '윗집이 다 쟀습니다. 두 폰의 시각을 맞추는 중입니다.' })[s] ?? '윗집이 재기 시작하면 여기에 나옵니다.';
 // 두 폰이 적은 시각을 맞춘 뒤(pair.mjs) 하는 말. 윗집 화면과 아랫집 화면이 같이 쓴다. was 는 매트를 깔기 전에 아랫집까지 간 횟수
 export function paired({ walk, move, other, total, near, sure }, { did, up = true, mat = false, was = null }) {
   const who = up ? '우리 집' : '윗집', ear = up ? '아랫집 폰' : '이 폰', at = up ? '아랫집' : '이 폰', n = move.on, act = mat ? `매트 위 ${did}` : did, stray = '문 닫는 소리나 다른 집 소리일 수 있습니다.', before = mat && was !== null ? `매트를 깔기 전에는 ${was}번 들렸습니다.` : '', join = (...l) => l.filter(Boolean).join(' ');

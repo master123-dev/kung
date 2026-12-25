@@ -13,7 +13,7 @@ const kit = JSON.parse($('kit').textContent), root = document.body.dataset.root,
 const touch = matchMedia('(pointer: coarse)').matches;
 const WALK = 13000, MOVE = { run: 12000, pedal: 13000, drop: 20000, jump: 20000 }, LEAST = 4500; // 열 번을 들으면 이보다 일찍 끝난다
 const stage = new Stage(house), after = new After({ kit, root, room: () => duo.room() });
-const duo = new Duo({ relay: document.body.dataset.relay, start: () => measure(), draw: (own, low) => { const r = paint(own, low, { loose: 100 }); told.then(() => { if (!job) speak($('p-say').querySelector('strong').textContent); }); return r; } }); // 두 폰 모두 중계의 시계에 맞췄다
+const duo = new Duo({ relay: document.body.dataset.relay, start: () => measure(), draw: (own, low) => { const r = paint(own, low, { loose: 100 }); $('pairs').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); told.then(() => { if (!job) speak($('p-say').querySelector('strong').textContent); }); return r; } }); // 두 폰 모두 중계의 시계에 맞췄다
 let told = Promise.resolve(), motion = house.dataset.motion, job = null, first = null, practice = false, ear = null, meter = null, unit = 0, mat = false, bareOn = null, seen = null;
 
 const state = (s) => { house.dataset.state = s; house.dataset.act = s === 'walk' || s === 'move' ? s : 'still'; if (!practice) duo.step(s, motion); };
@@ -95,8 +95,9 @@ function done({ heard, got, clip, evened, facts, wave, move, own }) {
 // 두 폰이 적은 시각을 맞춘 그림과 말. 아랫집 값이 진짜가 아니면 made 에 그렇게 적는다
 function paint(own, low, { loose, made = '' } = {}) {
   const r = match(own, low, loose), did = M[own.k].did, v = paired(r, { did, mat: own.mat, was: own.was }); if (!own.mat) bareOn = r.sure ? r.move.on : null;
-  $('pairs').querySelector('figure').innerHTML = through(r, { did: own.mat ? `매트 위 ${did}` : did }); $('p-say').innerHTML = `${made}<strong>${v.head}</strong> ${v.body}`;
+  $('pairs').querySelector('figure').innerHTML = through(r, { did: own.mat ? `매트 위 ${did}` : did }); $('p-say').innerHTML = `${made}<strong>${v.head}</strong>`; $('p-more').textContent = v.body;
   if (seen) { const w = verdict({ ...seen, both: true }); $('say').innerHTML = `<strong>${w.head}</strong>${w.body}`; } // 무엇을 할지는 아랫집 결과가 말한다
+  stage.stay = r.walk.on + r.move.on > 0; stage.hit(0.01); // 아랫집까지 간 쿵이 있을 때만 이웃이 깬다
   show('pairs', true); if (!made) after.heard(own, r); return r;
 }
 

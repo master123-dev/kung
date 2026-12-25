@@ -66,7 +66,7 @@ export const house = ({ motion, facts, root, h1, own, sub = '아파트에서 홈
 <div id="reply" hidden><p class="pair"><span id="r-up" class="spec"><small>우리 집, 내 걸음의</small><b></b><i>배</i></span><span id="r-down" class="ai"><small>아랫집 폰에, 1분 동안</small><b></b><i>번 들림</i></span></p><p id="r-say" class="tell"></p></div>
 <p id="count" class="count" hidden><span><b>0</b>번째 쿵</span><span id="lower" class="lower" hidden>아랫집 폰<i>0</i>번 들음</span></p>
 <div id="out" class="out" hidden><p id="big" class="big"></p><p id="say" class="say"></p><p id="said" class="saidby"></p></div>
-<div id="pairs" class="pairs" hidden><p id="p-say" class="tell"></p><figure class="fall"></figure></div>
+<div id="pairs" class="pairs" hidden><p id="p-say" class="tell met"></p><figure class="fall"></figure><p id="p-more" class="tell"></p></div>
 </div>${neighbour}<div id="past" class="past"><div id="mine"><p>한 번 재 두면 다음에 왔을 때 우리 집 값, 아랫집 답장, 밤 10시까지 남은 시간이 여기에 나옵니다.</p></div>${Object.entries(facts.news ?? {}).map(([k, l]) => `<p class="news" data-for="${k}"${k === motion ? '' : ' hidden'}>${l.length ? `${day(facts.dates.at(-1))} 주 AI 답에 처음 나온 ${MOTIONS[k].thing}: ${l.slice(0, 3).map((x) => `<a href="${root}e/${enc(x.slug)}/">${h(x.name)}</a>`).join(', ')}${l.length > 3 ? ` 밖에 ${l.length - 3}개` : ''}` : `${day(facts.dates.at(-1))} 주에는 새로 나온 ${MOTIONS[k].thing} 이름이 없었습니다.`}</p>`).join('')}</div></div></section>
 <div id="duo" class="duo" role="status" hidden><p id="duo-say"></p><button id="duo-go" type="button" hidden>지금 재기</button><button id="duo-off" class="plain" type="button">그만 잇기</button></div>
 <section id="after" class="after" hidden><h2>이제 할 일</h2><p id="next" class="next"></p>

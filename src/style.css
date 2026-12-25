@@ -301,7 +301,8 @@ figcaption{font-size:15px}
 .duo .plain{margin:0;padding:9px 0}
 body:has(#duo:not([hidden])) footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 /* 두 집에서 맞춘 쿵: 위는 우리 집, 가운데는 바닥, 아래는 아랫집 */
-.pairs{margin:16px 0 0;max-width:520px}
+.pairs{margin:16px 0 0;max-width:520px;scroll-margin:20px 0 100px}
+.met strong{font-size:23px;line-height:1.35}
 .pairs figure{margin:10px 0 0}
 .thru{display:block;width:100%;height:auto}
 .thru .w{fill:var(--wall)}

@@ -19,19 +19,20 @@ const line = up.room ? new Line({ relay: document.body.dataset.relay, room: up.r
 const shared = () => ({ from: line.common(low.from), to: line.common(low.to), at: low.at.slice(-60).map((t) => line.common(t)) }); // 두 폰이 함께 쓰는 시각으로 바꾼 값
 const tell = (s) => line?.tell({ s, ...shared() });
 const doing = () => (line?.near ? line.other?.s : null);
+const met = () => low.from > 0 && doing() === 'done' && tidyUp(line.other).move.at(-1) > line.common(low.from); // 이번에 듣는 동안 윗집이 다 쟀다
 function look() {
   if (!line) return; const s = doing();
-  show('linked', true); $('linked').textContent = !line.near ? (line.on ? '윗집 화면이 닫혀 있습니다. 듣기는 그대로 되고, 다 들으면 답장으로 보낼 수 있습니다.' : '윗집과 잇는 중입니다.') : on ? above(s, did(line.other?.k)) : drawn ? '윗집 화면에도 같은 결과가 나왔습니다. 윗집이 매트를 깔고 다시 재면 한 번 더 들어 주세요.' : '윗집과 이어졌습니다. 듣기 시작을 누르면 윗집 화면에 알려 줍니다.';
+  show('linked', true); $('linked').textContent = !line.near ? (line.on ? '윗집 화면이 닫혀 있습니다. 듣기는 그대로 되고, 다 들으면 답장으로 보낼 수 있습니다.' : '윗집과 잇는 중입니다.') : on ? above(s === 'done' && !met() ? null : s, did(line.other?.k)) : drawn ? '윗집 화면에도 같은 결과가 나왔습니다. 윗집이 매트를 깔고 다시 재면 한 번 더 들어 주세요.' : '윗집과 이어졌습니다. 듣기 시작을 누르면 윗집 화면에 알려 줍니다.';
   // 윗집이 다 쟀으면 늦게 들어온 소리까지 조금 더 듣고 멈춘다
-  if (on && s === 'done' && low.at && tidyUp(line.other).move.at(-1) > line.common(low.from)) setTimeout(() => { on = false; }, 1200);
+  if (on && met()) setTimeout(() => { on = false; }, 1200);
   if (!on && s === 'done' && low.from) paint();
 }
 // 두 폰이 적은 시각을 맞춘다. 윗집 화면에도 같은 계산으로 같은 그림이 나온다
 function paint() {
   const own = tidyUp(line.other), mine = shared(); if (!overlap(own, mine)) return false;
   const r = match(own, mine, 100), v = paired(r, { did: did(own.k), up: false, mat: own.mat, was: own.was });
-  $('pairs').querySelector('figure').innerHTML = through(r, { did: own.mat ? `매트 위 ${did(own.k)}` : did(own.k), who: '윗집', low: '우리 집' }); $('p-say').innerHTML = `<strong>${v.head}</strong> ${v.body}`;
-  stage.stay = r.walk.on + r.move.on > 0; stage.hit(0.01); drawn = true; show('pairs', true); show('heard', false); $('told').textContent = ''; show('back', false); return true;
+  $('pairs').querySelector('figure').innerHTML = through(r, { did: own.mat ? `매트 위 ${did(own.k)}` : did(own.k), who: '윗집', low: '우리 집' }); $('p-say').innerHTML = `<strong>${v.head}</strong>`; $('p-more').textContent = v.body;
+  stage.stay = r.walk.on + r.move.on > 0; stage.hit(0.01); drawn = true; show('pairs', true); show('heard', false); $('pairs').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); $('told').textContent = ''; show('back', false); return true;
 }
 
 async function start() {
@@ -48,7 +49,7 @@ async function start() {
       const gone = performance.now() - begun, busy = ['place', 'mic', 'quiet', 'walk', 'rest', 'move'].includes(doing()); // 윗집이 재는 중이면 끝날 때까지 더 듣는다
       if (!on || away || gone > (busy ? LONGEST : LONG)) break;
       low = { ...low, to: Date.now(), at: meter.times() }; if (low.at.length !== sent) { sent = low.at.length; $('heard').firstElementChild.textContent = sent; tell('listen'); }
-      $('told').textContent = busy ? '윗집이 끝내면 두 폰의 시각을 맞춥니다.' : `윗집에 지금 재 달라고 하세요. ${Math.ceil((LONG - gone) / 1000)}초 남았습니다.`; await wait(150);
+      $('told').textContent = met() ? '' : busy ? '윗집이 끝내면 두 폰의 시각을 맞춥니다.' : `윗집에 지금 재 달라고 하세요. ${Math.ceil((LONG - gone) / 1000)}초 남았습니다.`; await wait(150);
     }
     low = { ...low, to: Date.now(), at: meter.times() }; if (ear.cut) throw Object.assign(new Error('cut'), { say: '듣는 도중 마이크 소리가 끊겼습니다. 다시 눌러 주세요.' });
     on = false; tell('done'); const n = low.at.length;
