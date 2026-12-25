@@ -35,7 +35,8 @@ const first = describe(status);
 
 await rm(OUT, { recursive: true, force: true });
 await cp('site', OUT, { recursive: true });
-for (const f of ['design.mjs', 'state.mjs']) await cp(`src/${f}`, `${OUT}/${f}`); // 브라우저도 같이 쓰는 파일
+// src/ 에 있지만 브라우저도 같이 쓰는 파일. 화면 없이도 돌아서 npm test 가 그대로 시험한다
+for (const f of ['design', 'state', 'meter', 'pair', 'through', 'words']) await cp(`src/${f}.mjs`, `${OUT}/${f}.mjs`);
 await writeFile(`${OUT}/style.css`, `${withWidths(await readFile('src/style.css', 'utf8'))}\n/* src/scene.mjs 가 계산한 다리 움직임 */\n${motionCss}\n`);
 // 색, 글꼴, 크기, 쌓는 순서는 첫 HTML 안에 넣어서 꾸밈 파일이 늦게 와도 첫 화면의 틀이 먼저 잡힌다
 const firstCss = `/* 색과 크기를 정한 까닭: src/design.mjs */\n${rootCss}\n${withWidths(await readFile('src/first.css', 'utf8')).trim()}`;

@@ -35,7 +35,7 @@ async function hear(ms, count) {
   meter.begin(); ear?.fresh(); const from = performance.now(); let shown = -1;
   for (;;) {
     const now = performance.now(), n = Math.min(10, meter.hits.length);
-    if (count && n !== shown) { shown = n; $('count').firstElementChild.textContent = n; }
+    if (count && n !== shown) { shown = n; $('count').querySelector('b').textContent = n; }
     if (now - from >= ms || (count && now - from > LEAST && meter.enough(now))) break;
     await pause(80);
   }
@@ -94,10 +94,10 @@ function done({ heard, got, clip, evened, facts, wave, move, own }) {
 
 // 두 폰이 적은 시각을 맞춘 그림과 말. 아랫집 값이 진짜가 아니면 made 에 그렇게 적는다
 function paint(own, low, { loose, made = '' } = {}) {
-  const r = match(own, low, loose), did = M[own.k].did, v = paired(r, { did, mat: own.mat, was: own.was }); if (!own.mat) bareOn = r.move.on;
+  const r = match(own, low, loose), did = M[own.k].did, v = paired(r, { did, mat: own.mat, was: own.was }); if (!own.mat) bareOn = r.sure ? r.move.on : null;
   $('pairs').querySelector('figure').innerHTML = through(r, { did: own.mat ? `매트 위 ${did}` : did }); $('p-say').innerHTML = `${made}<strong>${v.head}</strong> ${v.body}`;
   if (seen) { const w = verdict({ ...seen, both: true }); $('say').innerHTML = `<strong>${w.head}</strong>${w.body}`; } // 무엇을 할지는 아랫집 결과가 말한다
-  show('pairs', true); if (!made) after.heard(own.k, r.move.on, r.move.all); return r;
+  show('pairs', true); if (!made) after.heard(own, r); return r;
 }
 
 function fail(e, how) {
@@ -133,7 +133,7 @@ function answered() {
   const r = own && paint(own, got.demo ? pretend(own, 0.7) : got.down, { made: got.demo ? '보기로 든 결과입니다. ' : '' }), v = reply(got.heard), [up, down] = [$('r-up'), $('r-down')];
   show('r-up', got.r !== null); up.querySelector('b').textContent = times(got.r ?? 0); down.querySelector('small').textContent = r ? `아랫집 폰에, ${r.move.all}번 가운데` : '아랫집 폰에'; down.querySelector('b').textContent = r ? r.move.on : got.heard;
   $('r-say').innerHTML = r ? '' : `<strong>${v.head}</strong> ${v.body}`;
-  if (!r) after.heard(k, got.heard); if (!got.demo) past();
+  if (!r) after.counted(k, { n: got.heard }); if (!got.demo) past();
   // 카카오톡 안에서 답장을 열면 재던 창의 값이 없다. 재던 브라우저로 열면 하나씩 맞춰 볼 수 있다
   if (!r && got.down) { $('r-say').append(' 재던 크롬이나 사파리로 이 주소를 열면 쿵 하나하나를 맞춰 볼 수 있습니다.'); show('outside', true); }
   stage.stay = (r ? r.move.on : got.heard) > 0; stage.hit(0.01); $('reply').scrollIntoView({ block: 'start' });

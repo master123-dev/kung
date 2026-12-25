@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Meter, compare } from '../site/meter.mjs';
+import { Meter, compare } from '../src/meter.mjs';
 
 // hit: 쿵 한 번의 크기. 주변 소리는 0.001 안팎
 function run(hit, every = 500, secs = 8) {

@@ -1,7 +1,7 @@
 // 주소마다 어떤 내용이 들어가는지. 첫 화면, 기구, 질문, 이름, 카테고리, 소음 숫자, 아랫집 폰.
 import { MOTIONS, GR, h, enc, day, db, range, link, quote, pair, lone, claim, saidText, tagText, suits, house, board, both, finder, nameRow, echo, limits } from './parts.mjs';
 import { neighbour } from './scene.mjs';
-import { josa } from '../site/words.mjs';
+import { josa } from './words.mjs';
 
 export function pages(site) {
   const { root, week, facts, all, weeks } = site, CAT = week.category;

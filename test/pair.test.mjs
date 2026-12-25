@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { match, overlap, packTimes, unpackTimes, tidy, tidyUp, pretend, beat } from '../site/pair.mjs';
-import { through } from '../site/through.mjs';
-import { paired } from '../site/words.mjs';
+import { match, overlap, packTimes, unpackTimes, tidy, tidyUp, pretend, beat } from '../src/pair.mjs';
+import { through } from '../src/through.mjs';
+import { paired } from '../src/words.mjs';
 
 // 윗집: 열 번 걷고, 쉬고, 열 번 뛴다. 아랫집: 그 가운데 몇 번이 조금 늦게 들리고 시계는 off 만큼 다르다
 const T = 1.8e12, walk = beat(T, 560), move = beat(T + 9000, 420), own = { k: 'run', walk, move };

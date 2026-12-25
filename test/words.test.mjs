@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { times, josa, verdict, night, letter, calendar, pack, unpack, reply, linked, above } from '../site/words.mjs';
+import { times, josa, verdict, night, letter, calendar, pack, unpack, reply, linked, above } from '../src/words.mjs';
 
 test('배수 표기', () => { assert.equal(times(4.24), '4.2'); assert.equal(times(1), '1'); assert.equal(times(12.4), '12'); });
 test('받침에 맞춰 조사를 붙인다', () => { assert.equal(josa('덤벨', '을', '를'), '덤벨을'); assert.equal(josa('실내 자전거', '을', '를'), '실내 자전거를'); });

@@ -35,7 +35,7 @@ export class Duo {
   look() {
     if (!this.line) return; const { on, near, other } = this.line, low = this.lower, hearing = near && (other?.s === 'quiet' || other?.s === 'listen');
     $('duo').hidden = this.busy; $('duo').classList.toggle('ready', hearing); $('duo-say').textContent = linked({ on: on || near, near, s: other?.s, done: Boolean(this.drawn) }); $('duo-go').hidden = !hearing; $('duo-off').hidden = hearing;
-    $('lower').hidden = !(this.busy && hearing && this.since); $('lower').firstElementChild.textContent = low?.at.filter((t) => t >= this.since - 200).length ?? 0;
+    $('lower').hidden = !(this.busy && hearing && this.since); $('lower').querySelector('i').textContent = low?.at.filter((t) => t >= this.since - 200).length ?? 0;
     if (!this.own || !low || !overlap(this.own, low) || (this.waiting && other.s !== 'done')) return;
     const now = JSON.stringify(low); if (now === this.drawn) return; this.drawn = now; const r = this.draw(this.own, low); if (r.sure && r.walk.on + r.move.on > 3) this.about = r.off;
   }

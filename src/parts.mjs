@@ -1,7 +1,7 @@
 // 화면 조각. 문장에 들어가는 숫자는 모두 finding.mjs 가 센 값이거나 checked.json 에 확인한 날짜와 함께 적어 둔 값이다.
 import { room, trace, neighbour, twin, twinKey } from './scene.mjs';
 import { KNOWN } from './finding.mjs';
-import { josa } from '../site/words.mjs';
+import { josa } from './words.mjs';
 
 export const h = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const enc = encodeURIComponent;
@@ -64,7 +64,7 @@ export const house = ({ motion, facts, root, h1, own, sub = '아파트에서 홈
 <div class="down"><div class="talk">
 <div id="claims">${claims(motion, facts, root, own)}</div>
 <div id="reply" hidden><p class="pair"><span id="r-up" class="spec"><small>우리 집, 내 걸음의</small><b></b><i>배</i></span><span id="r-down" class="ai"><small>아랫집 폰에, 1분 동안</small><b></b><i>번 들림</i></span></p><p id="r-say" class="tell"></p></div>
-<p id="count" class="count" hidden><b>0</b><span>번째 쿵</span><span id="lower" class="lower" hidden>아랫집 폰 <i>0</i>번</span></p>
+<p id="count" class="count" hidden><span><b>0</b>번째 쿵</span><span id="lower" class="lower" hidden>아랫집 폰<i>0</i>번 들음</span></p>
 <div id="out" class="out" hidden><p id="big" class="big"></p><p id="say" class="say"></p><p id="said" class="saidby"></p></div>
 <div id="pairs" class="pairs" hidden><p id="p-say" class="tell"></p><figure class="fall"></figure></div>
 </div>${neighbour}<div id="past" class="past"><div id="mine"><p>한 번 재 두면 다음에 왔을 때 우리 집 값, 아랫집 답장, 밤 10시까지 남은 시간이 여기에 나옵니다.</p></div>${Object.entries(facts.news ?? {}).map(([k, l]) => `<p class="news" data-for="${k}"${k === motion ? '' : ' hidden'}>${l.length ? `${day(facts.dates.at(-1))} 주 AI 답에 처음 나온 ${MOTIONS[k].thing}: ${l.slice(0, 3).map((x) => `<a href="${root}e/${enc(x.slug)}/">${h(x.name)}</a>`).join(', ')}${l.length > 3 ? ` 밖에 ${l.length - 3}개` : ''}` : `${day(facts.dates.at(-1))} 주에는 새로 나온 ${MOTIONS[k].thing} 이름이 없었습니다.`}</p>`).join('')}</div></div></section>
@@ -136,6 +136,7 @@ export function nameRow(n, root) {
 
 export const limits = `<section class="limits"><div class="in"><h2>쿵이 재는 것과 재지 않는 것</h2>
 <p>폰 마이크로 바닥에서 울리는 낮은 소리(30~200Hz)를 듣고 내 걸음과 견줍니다. 아래층에서 들리는 dB를 재는 것은 아닙니다. 바닥 두께와 폰을 놓은 자리에 따라 달라지니 같은 자리에서 잰 값끼리만 견주세요. 걸음의 1.4배와 3.2배에서 말을 바꾸는 것은 쿵이 정한 눈금(3dB, 10dB)입니다.</p>
-<p>크기를 아는 쿵 소리를 브라우저의 마이크 자리에 넣어 44번 재 봤습니다. 3배로 넣은 소리는 2.8~3.3배로, 절반으로 줄인 소리는 45~55% 준 것으로 나왔습니다. 폰 마이크와 집 바닥에서 생기는 차이는 여기에 들어 있지 않습니다.</p>
+<p>크기를 아는 쿵 소리를 브라우저의 마이크 자리에 넣어 44번 재 봤습니다. 3배로 넣은 소리는 2.8~3.3배로, 절반으로 줄인 소리는 48~50% 준 것으로 나왔습니다. 폰 마이크와 집 바닥에서 생기는 차이는 여기에 들어 있지 않습니다.</p>
+<p>아랫집과 맞춘 횟수는 아랫집 폰이 들은 횟수입니다. 폰을 어디에 두었는지에 따라 달라지고, 사람 귀에 얼마나 거슬리는지는 알려 주지 않습니다. 두 폰 사이를 지나가는 것은 지금 하는 일과 쿵 소리가 난 시각뿐이고 어디에도 저장하지 않습니다.</p>
 <p>서울시는 밤 10시부터 아침 6시까지 헬스기구 같은 운동기구를 쓰는 것을 ${link(KNOWN.url, '하지 말아야 할 일')}로 안내합니다. 법에서 정한 층간소음 기준은 뛰거나 걷는 소리일 때 1분 평균 낮 39dB, 밤 34dB이고 아래층에서 소음계로 잽니다(${link('https://www.easylaw.go.kr/CSA/template/hwp/csm/1890/2-1-1-5/parsed/content.view.html', '생활법령정보')}).</p>
 <p>이름은 AI가 답에 적은 것이고 품질이나 판매 순위가 아닙니다. 협찬과 광고는 없습니다.</p></div></section>`;

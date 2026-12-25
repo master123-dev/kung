@@ -29,9 +29,10 @@ h1.long{font-size:clamp(21px,5.8vw,26px)}
 .src,.gr{font-size:14px;line-height:1.5}
 .src{margin:4px 0 0}
 .names li>.gr.gr{display:inline-block;padding:4px 0;margin:0;font-size:14px;white-space:nowrap}
-.live{z-index:2;margin:0;padding:6px var(--side);font:clamp(30px,9vw,40px)/1.25 var(--num);display:flex;align-items:center}
+.live{z-index:2;min-height:118px;margin:0;padding:6px var(--side);font:clamp(30px,9vw,40px)/1.25 var(--num);display:flex;align-items:center}
 .live:empty{display:none}
-.house:not([data-state=idle]):not([data-state=done]) .wall{visibility:hidden}
+/* 재는 동안에는 고르는 칸을 접어서, 센 횟수가 첫 화면 안으로 올라온다 */
+.house:not([data-state=idle]):not([data-state=done]) .wall{display:none}
 fieldset{border:0;padding:0;margin:0;min-width:0}
 legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .pick{display:flex;margin-top:10px;background:var(--paper);box-shadow:0 0 0 2px var(--ink)}
@@ -132,9 +133,10 @@ button{font:inherit;color:inherit;background:none;border:2px solid currentColor;
 .quote{font-size:19px}
 .more{margin:0}
 .more a,.all a{display:inline-block;padding:9px 0;color:var(--lamp)}
-.count{margin:0;font:22px/1 var(--num)}
-.lower{display:block;margin-top:14px;font-size:26px;color:var(--pink)}
-.lower i{font-style:normal;font-size:1.6em}
+.count{display:flex;align-items:end;gap:clamp(14px,5vw,44px);margin:0;font:22px/1 var(--num);white-space:nowrap}
+.count:has(.lower:not([hidden])) b{font-size:clamp(130px,42vw,200px)}
+.lower{color:var(--pink)}
+.lower i{display:block;margin:8px 0;font-style:normal;font-size:clamp(84px,27vw,130px);line-height:.86;letter-spacing:-.04em}
 .big small{display:block;font-size:22px;line-height:1.4;letter-spacing:0;color:var(--moon)}
 .big b{font-weight:400}
 .big i{font-style:normal;font-size:.42em;margin-left:4px}
@@ -183,7 +185,7 @@ button{font:inherit;color:inherit;background:none;border:2px solid currentColor;
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .acts button{line-height:1.35}
 .next{font-size:19px}
-[data-first=mat] #mat,[data-first=memo] #memo,[data-first=again] #again{border:2px solid;text-decoration:none;grid-column:1/-1;order:-1;background:var(--ink);border-color:var(--ink);color:var(--paper);font:21px var(--num)}
+[data-first=mat] #mat,[data-first=memo] #memo,[data-first=ics] #ics,[data-first=again] #again{border:2px solid;text-decoration:none;grid-column:1/-1;order:-1;background:var(--ink);border-color:var(--ink);color:var(--paper);font:21px var(--num)}
 .acts #again{margin:0}
 .slip{margin-top:18px}
 .slip label{display:block;margin-bottom:6px}

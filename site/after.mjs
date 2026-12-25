@@ -31,16 +31,17 @@ export class After {
     if (!r.practice) {
       const l = read('kung', []); if (r.bare && l.at(-1)?.k === motion) l.at(-1).mat = r.ratio; else l.push({ k: motion, t: Date.now(), r: r.ratio }); keep('kung', l.slice(-12));
     }
-    // 보내기를 누르는 순간 바로 공유 창을 열 수 있게 그림을 미리 그려 둔다
-    this.file = import('./card.mjs').then(({ card }) => card({ ...r, m, top, said: this.kit.said[motion], site: `${location.host}${this.root}` })).catch(() => null);
+    this.top = top; this.draw();
   }
+  // 보내기를 누르는 순간 바로 공유 창을 열 수 있게 결과 그림을 미리 그려 둔다
+  draw(met = null) { const { motion } = this.r; this.file = import('./card.mjs').then(({ card }) => card({ ...this.r, met, m: this.kit.motions[motion], top: this.top, said: this.kit.said[motion], site: `${location.host}${this.root}` })).catch(() => null); }
   close() { $('after').hidden = true; }
 
-  // 잰 값에 따라 먼저 할 일이 달라진다. 크면 매트와 덜 울릴 만한 이름, 작으면 아랫집 확인과 이번 주에 나온 이름
-  plan({ motion, band, bare, ratio }) {
-    const m = this.kit.motions[motion], timid = !bare && ratio < 1 && (motion === 'run' || motion === 'jump'), fine = !timid && (band === 'night' || (bare && ratio / bare < 0.6)), l = this.kit.fit[motion], low = !fine && !timid && l.low.length, box = $('fit');
-    $('next').textContent = timid ? '걸음보다 작으면 살살 움직인 것일 수 있습니다. 실제로 운동할 세기로 한 번 더 재 보세요.' : fine ? '바닥은 괜찮은 편입니다. 아랫집에 쪽지를 보내 실제로 몇 번 들리는지 확인하고 사세요.' : bare ? '매트로는 모자랍니다. 아래 이름처럼 덜 울릴 만한 기구를 보거나 더 두꺼운 매트를 재 보세요.' : '매트를 깔고 같은 자리에서 다시 재 보세요. 그래도 크면 아래 이름처럼 덜 울릴 만한 기구를 보세요.';
-    $('after').dataset.first = timid ? 'again' : fine ? 'memo' : 'mat';
+  // 잰 값에 따라 먼저 할 일이 달라진다. 크면 매트와 덜 울릴 만한 이름, 작으면 아랫집 확인과 이번 주에 나온 이름. 아랫집 폰과 맞춰 봤으면(met) 아랫집까지 간 횟수가 정한다
+  plan({ motion, band, bare, ratio }, met = null) {
+    const m = this.kit.motions[motion], timid = !met && !bare && ratio < 1 && (motion === 'run' || motion === 'jump'), fine = met ? !met.n : !timid && (band === 'night' || (bare && ratio / bare < 0.6)), l = this.kit.fit[motion], low = !fine && !timid && l.low.length, box = $('fit');
+    $('next').textContent = met ? (fine ? '아랫집까지 가지 않았습니다. 밤 10시 멈춤 알림을 걸어 두고 마음에 드는 기구를 고르세요.' : !met.mat ? '매트를 깔고 아랫집 폰과 한 번 더 같이 재 보세요. 그래도 그대로면 아래 이름처럼 덜 울릴 만한 기구를 보세요.' : met.was !== null && met.n >= met.was ? '매트로는 모자랍니다. 아래 이름처럼 덜 울릴 만한 기구를 보거나 더 두꺼운 매트를 재 보세요.' : '이만하면 괜찮은지 아랫집에 물어보세요. 모자라면 더 두꺼운 매트를 깔고 한 번 더 같이 재 보세요.') : timid ? '걸음보다 작으면 살살 움직인 것일 수 있습니다. 실제로 운동할 세기로 한 번 더 재 보세요.' : fine ? '바닥은 괜찮은 편입니다. 아랫집에 쪽지를 보내 실제로 몇 번 들리는지 확인하고 사세요.' : bare ? '매트로는 모자랍니다. 아래 이름처럼 덜 울릴 만한 기구를 보거나 더 두꺼운 매트를 재 보세요.' : '매트를 깔고 같은 자리에서 다시 재 보세요. 그래도 크면 아래 이름처럼 덜 울릴 만한 기구를 보세요.';
+    $('after').dataset.first = timid ? 'again' : fine ? (met ? 'ics' : 'memo') : 'mat';
     const ul = el('ul', '', { className: 'names' });
     for (const i of low ? l.low : l.any) { const li = el('li', ''); li.append(el('a', i.n, { href: `${this.root}e/${encodeURIComponent(i.s)}/` })); if (i.q) li.append(i.q.startsWith('AI ') || i.q.startsWith('답에') ? el('b', i.q, { className: 'num' }) : el('q', i.q.replace(/(\s*\|\s*-?\s*)+/g, ' / '))); ul.append(li); }
     const [, mm, dd] = this.kit.week.split('-').map(Number);
@@ -49,7 +50,8 @@ export class After {
 
   write() {
     const slip = $('slip'); slip.hidden = !slip.hidden; if (slip.hidden) return;
-    $('words').value = letter({ before: this.kit.motions[this.r.motion].before, ratio: this.r.bare ?? this.r.ratio, mat: this.r.bare ? this.r.ratio : null, url: new URL(`${this.root}listen/#${pack({ k: this.r.motion, r: this.r.ratio, room: this.room() })}`, location.href).href });
+    const words = $('words'); words.value = letter({ before: this.kit.motions[this.r.motion].before, ratio: this.r.bare ?? this.r.ratio, mat: this.r.bare ? this.r.ratio : null, url: new URL(`${this.root}listen/#${pack({ k: this.r.motion, r: this.r.ratio, room: this.room() })}`, location.href).href });
+    words.style.height = 'auto'; words.style.height = `${words.scrollHeight + 4}px`; // 쪽지가 잘리지 않고 다 보이게
     slip.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
   async send(button, data) {
@@ -66,14 +68,19 @@ export class After {
   // 쿵마다의 시각을 남겨 둔다. 아랫집 답장이 나중에 와도 맞춰 볼 수 있다
   hops(own) { keep('kung-hops', [...this.kept().slice(-5), own]); }
   kept() { return read('kung-hops', []); }
+  // 아랫집 폰과 맞춘 결과. 횟수를 남기고, 할 일과 결과 그림을 거기에 맞춘다
+  heard(own, r) {
+    if (!r.sure) return; const { k, mat, was } = own, { on: n, all: of } = r.move; this.counted(k, mat ? { mat: n } : { n, of });
+    if (this.r?.motion === k) { this.plan(this.r, { n, mat, was }); this.draw({ ...r.move, mat, was: mat ? was : null }); }
+  }
   // 아랫집에 들린 횟수를 남긴다. 다음에 열어도 우리 집 값 옆에 나온다
-  heard(k, n, of) { const l = read('kung-down', {}); l[k] = { n, of, t: Date.now() }; keep('kung-down', l); }
+  counted(k, v) { const l = read('kung-down', {}); l[k] = { ...('mat' in v ? l[k] : {}), ...v, t: Date.now() }; keep('kung-down', l); }
 
   // 다시 왔을 때: 우리 집에서 잰 값, 아랫집이 들은 횟수, 오늘 남은 시간, 그 사이 새로 나온 이름
   past(motion) {
     const r = read('kung', []).filter((x) => x.k === motion).at(-1), d = read('kung-down', {})[motion], n = night(), m = this.kit.motions[motion], out = [];
-    if (r) out.push(`<p>우리 집 ${m.gear} <b>${times(r.r)}배</b>${r.mat ? ` 매트를 깔면 <b>${times(r.mat)}배</b>` : ''} (${today(r.t)})</p><p>${n.quiet ? '지금은 운동기구를 쉬는 시간입니다.' : `오늘은 밤 10시까지 ${n.text} 남았습니다.`}</p>`);
-    if (d) out.push(d.of ? `<p>아랫집에는 ${m.did} ${d.of}번 가운데 <b>${d.n}번</b> 들렸습니다. (${today(d.t)})</p>` : `<p>아랫집 폰은 쿵 소리를 <b>${d.n}번</b> 들었습니다. (${today(d.t)})</p>`);
+    if (r) out.push(`<p>우리 집 ${m.gear} <b>${times(r.r)}배</b>${r.mat ? `, 매트를 깔면 <b>${times(r.mat)}배</b>` : ''} (${today(r.t)})</p><p>${n.quiet ? '지금은 운동기구를 쉬는 시간입니다.' : `오늘은 밤 10시까지 ${n.text} 남았습니다.`}</p>`);
+    if (d) { const l = [d.of ? `${m.did} ${d.of}번 가운데 <b>${d.n}번</b>` : d.n !== undefined && `<b>${d.n}번</b>`, d.mat !== undefined && `매트를 깔면 <b>${d.mat}번</b>`].filter(Boolean); out.push(`<p>아랫집에는 ${l.join(', ')} 들렸습니다. (${today(d.t)})</p>`); }
     const news = this.fresh ? this.kit.news[motion].filter((x) => x.first > this.seen) : [];
     if (news.length) out.push(`<p>지난번에 다녀간 뒤 AI 답에 새로 나온 이름: ${news.slice(0, 3).map((x) => { const a = el('a', x.n, { href: `${this.root}e/${encodeURIComponent(x.s)}/` }); return a.outerHTML; }).join(', ')}</p>`);
     return out.join('');

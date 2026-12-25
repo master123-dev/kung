@@ -1,6 +1,6 @@
 // 아파트 두 층을 자른 그림을 이루는 조각. 사람 다리는 발이 갈 자리를 먼저 정하고 무릎 각도를 계산해 움직인다.
-import { match, pretend, beat } from '../site/pair.mjs';
-import { pins, say, legend } from '../site/through.mjs';
+import { match, pretend, beat } from './pair.mjs';
+import { pins, say, legend } from './through.mjs';
 
 const A = 33, B = 32; // 허벅지, 종아리 길이
 const deg = (r) => (r * 180) / Math.PI;
