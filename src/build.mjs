@@ -34,7 +34,9 @@ const first = describe(status);
 await rm(OUT, { recursive: true, force: true });
 await cp('site', OUT, { recursive: true });
 for (const f of ['design.mjs', 'state.mjs']) await cp(`src/${f}`, `${OUT}/${f}`); // 브라우저도 같이 쓰는 파일
-await writeFile(`${OUT}/style.css`, `/* src/design.mjs */\n${rootCss}\n${withWidths(await readFile('src/style.css', 'utf8'))}\n/* src/scene.mjs 가 계산한 다리 움직임 */\n${motionCss}\n`);
+await writeFile(`${OUT}/style.css`, `${withWidths(await readFile('src/style.css', 'utf8'))}\n/* src/scene.mjs 가 계산한 다리 움직임 */\n${motionCss}\n`);
+// 색, 글꼴, 크기, 쌓는 순서는 첫 HTML 안에 넣어서 꾸밈 파일이 늦게 와도 첫 화면의 틀이 먼저 잡힌다
+const firstCss = `/* 색과 크기를 정한 까닭: src/design.mjs */\n${rootCss}\n${withWidths(await readFile('src/first.css', 'utf8')).trim()}`;
 // 파일 내용이 바뀌면 주소도 바뀌게 해서, 폰에 남은 옛 파일과 섞이지 않게 한다
 const code = (await readdir(OUT)).filter((f) => /\.(mjs|css)$/.test(f)).sort(), hash = createHash('sha1');
 for (const f of code) hash.update(await readFile(`${OUT}/${f}`));
@@ -50,6 +52,9 @@ const page = ({ path, title, desc, body, og, app, find, listen }) => {
 <meta property="og:type" content="website"><meta property="og:site_name" content="쿵"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="${h(title)}"><meta property="og:description" content="${h(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${ORIGIN}${root}og/${encodeURIComponent(og.k)}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="${color.wall}"><link rel="icon" href="${root}icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="${root}icon-180.png"><link rel="manifest" href="${root}manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&display=swap">
+<style>
+${firstCss}
+</style>
 <link rel="stylesheet" href="${root}style.css?v=${stamp}"></head><body data-root="${root}">
 <header><a class="logo" href="${root}">쿵</a><nav aria-label="쪽">${NAV.map(([p, t]) => `<a href="${root}${p}"${path === p ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></header>
 <p id="notice" class="notice" role="status" data-level="${first.level}"${first.level === 'ok' ? ' hidden' : ''}>${h(first.text)}</p>

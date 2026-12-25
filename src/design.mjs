@@ -39,13 +39,15 @@ export const size = {
   side: 'max(20px,env(safe-area-inset-left))', // 옆 여백. 눕히면 노치를 비운다
 };
 
-// 좁은 폰을 먼저 만들었다. 320px부터 한 줄로 쌓고, 넓어지면 두 번 바뀐다
+// 좁은 폰을 먼저 만들었다. 320px부터 한 줄로 쌓고, 넓어지거나 폰을 눕히면 바뀐다. 폭마다 잰 값은 test/phone.mjs 가 적는다
+const flat = '(min-width:560px) and (max-height:500px)';
 export const at = {
-  two: 700, // 게시판 종이가 두 장씩 나란히 붙는다
-  wide: 900, // 방 그림이 글 오른쪽으로 가고, 재는 단추 옆에 설명이 붙는다
+  two: '(min-width:700px)', // 게시판 종이가 두 장씩 나란히 붙는다
+  wide: `(min-width:900px),${flat}`, // 방 그림이 글 오른쪽으로 가고, 재는 단추 옆에 설명이 붙는다
+  flat, // 눕힌 폰. 낮은 화면에서도 기구 고르기부터 빨간 단추까지 한 번에 보인다
 };
 
 const vars = (o) => Object.entries(o).map(([k, v]) => `--${k}:${v}`).join(';');
 export const rootCss = `:root{${vars(color)};${vars(font)};${vars(size)}}`;
-// style.css 의 @media(--two), @media(--wide) 를 위의 폭으로 바꾼다
-export const withWidths = (css) => css.replace(/\(--(two|wide)\)/g, (_, k) => `(min-width:${at[k]}px)`);
+// first.css, style.css 의 @media(--two), @media(--wide), @media(--flat) 을 위의 조건으로 바꾼다
+export const withWidths = (css) => css.replace(/\(--(two|wide|flat)\)/g, (_, k) => at[k]);

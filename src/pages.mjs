@@ -19,6 +19,8 @@ export function pages(site) {
     fit: Object.fromEntries(Object.keys(MOTIONS).map((k) => [k, { low: ofGear(k).filter((n) => suits(k, n)).slice(0, 4).map((n) => short(k, n)), any: sorted(ofGear(k)).slice(0, 4).map((n) => short(k, n)) }])),
     news: Object.fromEntries(Object.keys(MOTIONS).map((k) => [k, all.filter((n) => n.motion === k && n.first >= (weeks.at(-3) ?? weeks[0]).week_start && n.first > weeks[0].week_start).slice(0, 8).map((n) => ({ s: n.slug, n: n.name, first: n.first }))])),
   };
+  // 가장 새 주에 처음 나온 이름. 첫 화면이 주마다 바뀐다
+  facts.news = Object.fromEntries(Object.keys(MOTIONS).map((k) => [k, all.filter((n) => n.motion === k && n.first === week.week_start && week.week_start !== weeks[0].week_start)]));
   const tool = (motion, h1, own) => house({ motion, facts, root, h1, own });
 
   // 이번 주 답 하나하나가 소음을 어떻게 말했는지
@@ -30,7 +32,7 @@ ${told.length ? `<ul class="names wide">${told.slice(0, few).map((n) => nameRow(
   };
 
   add({ path: '', og: { k: 'home', a: 'AI는 조용하다는데,', b: '우리 집 바닥도 그럴까', c: facts.cmp.off[0] && [facts.cmp.off[0].said, facts.cmp.off[0].listed] }, title: '쿵: AI는 조용하다는데, 우리 집 바닥도 그럴까', desc: '홈트 기구를 사기 전에 폰을 바닥에 놓고 뛰어 보세요. 내 걸음의 몇 배로 울리는지 1분 안에 나옵니다. AI가 추천하며 적은 소음 숫자가 어디서 왔는지도 봅니다.',
-    app: true, find: true, body: tool('run', 'AI는 조용하다는데,<br>우리 집 바닥도 그럴까') + board(facts, root) + both(root) + find + `<div id="lists">${Object.keys(MOTIONS).map((k) => `<div data-for="${k}"${k === 'run' ? '' : ' hidden'}>${qs.filter((q) => q.motion === k).map((q) => asked(q, 5)).join('')}</div>`).join('')}</div>` + limits });
+    app: true, find: true, body: tool('run', 'AI는 조용하다는데,<br>우리 집 바닥도 그럴까') + both(root) + board(facts, root) + find + `<div id="lists">${Object.keys(MOTIONS).map((k) => `<div data-for="${k}"${k === 'run' ? '' : ' hidden'}>${qs.filter((q) => q.motion === k).map((q) => asked(q, 5)).join('')}</div>`).join('')}</div>` + limits });
 
   for (const [k, m] of Object.entries(MOTIONS)) add({ path: `${m.path}/`, og: { k, a: m.h1.split('<br>')[0], b: m.h1.split('<br>')[1], c: null }, title: `${m.title} | 쿵`, desc: `폰을 바닥에 놓고 ${josa(m.act, '을', '를')} 열 번 하면 내 걸음의 몇 배로 울리는지 나옵니다. AI가 추천한 ${m.thing} 이름과 답에 적힌 소음 이야기도 봅니다.`,
     app: true, find: true, body: tool(k, m.h1) + qs.filter((q) => q.motion === k).map((q) => asked(q, 24)).join('') + both(root) + find + limits });
@@ -67,8 +69,8 @@ ${cmp.n ? `<h2>다나와 사양과 맞춰 본 제품 ${cmp.n}개</h2>` : ''}<ul 
 <h2>어떻게 셌나</h2><p>GenRank.com API로 ${day(weeks[0].week_start)} 주부터 ${day(week.week_start)} 주까지 ${weeks.length}주 치 답 ${facts.total}개를 받아, 답마다 dB 숫자와 그 숫자가 붙은 이름, 출처 주소를 뽑아 겹쳤습니다. 답을 하나씩 읽으면 그럴듯한 숫자인데, 겹쳐 보면 출처가 하나라는 것이 보입니다. 다나와 숫자는 ${day(facts.checked.on)}에 확인했고, 10dB 넘게 벌어지면 다르다고 셌습니다. 어느 쪽이 맞는지는 알 수 없습니다. 세는 방법은 ${link('https://github.com/master123-dev/kung/blob/main/src/finding.mjs', '코드')}에 있고, 새 주가 나오면 다시 셉니다.</p></div></section>` + find + limits });
 
   add({ path: 'listen/', og: { k: 'listen', a: '윗집이 뛰는 동안,', b: '여기서는 몇 번 들릴까', c: null }, title: '아랫집 폰으로 들어 보기 | 쿵', desc: '윗집에서 열 번 뛰는 동안 아랫집 폰이 쿵 소리를 몇 번 듣는지 세어 줍니다. 소리 크기만 재고 녹음하지 않습니다.', listen: true,
-    body: `<section class="flat" id="flat" data-state="idle"><div class="in"><h1>윗집이 뛰는 동안,<br>여기서는 몇 번 들릴까</h1><p id="ask" class="lead">방바닥이나 침대맡에 폰을 두고 누르세요. 1분 동안 쿵 소리만 셉니다.</p><p id="heard" class="heard" hidden><b>0</b><span>번 들림</span></p><p id="told" class="told" aria-live="polite"></p><svg class="strip" viewBox="0 0 360 52" preserveAspectRatio="none" aria-hidden="true"><path class="zero" d="M0 26H360"/><polyline id="trace" class="trace" points="0,26 360,26"/></svg>
-<div class="deck"><button id="back" class="go" type="button" hidden>윗집에 알려 주기</button><button id="start" class="go" type="button">듣기 시작</button><button id="done" class="go" type="button" hidden>그만 듣기</button><button id="outside" class="plain" type="button" hidden>크롬이나 사파리에서 열기</button></div><p id="note" class="note">소리 크기만 재고 녹음하거나 보내지 않습니다. 문 닫는 소리도 함께 셀 수 있으니 조용할 때 재 보세요.</p></div>
-${neighbour}</section><section class="ask"><div class="in"><h2>이렇게 씁니다</h2><ol class="how"><li>아랫집이 이 쪽을 열고 폰을 바닥이나 침대맡에 둡니다.</li><li>듣기 시작을 누르고 윗집에 뛰어 달라고 합니다.</li><li>윗집이 열 번 뛰면, 여기서 몇 번 들렸는지 바로 나옵니다.</li></ol><p>윗집은 <a href="${root}">자기 바닥에서 걸음의 몇 배로 울리는지</a> 잴 수 있습니다. 두 숫자를 같이 놓고 이야기하면 “쿵쿵거린다, 안 그런다”로 다투지 않아도 됩니다.</p></div></section>` + limits });
+    body: `<section class="flat" id="flat" data-state="idle"><div class="in"><h1>윗집이 뛰는 동안,<br>여기서는 몇 번 들릴까</h1><div id="upstairs" class="upstairs" hidden>${Object.entries(MOTIONS).map(([k, m]) => `<p data-for="${k}">윗집이 ${m.before} 재 봤습니다. ${josa(m.act, '이', '가')} 걸음의 <b></b>로 울렸습니다.</p>`).join('')}</div><p id="ask" class="lead">방바닥이나 침대맡에 폰을 두고 누르세요. 1분 동안 쿵 소리만 셉니다.</p><p id="heard" class="heard" hidden><b>0</b><span>번 들림</span></p><p id="told" class="told" aria-live="polite"></p><svg class="strip" viewBox="0 0 360 52" preserveAspectRatio="none" aria-hidden="true"><path class="zero" d="M0 26H360"/><polyline id="trace" class="trace" points="0,26 360,26"/></svg>
+<div class="deck"><button id="back" class="go" type="button" hidden>윗집에 답장 보내기</button><button id="start" class="go" type="button">듣기 시작</button><button id="done" class="go" type="button" hidden>그만 듣기</button><button id="outside" class="plain" type="button" hidden>크롬이나 사파리에서 열기</button></div><p id="note" class="note">소리 크기만 재고 녹음하거나 보내지 않습니다. 문 닫는 소리도 함께 셀 수 있으니 조용할 때 재 보세요.</p></div>
+${neighbour}</section><section class="ask"><div class="in"><h2>이렇게 씁니다</h2><ol class="how"><li>아랫집이 이 쪽을 열고 폰을 바닥이나 침대맡에 둡니다.</li><li>듣기 시작을 누르고 윗집에 뛰어 달라고 합니다.</li><li>윗집이 열 번 뛰면, 여기서 몇 번 들렸는지 바로 나옵니다.</li><li>답장을 보내면 윗집 화면에 두 집에서 잰 값이 나란히 나옵니다.</li></ol><p>윗집은 <a href="${root}">자기 바닥에서 걸음의 몇 배로 울리는지</a> 잴 수 있습니다. 두 숫자를 같이 놓고 이야기하면 “쿵쿵거린다, 안 그런다”로 다투지 않아도 됩니다.</p></div></section>` + limits });
   return { pages: out, kit };
 }

@@ -1,5 +1,5 @@
 // 재고 난 다음: 기록지, 매트를 깐 뒤와 견주기, 아랫집 쪽지, 그림으로 보내기, 밤 10시 알림, 어울리는 이름, 다시 왔을 때 보여 줄 우리 집 값.
-import { times, night, letter, calendar, josa } from './words.mjs';
+import { times, night, letter, calendar, josa, pack } from './words.mjs';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, more = {}) => Object.assign(document.createElement(tag), { textContent: text, ...more });
@@ -17,7 +17,7 @@ export class After {
     $('memo').addEventListener('click', () => this.write());
     $('send').addEventListener('click', () => this.send($('send'), { text: $('words').value }));
     $('keep').addEventListener('click', () => this.picture());
-    $('ics').addEventListener('click', () => this.save(new Blob([calendar({ gear: this.gear })], { type: 'text/calendar' }), 'kung-10pm.ics'));
+    $('ics').addEventListener('click', () => this.save(new Blob([calendar({ gear: this.gear, url: new URL(this.root, location.href).href })], { type: 'text/calendar' }), 'kung-10pm.ics'));
   }
   get gear() { return this.kit.motions[this.r.motion].gear; }
 
@@ -49,7 +49,7 @@ export class After {
 
   write() {
     const slip = $('slip'); slip.hidden = !slip.hidden; if (slip.hidden) return;
-    $('words').value = letter({ before: this.kit.motions[this.r.motion].before, ratio: this.r.bare ?? this.r.ratio, mat: this.r.bare ? this.r.ratio : null, url: new URL(`${this.root}listen/`, location.href).href });
+    $('words').value = letter({ before: this.kit.motions[this.r.motion].before, ratio: this.r.bare ?? this.r.ratio, mat: this.r.bare ? this.r.ratio : null, url: new URL(`${this.root}listen/#${pack({ k: this.r.motion, r: this.r.ratio })}`, location.href).href });
     slip.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
   async send(button, data) {
@@ -63,10 +63,14 @@ export class After {
   }
   save(blob, name) { const a = el('a', '', { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
 
-  // 다시 왔을 때: 우리 집에서 잰 값, 오늘 남은 시간, 그 사이 새로 나온 이름
+  // 아랫집 답장이 온 날과 횟수를 남긴다. 다음에 열어도 우리 집 값 옆에 나온다
+  heard(k, n) { const l = read('kung-down', {}); l[k] = { n, t: Date.now() }; keep('kung-down', l); }
+
+  // 다시 왔을 때: 우리 집에서 잰 값, 아랫집이 들은 횟수, 오늘 남은 시간, 그 사이 새로 나온 이름
   past(motion) {
-    const r = read('kung', []).filter((x) => x.k === motion).at(-1), n = night(), m = this.kit.motions[motion], out = [];
+    const r = read('kung', []).filter((x) => x.k === motion).at(-1), d = read('kung-down', {})[motion], n = night(), m = this.kit.motions[motion], out = [];
     if (r) out.push(`<p>우리 집 ${m.gear} <b>${times(r.r)}배</b>${r.mat ? ` 매트를 깔면 <b>${times(r.mat)}배</b>` : ''} (${today(r.t)})</p><p>${n.quiet ? '지금은 운동기구를 쉬는 시간입니다.' : `오늘은 밤 10시까지 ${n.text} 남았습니다.`}</p>`);
+    if (d) out.push(`<p>아랫집 폰은 쿵 소리를 <b>${d.n}번</b> 들었습니다. (${today(d.t)})</p>`);
     const news = this.fresh ? this.kit.news[motion].filter((x) => x.first > this.seen) : [];
     if (news.length) out.push(`<p>지난번에 다녀간 뒤 AI 답에 새로 나온 이름: ${news.slice(0, 3).map((x) => { const a = el('a', x.n, { href: `${this.root}e/${encodeURIComponent(x.s)}/` }); return a.outerHTML; }).join(', ')}</p>`);
     return out.join('');

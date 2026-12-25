@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { times, josa, verdict, night, letter, calendar } from '../site/words.mjs';
+import { times, josa, verdict, night, letter, calendar, pack, unpack, reply } from '../site/words.mjs';
 
 test('배수 표기', () => { assert.equal(times(4.24), '4.2'); assert.equal(times(1), '1'); assert.equal(times(12.4), '12'); });
 test('받침에 맞춰 조사를 붙인다', () => { assert.equal(josa('덤벨', '을', '를'), '덤벨을'); assert.equal(josa('실내 자전거', '을', '를'), '실내 자전거를'); });
@@ -18,3 +18,10 @@ test('밤 10시까지 남은 시간', () => {
 });
 test('쪽지에 잰 값과 듣기 주소가 들어간다', () => { const s = letter({ before: '집에서 쓸 덤벨을 사기 전에', ratio: 3.24, mat: 1.5, url: 'https://x/listen/' }); assert.match(s, /덤벨을 사기 전에/); assert.match(s, /3\.2배/); assert.match(s, /1\.5배/); assert.ok(s.endsWith('https://x/listen/')); });
 test('알림은 밤 9시 50분', () => assert.match(calendar({ gear: '덤벨', now: new Date(2026, 11, 5) }), /DTSTART;TZID=Asia\/Seoul:20261205T215000/));
+test('알림에 우리 집 값을 다시 볼 주소가 들어간다', () => assert.match(calendar({ gear: '덤벨', url: 'https://x/' }), /\r\nURL:https:\/\/x\/\r\n/));
+test('쪽지와 답장 주소에 실은 값이 그대로 돌아온다', () => {
+  const G = ['run', 'jump']; assert.equal(pack({ k: 'run', r: 4.24 }), 'k=run&r=4.2'); assert.equal(pack({ k: null, r: null, heard: 0 }), 'heard=0');
+  assert.deepEqual(unpack(`#${pack({ k: 'jump', r: 12.4, heard: 7 })}`, G), { k: 'jump', r: 12, heard: 7, demo: false }); assert.equal(unpack('#k=run&r=4&heard=7&demo', G).demo, true);
+});
+test('주소를 손으로 고쳐도 엉뚱한 값은 받지 않는다', () => { for (const x of ['', '#find', '#k=x&r=-1&heard=1e9', '#r=<b>&heard=-3', '#heard=100']) assert.deepEqual(unpack(x, ['run']), { k: null, r: null, heard: null, demo: false }, x); });
+test('아랫집이 들은 횟수에 따라 다음 할 일이 다르다', () => { assert.match(reply(0).head, /들리지 않았습니다/); assert.match(reply(3).body, /매트를 깔고 한 번 더/); assert.match(reply(8).body, /사기 전에 매트부터/); });

@@ -31,10 +31,23 @@ export function night(d = new Date()) {
 
 // 아랫집에 보낼 쪽지
 export function letter({ before, ratio, mat, url }) {
-  return `안녕하세요, 윗집입니다.\n${before} 바닥을 재 봤더니 제가 걸을 때보다 ${times(ratio)}배로 울렸습니다.${mat ? ` 매트를 깔면 ${times(mat)}배입니다.` : ''}\n밤 10시부터 아침 6시까지는 쓰지 않겠습니다.\n아래 주소를 열어 폰을 두시면 제가 뛰는 동안 몇 번 들리는지 세어 줍니다. 들리면 편하게 말씀해 주세요.\n${url}`;
+  return `안녕하세요, 윗집입니다.\n${before} 바닥을 재 봤더니 제가 걸을 때보다 ${times(ratio)}배로 울렸습니다.${mat ? ` 매트를 깔면 ${times(mat)}배입니다.` : ''}\n밤 10시부터 아침 6시까지는 쓰지 않겠습니다.\n아래 주소를 열어 폰을 두시면 제가 뛰는 동안 몇 번 들리는지 세어 줍니다. 다 세면 나오는 단추로 답장을 보내 주세요.\n${url}`;
 }
 
-export function calendar({ gear, now = new Date() }) {
+// 두 집 사이를 오가는 주소에 싣는 값: 기구, 내 걸음의 몇 배, 아랫집이 들은 횟수. 주소의 # 뒤에만 적으므로 서버로 가지 않는다
+export const pack = ({ k, r, heard }) => [['k', k], ['r', r && times(r)], ['heard', heard]].filter(([, v]) => v !== undefined && v !== null && v !== '').map((x) => x.join('=')).join('&');
+export function unpack(hash, gears) {
+  const q = new URLSearchParams(String(hash).replace(/^#/, '')), k = q.get('k'), r = Number(q.get('r')), n = q.get('heard');
+  return { k: gears.includes(k) ? k : null, r: r > 0 && r < 100 ? r : null, heard: /^\d{1,2}$/.test(n ?? '') ? Number(n) : null, demo: q.has('demo') };
+}
+// 아랫집 답장이 돌아왔을 때 하는 말
+export function reply(n) {
+  if (!n) return { head: '아랫집 폰에는 들리지 않았습니다.', body: '사기 전에 궁금하던 것이 풀렸습니다. 밤 10시 전에만 쓰면 됩니다. 아랫집 귀에도 안 들렸는지는 한 번 더 물어보세요.' };
+  return n < 5 ? { head: '아랫집 폰에도 들립니다.', body: '매트를 깔고 한 번 더 뛰어서 이 횟수가 줄어드는지 아랫집과 같이 세어 보세요.' }
+    : { head: '아랫집 폰에 그대로 들립니다.', body: '사기 전에 매트부터 깔고 다시 세어 보세요. 그래도 줄지 않으면 덜 울리는 기구를 고르는 편이 낫습니다.' };
+}
+
+export function calendar({ gear, url = '', now = new Date() }) {
   const p = (n) => String(n).padStart(2, '0'), day = `${now.getFullYear()}${p(now.getMonth() + 1)}${p(now.getDate())}`;
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//kung//ko', 'BEGIN:VEVENT', `UID:kung-stop-${day}`, `DTSTAMP:${now.toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART;TZID=Asia/Seoul:${day}T215000`, 'DURATION:PT10M', 'RRULE:FREQ=DAILY', `SUMMARY:${gear} 멈출 시간`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:10분 뒤 밤 10시', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//kung//ko', 'BEGIN:VEVENT', `UID:kung-stop-${day}`, `DTSTAMP:${now.toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART;TZID=Asia/Seoul:${day}T215000`, 'DURATION:PT10M', 'RRULE:FREQ=DAILY', `SUMMARY:${gear} 멈출 시간`, ...(url ? [`DESCRIPTION:우리 집 바닥 값 보기 ${url}`, `URL:${url}`] : []), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:10분 뒤 밤 10시', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
 }

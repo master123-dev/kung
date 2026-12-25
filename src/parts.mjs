@@ -27,11 +27,16 @@ export const from = (slug, weeks) => `출처: GenRank.com ${link(`${GR}/q/${enc(
 
 // 아래층 첫 줄: 고른 기구에 대해 AI 답에서 새로 알게 된 것
 export const pair = (a, b) => `<p class="pair"><span class="ai"><small>AI 답</small><b>${a}</b><i>dB</i></span><span class="spec"><small>다나와</small><b>${b}</b><i>dB</i></span></p>`;
+// 두 수를 나란히. 왼쪽은 밤의 노란빛, 오른쪽은 쿵의 빨강
+export const two = (a, n, u, b, m, v) => `<p class="pair"><span class="spec"><small>${a}</small><b>${n}</b><i>${u}</i></span><span class="ai"><small>${b}</small><b>${m}</b><i>${v}</i></span></p>`;
 export const lone = (n, unit) => `<p class="pair"><span class="ai"><small>AI 답</small><b>${n}</b><i>${unit}</i></span></p>`;
-export function claim(k, { cmp, by, dates }) {
+export function claim(k, { cmp, by, dates, quiet: q }) {
   const o = cmp.off.find((x) => x.motion === k), n = by[k] ?? { n: 0, noise: 0, floor: 0, step: 0, told: 0, thick: 0, leap: 0 };
-  const src = o ? from(o.qslug, o.rows.map((r) => r.week)) : n.slug ? from(n.slug, dates) : '';
-  const say = o ? pair(o.said, o.listed) + `<p class="tell"><strong>같은 ${MOTIONS[k].gear}입니다.</strong> ${o.note ? h(o.note) : `${h(josa(o.name, '을', '를'))} ${o.said}dB라고 적은 답이 ${o.n}개입니다.${o.said < 10 ? ' 숲속보다 조용하다는 숫자입니다.' : ''}`}</p>`
+  const one = q?.source && q.motion === k && q.shared === q.n && !q.without.told, foot = k === 'run' && n.step > 0 && n.step < n.noise; // 글 한 편에서 온 숫자, 발소리가 빠진 답
+  const src = o && !one && !foot ? from(o.qslug, o.rows.map((r) => r.week)) : n.slug ? from(n.slug, dates) : '';
+  const say = foot ? two('소음을 말한 AI 답', n.noise, '개', '발소리도 알린 답', n.step, '개') + `<p class="tell"><strong>${n.noise - n.step}개에는 발소리가 빠져 있었습니다.</strong> 모터가 조용해도 발이 바닥을 치는 소리는 따로입니다. 그래서 쿵은 기계가 아니라 우리 집 바닥을 잽니다.</p>`
+    : one ? two('조용하다는 AI 답', q.n, '개', '그 답들이 단 출처', 1, '편') + `<p class="tell"><strong>모두 같은 글을 출처로 달았습니다.</strong> 실내 자전거를 ${range(q.lo, q.hi)}라고 적은 답입니다. 그 글을 달지 않은 답 ${q.without.n}개에는 이런 숫자가 없었습니다.</p>`
+    : o ? pair(o.said, o.listed) + `<p class="tell"><strong>같은 ${MOTIONS[k].gear}입니다.</strong> ${o.note ? h(o.note) : `${h(josa(o.name, '을', '를'))} ${o.said}dB라고 적은 답이 ${o.n}개입니다.${o.said < 10 ? ' 숲속보다 조용하다는 숫자입니다.' : ''}`}</p>`
     : k === 'drop' ? lone(n.told, '개') + `<p class="tell"><strong>덤벨 답 ${n.n}개 가운데</strong> 내려놓는 소리가 몇 dB인지 적은 답입니다. 층간소음이라는 말은 ${n.floor}개에 있었습니다.</p>`
     : k === 'jump' ? lone(n.leap, '번') + `<p class="tell"><strong>요가매트 답 ${n.n}개에 ‘점프’가 나온 횟수입니다.</strong> 두께는 ${n.thick}개가 적었습니다.</p>`
     : lone(n.noise, '개') + `<p class="tell"><strong>${MOTIONS[k].gear} 답 ${n.n}개 가운데</strong> 소음을 말한 답입니다. 발 충격이 따로라고 알린 답은 ${n.step}개입니다.</p>`;
@@ -58,9 +63,10 @@ export const house = ({ motion, facts, root, h1, own, sub = '아파트에서 홈
 <div class="slab">${trace}<div class="deck"><button id="go" class="go" type="button">폰을 바닥에 놓고 재기</button><button id="try" class="go try" type="button" hidden>스페이스바로 연습해 보기</button><button id="stop" class="stop" type="button" hidden>그만두기</button><p id="note" class="note">1분 안에 끝납니다. 소리 크기만 재고 녹음하지 않습니다.</p><button id="outside" class="plain" type="button" hidden>크롬이나 사파리에서 열기</button></div></div>
 <div class="down"><div class="talk">
 <div id="claims">${claims(motion, facts, root, own)}</div>
+<div id="reply" hidden><p class="pair"><span id="r-up" class="spec"><small>우리 집, 내 걸음의</small><b></b><i>배</i></span><span id="r-down" class="ai"><small>아랫집 폰에, 1분 동안</small><b></b><i>번 들림</i></span></p><p id="r-say" class="tell"></p></div>
 <p id="count" class="count" hidden><b>0</b><span>번째 쿵</span></p>
 <div id="out" class="out" hidden><p id="big" class="big"></p><p id="say" class="say"></p><p id="said" class="saidby"></p></div>
-</div>${neighbour}<div id="past" class="past"><p>한 번 재 두면 다음에 왔을 때 우리 집 값과 밤 10시까지 남은 시간, 그 사이 AI 답에 새로 나온 이름이 여기에 나옵니다.</p></div></div></section>
+</div>${neighbour}<div id="past" class="past"><div id="mine"><p>한 번 재 두면 다음에 왔을 때 우리 집 값, 아랫집 답장, 밤 10시까지 남은 시간이 여기에 나옵니다.</p></div>${Object.entries(facts.news ?? {}).map(([k, l]) => `<p class="news" data-for="${k}"${k === motion ? '' : ' hidden'}>${l.length ? `${day(facts.dates.at(-1))} 주 AI 답에 처음 나온 ${MOTIONS[k].thing}: ${l.slice(0, 3).map((x) => `<a href="${root}e/${enc(x.slug)}/">${h(x.name)}</a>`).join(', ')}${l.length > 3 ? ` 밖에 ${l.length - 3}개` : ''}` : `${day(facts.dates.at(-1))} 주에는 새로 나온 ${MOTIONS[k].thing} 이름이 없었습니다.`}</p>`).join('')}</div></div></section>
 <section id="after" class="after" hidden><h2>이제 할 일</h2><p id="next" class="next"></p>
 <div class="acts"><button id="mat" type="button">매트 깔고 다시 재기</button><button id="memo" type="button">아랫집에 쪽지 쓰기</button><button id="keep" type="button">기록지 그림으로 보내기</button><button id="ics" type="button">밤 10시 멈춤 알림</button><button id="again" class="plain" type="button">처음부터 다시 재기</button></div>
 <div id="slip" class="slip" hidden><label for="words">아랫집에 보낼 쪽지. 고쳐 써도 됩니다</label><textarea id="words" rows="8"></textarea><p>쪽지에 적힌 주소를 열면 아랫집 폰이 쿵 소리를 몇 번 듣는지 세어 줍니다.</p><button id="send" type="button">쪽지 보내기</button></div>
@@ -87,7 +93,7 @@ function threads(q) {
   const red = new Set(Array.from({ length: q.shared }, (_, i) => Math.round((i * (cite - 1)) / Math.max(q.shared - 1, 1)))); rows.forEach((r, i) => { r.red = red.has(i); });
   const line = (r) => `<path class="${r.red ? 'on' : ''}" d="M14 ${r.y.toFixed(1)}C130 ${r.y.toFixed(1)} 120 130 232 130"/>`, dot = (x, y, on) => `<circle class="${on ? 'on' : ''}" cx="${x}" cy="${y.toFixed(1)}" r="4.200"/>`;
   const rest = Array.from({ length: q.without.n }, (_, i) => dot(14 + (i % 21) * 15.4, 284 + Math.floor(i / 21) * 15, i < q.without.told));
-  return `<figure class="threads"><svg viewBox="0 0 340 306" role="img" aria-label="${h(`실내 자전거 답 ${q.of}개. 같은 글을 단 ${cite}개에서만 ${q.shared}번 ${range(q.lo, q.hi)}가 나왔다`)}">${[...rows].sort((a, b) => a.red - b.red).map(line).join('')}<g class="post"><path d="M232 82h64l20 20v78h-84z"/><path d="M296 82v20h20M244 116h58M244 130h58M244 144h58M244 158h34"/></g>${rows.map((r) => dot(14, r.y, r.red)).join('')}${rest.join('')}</svg>
+  return `<figure class="threads"><svg viewBox="0 0 340 306" role="img" aria-label="${h(`실내 자전거 답 ${q.of}개. 같은 글을 단 ${cite}개에서만 ${q.shared}번 ${range(q.lo, q.hi)}가 나왔다`)}">${[...rows].sort((a, b) => a.red - b.red).map(line).join('')}<g class="post"><path d="M232 82h64l20 20v78h-84z"/><path d="M296 82v20h20M244 116h58M244 130h58M244 144h58M244 158h34"/></g><text x="274" y="204" text-anchor="middle">블로그 글 한 편</text>${rows.map((r) => dot(14, r.y, r.red)).join('')}${rest.join('')}</svg>
 <figcaption><span class="k1">${range(q.lo, q.hi)}라고 적은 답 ${q.n}개</span><br><span class="k3">같은 글을 달았지만 이 숫자는 없는 답 ${plain}개</span><br><span class="k3">줄이 없는 것은 그 글을 달지 않은 답 ${q.without.n}개, 이 숫자는 ${q.without.told}번</span></figcaption></figure>`;
 }
 // 같은 기계의 두 숫자를 어디서 쟀는지
@@ -95,24 +101,24 @@ const floors = (o) => `<svg class="floors" viewBox="0 0 320 156" role="img" aria
 // 답 하나가 발자국 하나. 발 충격을 말한 답만 찍힌다
 const feet = (n, on) => `<svg class="feet" viewBox="0 0 330 ${Math.ceil(n / 22) * 30 + 4}" role="img" aria-label="${n}개 가운데 ${on}개">${Array.from({ length: n }, (_, i) => `<g class="${i < on ? 'on' : ''}" transform="translate(${3 + (i % 22) * 14.8} ${3 + Math.floor(i / 22) * 30}) rotate(${i % 2 ? 6 : -6} 5 12)"><path d="M5 0q5 0 5 7 0 5-2 9H2Q0 12 0 7q0-7 5-7zM2 18.500h6q0 5-3 5t-3-5z"/></g>`).join('')}</svg>`;
 
-// 1층 게시판: 찾아낸 사실
+// 1층 게시판: 찾아낸 사실. 첫 화면에는 출처가 한 곳으로 모이는 그림을, /noise/ 에는 다나와 사양과 맞춰 본 자까지 붙인다
 export function board({ cmp, quiet: q, by, total, told, weeks, dates, checked, dots }, root, full = false) {
   const [first] = cmp.off, H = full ? 'h2' : 'h3', shelf = checked.shelf.values, low = shelf.filter((v) => v < 20), rest = shelf.filter((v) => v >= 20), noted = cmp.off.find((o) => o.note);
-  const head = first ? `AI 답 ${first.n}개가 ${first.said}dB라고 적은 자전거,<br>다나와에는 ${first.listed}dB입니다` : 'AI가 적은 소음 숫자, 어디서 왔을까';
-  const stamp = `<span class="stamp">${day(checked.on)}<br>확인</span>`;
-  const sheets = [
-    q?.source && `<article class="sheet wide"><div><${H}>${q.shared === q.n ? `조용하다는 답 ${q.n}개가 모두 같은 글을 가리켰습니다` : `조용하다는 답 ${q.n}개 중 ${q.shared}개가 같은 글을 가리켰습니다`}</${H}><p>실내 자전거를 ${range(q.lo, q.hi)}라고 적은 답은 ${q.n}개입니다. AI ${q.models.length}종이 ${q.weeks.length}주에 걸쳐 따로 적었는데, 출처를 모아 보니 ${q.shared === q.n ? '하나도 빠짐없이' : `${q.shared}개가`} ${link(q.source.url, '블로그 글 한 편')}을 달고 있었습니다. 그 글을 달지 않은 답 ${q.without.n}개에는 이런 숫자가 ${q.without.told ? `${q.without.told}번 나왔습니다` : '한 번도 없었습니다'}.</p>${checked.read[q.source.url] ? `<p class="small">${h(checked.read[q.source.url])}</p>` : ''}<p class="src">${from(q.slug, dates)}</p>${stamp}</div>${threads(q)}</article>`,
-    noted && `<article class="sheet"><${H}>숫자마다 잰 자리가 다릅니다</${H}>${floors(noted)}<p>${h(noted.name)}의 ${noted.said}dB는 ${link(noted.from, 'AI가 인용한 글')}에서 아래층에 전해진 소리였고, ${link(noted.url, '다나와')}의 ${noted.listed}dB는 기계 소리입니다. 답에서는 어디서 쟀는지가 빠졌습니다.</p><p class="src">${from(noted.qslug, noted.rows.map((r) => r.week))}</p></article>`,
-    by.run && `<article class="sheet"><${H}>발 충격은 ${by.run.n}개 중 ${by.run.step}개만 말했습니다</${H}>${feet(by.run.n, by.run.step)}<p>러닝머신 답 ${by.run.n}개 가운데 ${by.run.noise === by.run.n ? '모두가' : `${by.run.noise}개가`} 소음을 말했지만, 모터가 조용해도 발이 바닥을 치는 소리는 따로라고 알린 답은 ${by.run.step}개였습니다. 그래서 쿵은 기계가 아니라 바닥을 잽니다.</p><p class="src">${from(by.run.slug, dates)}</p></article>`,
-  ].filter(Boolean).join('');
+  const stamp = `<span class="stamp">${day(checked.on)}<br>확인</span>`, piled = `GenRank.com에 쌓인 ${weeks}주 치(${span(dates)}) 홈트 기구 답 ${total}개를 겹쳐 봤습니다.`;
+  const same = q?.source && `${q.shared === q.n ? `조용하다는 답 ${q.n}개가 모두` : `조용하다는 답 ${q.n}개 중 ${q.shared}개가`}`, read = q?.source && checked.read[q.source.url];
+  const found = q?.source && `실내 자전거를 ${range(q.lo, q.hi)}라고 적은 답은 ${q.n}개입니다. AI ${q.models.length}종이 ${q.weeks.length}주에 걸쳐 따로 적었는데, 출처를 모아 보니 ${q.shared === q.n ? '하나도 빠짐없이' : `${q.shared}개가`} ${link(q.source.url, '블로그 글 한 편')}을 달고 있었습니다. 그 글을 달지 않은 답 ${q.without.n}개에는 이런 숫자가 ${q.without.told ? `${q.without.told}번 나왔습니다` : '한 번도 없었습니다'}.`;
+  const post = q?.source && `<article class="sheet wide${full ? '' : ' pic'}"><div>${full ? `<${H}>${same} 같은 글을 가리켰습니다</${H}><p>${found}</p>${read ? `<p class="small">${h(read)}</p>` : ''}` : `<${H}>그 글에는 어떻게 쟀는지가 없습니다</${H}>${read ? `<p>${h(read)}</p>` : ''}${first?.motion === q.motion ? `<p class="small">답 ${first.n}개가 ${first.said}dB라고 적은 ${h(josa(first.name, '은', '는'))} ${link(first.url, '다나와')}에 ${first.listed}dB로 올라와 있습니다.</p>` : ''}`}<p class="src">${from(q.slug, dates)}</p>${stamp}</div>${threads(q)}</article>`;
+  const foot = by.run && `<article class="sheet"><${H}>발 충격은 ${by.run.n}개 중 ${by.run.step}개만 말했습니다</${H}>${feet(by.run.n, by.run.step)}<p>러닝머신 답 ${by.run.n}개${by.run.noise === by.run.n ? '가 모두' : ` 가운데 ${by.run.noise}개가`} 소음을 말했지만, 모터가 조용해도 발이 바닥을 치는 소리는 따로라고 알린 답은 ${by.run.step}개였습니다. 그래서 쿵은 기계가 아니라 바닥을 잽니다.</p><p class="src">${from(by.run.slug, dates)}</p></article>`;
+  const spot = noted && `<article class="sheet"><${H}>숫자마다 잰 자리가 다릅니다</${H}>${floors(noted)}<p>${h(noted.name)}의 ${noted.said}dB는 ${link(noted.from, 'AI가 인용한 글')}에서 아래층에 전해진 소리였고, ${link(noted.url, '다나와')}의 ${noted.listed}dB는 기계 소리입니다. 답에서는 어디서 쟀는지가 빠졌습니다.</p><p class="src">${from(noted.qslug, noted.rows.map((r) => r.week))}</p></article>`;
+  const head = !full && same ? `자전거가 조용하다는 답 ${q.n}개,<br>${q.shared === q.n ? '모두' : `${q.shared}개가`} 같은 글을 가리켰습니다` : first ? `AI 답 ${first.n}개가 ${first.said}dB라고 적은 자전거,<br>다나와에는 ${first.listed}dB입니다` : 'AI가 적은 소음 숫자, 어디서 왔을까';
   return `<section class="board" id="why"><div class="in"><${full ? 'p' : 'h2'} class="head">${head}</${full ? 'p' : 'h2'}>
-<p class="lead">GenRank.com에 쌓인 ${weeks}주 치(${span(dates)}) 홈트 기구 답 ${total}개를 겹쳐 봤습니다. 소음을 숫자로 적은 답은 ${told}개뿐이었습니다.${cmp.off.length ? ` 그 제품들을 다나와 사양과 맞춰 보니 ${cmp.n}개 가운데 ${cmp.off.length}개가 ${Math.floor(cmp.gaps[0])}~${Math.ceil(cmp.gaps[1])}dB 달랐습니다. 나머지 ${cmp.same.length}개는 같았습니다.` : ''}</p>
-${ruler({ cmp, dots, checked }, root)}<p class="lead after-ruler">다나와에서 소음을 적은 실내 자전거 ${shelf.length}개 가운데 20dB 아래는 ${low.length}개였고 모두 멜킨스포츠 제품이었습니다. 나머지 ${rest.length}개는 ${Math.min(...rest)}~${Math.max(...rest)}dB입니다. 어떻게 쟀는지 적힌 곳은 없었습니다.</p>
-<div class="sheets">${sheets}</div>${full ? '' : `<p class="all"><a href="${root}noise/">답과 출처 하나씩 보기</a></p>`}</div></section>`;
+${full ? `<p class="lead">${piled} 소음을 숫자로 적은 답은 ${told}개뿐이었습니다.${cmp.off.length ? ` 그 제품들을 다나와 사양과 맞춰 보니 ${cmp.n}개 가운데 ${cmp.off.length}개가 ${Math.floor(cmp.gaps[0])}~${Math.ceil(cmp.gaps[1])}dB 달랐습니다. 나머지 ${cmp.same.length}개는 같았습니다.` : ''}</p>
+${ruler({ cmp, dots, checked }, root)}<p class="lead after-ruler">다나와에서 소음을 적은 실내 자전거 ${shelf.length}개 가운데 20dB 아래는 ${low.length}개였고 모두 멜킨스포츠 제품이었습니다. 나머지 ${rest.length}개는 ${Math.min(...rest)}~${Math.max(...rest)}dB입니다. 어떻게 쟀는지 적힌 곳은 없었습니다.</p>` : `<p class="lead">${piled} ${found || `소음을 숫자로 적은 답은 ${told}개뿐이었습니다.`}</p>`}
+<div class="sheets">${[post, foot, spot].filter(Boolean).join('')}</div>${full ? '' : `<p class="all"><a href="${root}noise/">답과 출처, 다나와 사양 하나씩 보기</a></p>`}</div></section>`;
 }
 
 // 폰 두 대로 재기
-export const both = (root) => `<section class="twin" id="twin">${twin}<div class="in"><h2>아랫집 폰도 같이 켜 보세요</h2><p>아랫집이 이 주소를 열어 두면, 윗집이 열 번 뛰는 동안 쿵 소리가 몇 번 들리는지 셉니다. 앱도 가입도 없이 두 집 폰 두 대로 확인합니다. 그림 속 숫자는 보기입니다.</p><div class="acts"><a class="btn" href="${root}listen/">아랫집 폰 화면 열기</a><button id="invite" type="button">주소 보내기</button></div></div></section>`;
+export const both = (root) => `<section class="twin" id="twin">${twin}<div class="in"><h2>아랫집 폰도 같이 켜 보세요</h2><p>아랫집이 이 주소를 열어 두면, 윗집이 열 번 뛰는 동안 쿵 소리가 몇 번 들리는지 셉니다. 답장을 누르면 그 횟수가 돌아와 <a href="${root}#k=run&amp;r=4&amp;heard=7&amp;demo">두 집에서 잰 값이 나란히</a> 나옵니다. 앱도 가입도 없습니다. 그림 속 숫자는 보기입니다.</p><div class="acts"><a class="btn" href="${root}listen/">아랫집 폰 화면 열기</a><button id="invite" type="button">주소 보내기</button></div></div></section>`;
 
 export const finder = (root, n, weeks) => `<section class="find" id="find"><div class="in"><h2>사려는 제품이 정해졌다면</h2><form id="ff" role="search"><label for="q">AI가 그 제품에 적은 소음 찾기</label><div class="line"><input id="q" type="search" placeholder="예: 이고진 U3" autocomplete="off" enterkeyhint="search"><button type="submit">찾기</button></div></form><p id="fs" class="fs" role="status">${weeks}주 동안 AI가 답에 적은 이름 ${n}개에서 찾습니다. <a href="${root}c/products-sports-fitness/">이름 모두 보기</a></p><ul id="fr" class="names"></ul></div></section>`;
 
@@ -128,5 +134,6 @@ export function nameRow(n, root) {
 
 export const limits = `<section class="limits"><div class="in"><h2>쿵이 재는 것과 재지 않는 것</h2>
 <p>폰 마이크로 바닥에서 울리는 낮은 소리(30~200Hz)를 듣고 내 걸음과 견줍니다. 아래층에서 들리는 dB를 재는 것은 아닙니다. 바닥 두께와 폰을 놓은 자리에 따라 달라지니 같은 자리에서 잰 값끼리만 견주세요. 걸음의 1.4배와 3.2배에서 말을 바꾸는 것은 쿵이 정한 눈금(3dB, 10dB)입니다.</p>
+<p>크기를 아는 쿵 소리를 브라우저의 마이크 자리에 넣어 44번 재 봤습니다. 3배로 넣은 소리는 2.8~3.3배로, 절반으로 줄인 소리는 45~55% 준 것으로 나왔습니다. 폰 마이크와 집 바닥에서 생기는 차이는 여기에 들어 있지 않습니다.</p>
 <p>서울시는 밤 10시부터 아침 6시까지 헬스기구 같은 운동기구를 쓰는 것을 ${link(KNOWN.url, '하지 말아야 할 일')}로 안내합니다. 법에서 정한 층간소음 기준은 뛰거나 걷는 소리일 때 1분 평균 낮 39dB, 밤 34dB이고 아래층에서 소음계로 잽니다(${link('https://www.easylaw.go.kr/CSA/template/hwp/csm/1890/2-1-1-5/parsed/content.view.html', '생활법령정보')}).</p>
 <p>이름은 AI가 답에 적은 것이고 품질이나 판매 순위가 아닙니다. 협찬과 광고는 없습니다.</p></div></section>`;

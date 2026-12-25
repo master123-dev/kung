@@ -2,10 +2,14 @@
 import { Meter } from './meter.mjs';
 import { Ear, wait, micHelp, openOutside } from './ear.mjs';
 import { Stage } from './stage.mjs';
+import { pack, unpack, times } from './words.mjs';
 
 const $ = (id) => document.getElementById(id), flat = $('flat'), stage = new Stage(flat);
 let ear = null, on = false, heard = 0;
 const show = (id, v) => { $(id).hidden = !v; };
+// 윗집 쪽지로 열었으면 윗집이 잰 값이 주소에 실려 온다. 답장에는 그 값과 여기서 센 횟수를 함께 싣는다
+const lines = [...document.querySelectorAll('#upstairs [data-for]')], up = unpack(location.hash, lines.map((x) => x.dataset.for));
+if (up.k && up.r) { $('upstairs').hidden = false; for (const l of lines) l.hidden = l.dataset.for !== up.k; for (const b of $('upstairs').querySelectorAll('b')) b.textContent = `${times(up.r)}배`; }
 const bad = (msg) => { $('note').textContent = msg; $('note').classList.toggle('bad', Boolean(msg)); };
 
 async function start() {
@@ -28,6 +32,7 @@ $('start').addEventListener('click', start);
 $('done').addEventListener('click', () => { on = false; });
 $('outside').addEventListener('click', () => { bad(openOutside()); });
 $('back').addEventListener('click', async () => {
-  const text = heard ? `아랫집입니다. 1분 동안 쿵 소리가 ${heard}번 들렸어요.` : '아랫집입니다. 1분 동안 쿵 소리는 들리지 않았어요.';
+  const link = new URL(`${document.body.dataset.root}#${pack({ k: up.k, r: up.r, heard: Math.min(heard, 99) })}`, location.href).href;
+  const text = `${heard ? `아랫집입니다. 1분 동안 쿵 소리가 ${heard}번 들렸어요.` : '아랫집입니다. 1분 동안 쿵 소리는 들리지 않았어요.'}\n이 주소를 열면 두 집에서 잰 값이 나란히 나와요.\n${link}`;
   try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); $('back').textContent = '복사했습니다'; } } catch { /* 닫음 */ }
 });

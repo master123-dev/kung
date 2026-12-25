@@ -58,3 +58,7 @@ test('안에서 거는 링크가 모두 열린다', () => {
   assert.deepEqual([...missing], []);
 });
 test('키가 화면이나 자료에 들어가지 않는다', async () => { for (const f of await readdir(out, { recursive: true })) if (/\.(html|m?js|json|xml|txt)$/.test(f)) assert.ok(!(await readFile(join(out, f), 'utf8')).includes('test-key'), f); });
+test('화면의 틀과 폭 기준이 첫 HTML 안에 있고, 답장이 놓일 자리와 새로 나온 이름이 있다', () => {
+  for (const [f, h] of pages) { const css = h.match(/<style>([\s\S]+?)<\/style>/)[1]; assert.match(css, /--count:clamp/, f); assert.match(css, /@media\(min-width:900px\)/, f); assert.ok(!/\(--(two|wide|flat)\)/.test(css), f); }
+  const home = pages.find(([f]) => f === 'index.html')[1]; assert.match(home, /id="reply" hidden/); assert.match(home, /class="news" data-for="run">12월 20일 주/);
+});
