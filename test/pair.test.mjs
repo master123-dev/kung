@@ -37,6 +37,12 @@ test('그림에는 쿵마다 못이 하나씩 있고, 들린 것만 바닥을 �
   const s = through(match(own, pretend(own, 0.7)), { did: '뛰기' }), n = (re) => [...s.matchAll(re)].length; assert.deepEqual([n(/class="pin on/g), n(/class="pin off/g), n(/class="else"/g)], [7, 13, 1]); assert.match(s, /aria-label="걷기 10번 가운데 0번이 아랫집 폰에 들렸다\. 뛰기 10번 가운데 7번이/); assert.ok(!/NaN|undefined/.test(s));
   for (const one of [{ walk: [], move }, { walk, move: move.slice(0, 1) }, { walk: walk.slice(0, 1), move: [] }]) assert.ok(!/NaN|undefined/.test(through(match(one, below([])), { did: '뛰기' })));
 });
+test('컴퓨터와 맞춘 결과는 아랫집 값이 아니라고 말한다', () => {
+  const say = (low, more) => { const v = paired(match(own, low), { did: '뛰기', desk: true, ...more }); return `${v.head} ${v.body}`; }, seven = below(pick(move, 1, 2, 4, 5, 7, 9, 10), { stray: [T + 7000] });
+  assert.match(say(seven), /^뛰기 10번 가운데 7번이 컴퓨터에 들렸습니다.*사기 전에 아랫집 폰으로도 재 보세요.*다른 소리 1번은 내가 쿵 한 때와/); assert.match(say(seven, { up: false }), /^뛰기 10번 가운데 7번이 이 컴퓨터에 들렸습니다/);
+  for (const low of [seven, below([]), below([], { stray: [T + 2280, T + 7300, T + 11150] })]) for (const up of [true, false]) assert.ok(!/아랫집에 들|윗집이|우리 집/.test(say(low, { up })), say(low, { up }));
+  const s = through(match(own, seven), { did: '뛰기', desk: true, who: '이 폰', low: '컴퓨터' }); assert.match(s, /7번이 컴퓨터에 들렸다/); assert.ok(!/아랫집/.test(s));
+});
 test('맞춘 결과를 두 집 화면에 맞게 말한다', () => {
   const say = (low, { about = null, ...more } = {}) => { const v = paired(match({ ...own, about }, low), { did: '뛰기', ...more }); return `${v.head} ${v.body}`; }, seven = below(pick(move, 1, 2, 4, 5, 7, 9, 10), { stray: [T + 7000] });
   assert.match(say(seven), /^뛰기 10번 가운데 7번이 아랫집에 들렸습니다\. 걷는 소리는 들리지 않았습니다\. 사기 전에 매트부터.*다른 소리 1번은 우리 집이/); assert.match(say(seven, { up: false }), /7번이 이 폰에 들렸습니다.*다른 소리 1번은 윗집이/);

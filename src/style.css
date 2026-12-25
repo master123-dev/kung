@@ -102,6 +102,7 @@ legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50
 .poster{position:absolute;display:grid;gap:8px;background:var(--paper);padding:12px 12px 8px;width:150px;box-shadow:0 1px 0 var(--ink)}
 .poster p{margin:0;font-size:14px;line-height:1.4;text-align:center}
 #qr svg{display:block;width:100%;height:auto}
+#poster a{display:none}
 
 /* 콘크리트 바닥 */
 .slab{position:relative;padding:4px var(--side) 12px;background:var(--slab) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='70'%3E%3Cg fill='%238d8679'%3E%3Ccircle cx='9' cy='14' r='2.500'/%3E%3Ccircle cx='48' cy='6' r='1.500'/%3E%3Ccircle cx='77' cy='25' r='3'/%3E%3Ccircle cx='31' cy='40' r='2'/%3E%3Ccircle cx='106' cy='52' r='2.500'/%3E%3Ccircle cx='62' cy='58' r='1.500'/%3E%3Ccircle cx='14' cy='62' r='1.500'/%3E%3Ccircle cx='110' cy='11' r='1.500'/%3E%3C/g%3E%3C/svg%3E");border-bottom:5px solid var(--slab-d)}
@@ -277,7 +278,8 @@ figcaption{font-size:15px}
 .cut .lo{font-size:44px}
 .cut .cry{fill:var(--moon)}
 .cut.on .b1.wait{visibility:hidden}
-.key{line-height:1.7;margin-bottom:14px}
+.twin figure{margin:0}
+.key{max-width:var(--in);margin:14px auto 0;padding:0 var(--side);line-height:1.7}
 .boom path{fill:none;stroke:var(--pink);stroke-width:2.500;stroke-linecap:round}
 .stand path{fill:none;stroke:#5a4a63;stroke-width:5;stroke-linecap:round}
 .stand rect{fill:#0d1127;stroke:var(--moon);stroke-width:1.500}
@@ -308,8 +310,8 @@ body:has(#duo:not([hidden])) footer{padding-bottom:calc(110px + env(safe-area-in
 .thru .w{fill:var(--wall)}
 .thru .s{fill:var(--slab)}
 .thru .e{fill:var(--slab-d)}
-.thru g circle{fill:var(--ink)}
-.thru g path{fill:none;stroke-width:2.500}
+.thru .pin circle{fill:var(--ink)}
+.thru .pin path{fill:none;stroke-width:2.500}
 .thru .on circle,.thru .on .a{fill:var(--red);stroke:var(--red)}
 .thru .on .b{stroke:var(--pink)}
 .thru .on .hit{fill:var(--pink);stroke:none}
@@ -375,7 +377,8 @@ q{quotes:"“" "”"}
 .answers h3{margin:0 0 2px;font-size:18px}
 .answers q{display:block}
 .answers p{margin:4px 0 0}
-.how{padding-left:1.3em}
+.how{max-width:40em;padding-left:1.3em}
+.ask p{max-width:40em}
 .how li{margin-bottom:6px}
 details summary{cursor:pointer;padding:12px 0;font:400 18px var(--num)}
 .jump a{display:inline-block;margin-right:14px;padding:8px 0}
@@ -388,11 +391,14 @@ details summary{cursor:pointer;padding:12px 0;font:400 18px var(--num)}
 .flat .below{margin:10px -8px 0 auto}
 #back:not([hidden])~#start{margin-top:8px;background:none;border-color:var(--moon);font-size:20px;padding:11px}
 .flat .in{position:relative;z-index:1}
-.flat .lead{margin:12px 0 14px}
+.flat .lead{margin:12px 0 14px;text-wrap:balance}
 .upstairs{margin-top:12px;padding:10px 14px;background:var(--night-2)}
 .upstairs p{margin:0}
 .upstairs b{font:400 22px var(--num);color:var(--lamp)}
 .linked{margin:12px 0 0;color:var(--lamp)}
+/* 컴퓨터에 붙은 쪽지. 폰으로 찍으면 컴퓨터가 아랫집 폰을 대신한다 */
+#pair{position:static;grid-template-columns:172px auto;align-items:center;width:max-content;max-width:100%;margin-top:16px;padding:12px 22px 12px 12px;color:var(--ink)}
+#pair p{font:22px/1.35 var(--num);text-align:left}
 .flat .note{color:var(--moon)}
 .flat .note.bad{color:var(--ink)}
 .flat .zero{stroke:#4f5a86}
@@ -420,20 +426,31 @@ footer a{display:inline-block;padding:6px 0}
  h1.long{font-size:30px}
  .live{font-size:44px}
  .pick{margin-top:22px;max-width:480px}
- .poster{position:static;grid-template-columns:104px 1fr;align-items:center;width:max-content;margin-top:22px;padding:10px 20px 10px 10px}
+ .poster{position:static;grid-template-columns:120px 1fr;align-items:center;width:max-content;margin-top:22px;padding:10px 20px 10px 10px}
  .poster p{text-align:left;font-size:17px}
+ #poster #qr{grid-row:1/3}
+ #poster p{align-self:end}
+ #poster a{display:block;align-self:start;padding:6px 0;font-size:16px}
  .slab{padding-top:6px;padding-bottom:16px}
  .deck{display:grid;grid-template-columns:minmax(0,400px) 1fr;gap:0 22px;align-items:center;max-width:none;margin:0}
  .note{text-align:left;margin:0}
  .note.bad{grid-column:1/-1;margin-top:10px}
  .plain{margin:0}
  .twin{display:grid;grid-template-columns:minmax(0,1fr) min(46vw,600px);align-items:center;padding:0 var(--side) 0 0}
- .twin .cut{order:2}
+ .twin figure{order:2}
+ .key{margin:12px 0 20px;padding:0}
+ .twin .acts{grid-template-columns:auto auto;justify-content:start;gap:10px 22px;max-width:none}
+ .twin .btn{padding:9px 22px}
  .twin .in{margin:0;max-width:none;padding:28px 48px 28px var(--side)}
  .down{grid-template-columns:minmax(0,1fr) 380px;align-items:end;padding-right:var(--side)}
  .talk{padding-top:22px;padding-bottom:20px;align-self:start}
  .past{grid-column:1/-1;margin-right:calc(var(--side)*-1)}
  .below{width:360px;margin:0}
+ .flat{display:grid;grid-template-columns:minmax(0,1fr) min(36vw,400px);align-items:end;padding-right:var(--side)}
+ .flat .in{margin:0;max-width:none;padding:0 0 26px var(--side)}
+ .flat .note{margin-top:12px}
+ .flat .strip{width:calc(100% + var(--side));margin-left:calc(var(--side)*-1)}
+ .flat .below{width:100%;margin:0}
  .pair b{font-size:92px}
  .sheet h2,.sheet h3{font-size:24px}
  .known{height:52px;font-size:15px}

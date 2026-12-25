@@ -26,6 +26,10 @@ test('쪽지와 답장 주소에 실은 값이 그대로 돌아온다', () => {
 });
 test('주소를 손으로 고쳐도 엉뚱한 값은 받지 않는다', () => { for (const x of ['', '#find', '#k=x&r=-1&heard=1e9', '#r=<b>&heard=-3', '#heard=100', '#room=../x&s=<b>', '#room=ABCDEFGHJK&s=1-2']) assert.deepEqual(unpack(x, ['run']), { k: null, r: null, room: null, heard: null, down: null, demo: false }, x); });
 test('아랫집이 들은 횟수에 따라 다음 할 일이 다르다', () => { assert.match(reply(0).head, /들리지 않았습니다/); assert.match(reply(3).body, /매트를 깔고 한 번 더/); assert.match(reply(8).body, /사기 전에 매트부터/); });
+test('컴퓨터가 아랫집 폰을 대신하면 아랫집이 들었다고 말하지 않는다', () => {
+  for (const s of ['open', 'listen', 'done']) for (const done of [false, true]) { const line = linked({ on: true, near: true, s, done, desk: true }); assert.match(line, /컴퓨터/); assert.ok(!/아랫집/.test(line), line); }
+  assert.match(linked({ on: true, near: true, s: 'listen', wait: true, desk: true }), /맞추는 중/); assert.match(linked({ on: true, near: false, qr: true }), /컴퓨터에서 ‘이 컴퓨터는 아랫집 폰으로 쓰기’/);
+});
 test('두 폰이 이어진 상태를 한 줄로 알린다', () => {
   assert.match(linked({ on: false, near: false }), /답장 주소로도/); assert.match(linked({ on: true, near: false }), /주소를 열면/); assert.match(linked({ on: true, near: true, s: 'open' }), /주소를 열었습니다/); assert.match(linked({ on: true, near: true, s: 'listen' }), /듣고 있습니다/); assert.match(linked({ on: true, near: true, s: 'listen', wait: true }), /맞추는 중/); assert.match(linked({ on: true, near: true, s: 'done', done: true }), /같은 결과/);
   assert.match(above('move', '뛰기'), /윗집이 뛰기 열 번을 하고 있습니다/); assert.match(above(undefined, '뛰기'), /시작하면/);

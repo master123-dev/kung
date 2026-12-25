@@ -48,24 +48,26 @@ export function reply(n) {
   return n < 5 ? { head: '아랫집 폰에도 들립니다.', body: '매트를 깔고 한 번 더 뛰어서 이 횟수가 줄어드는지 아랫집과 같이 세어 보세요.' }
     : { head: '아랫집 폰에 그대로 들립니다.', body: '사기 전에 매트부터 깔고 다시 세어 보세요. 그래도 줄지 않으면 덜 울리는 기구를 고르는 편이 낫습니다.' };
 }
-// 아랫집 폰과 이어진 상태를 윗집 화면에 한 줄로. on 중계에 닿았는지, near 아랫집이 열어 두었는지, s 아랫집 폰이 하는 일
-export function linked({ on, near, s, done = false, wait = false }) {
+// 아랫집 폰과 이어진 상태를 윗집 화면에 한 줄로. on 중계에 닿았는지, near 아랫집이 열어 두었는지, s 아랫집 폰이 하는 일, desk 집 안의 컴퓨터가 아랫집 폰을 대신하는지, qr 컴퓨터의 QR을 찍고 들어왔는지
+export function linked({ on, near, s, done = false, wait = false, desk = false, qr = false }) {
   if (wait) return '두 폰의 시각을 맞추는 중입니다.';
+  if (!near && qr) return '컴퓨터에서 ‘이 컴퓨터는 아랫집 폰으로 쓰기’를 누르면 둘이 같이 잴 수 있습니다.';
   if (!near) return on ? '아랫집이 주소를 열면 여기에 나옵니다.' : '아직 바로 잇지 못했습니다. 아랫집이 보내는 답장 주소로도 맞춰 볼 수 있습니다.';
+  if (desk) return s === 'quiet' || s === 'listen' ? '컴퓨터가 듣고 있습니다.' : s !== 'done' ? '컴퓨터와 이어졌습니다. 컴퓨터에서 듣기 시작을 누르면 알려 드립니다.' : done ? '컴퓨터에도 같은 결과가 나왔습니다.' : '컴퓨터가 듣기를 마쳤습니다. 다시 누르면 알려 드립니다.';
   if (s === 'quiet' || s === 'listen') return '아랫집 폰이 듣고 있습니다.';
   return s === 'done' ? (done ? '아랫집 화면에도 같은 결과가 나왔습니다.' : '아랫집이 듣기를 마쳤습니다. 다시 누르면 알려 드립니다.') : '아랫집이 주소를 열었습니다. 듣기 시작을 누르면 알려 드립니다.';
 }
 // 윗집이 하는 일을 아랫집 화면에 한 줄로
 export const above = (s, did) => ({ mic: '윗집이 폰을 바닥에 놓고 있습니다.', place: '윗집이 폰을 바닥에 놓고 있습니다.', quiet: '윗집이 곧 걷습니다.', walk: '윗집이 열 걸음 걷고 있습니다.', rest: '윗집이 잠깐 멈췄습니다.', move: `윗집이 ${did} 열 번을 하고 있습니다.`, done: '윗집이 다 쟀습니다. 두 폰의 시각을 맞추는 중입니다.' })[s] ?? '윗집이 재기 시작하면 여기에 나옵니다.';
-// 두 폰이 적은 시각을 맞춘 뒤(pair.mjs) 하는 말. 윗집 화면과 아랫집 화면이 같이 쓴다. was 는 매트를 깔기 전에 아랫집까지 간 횟수
-export function paired({ walk, move, other, total, near, sure }, { did, up = true, mat = false, was = null }) {
-  const who = up ? '우리 집' : '윗집', ear = up ? '아랫집 폰' : '이 폰', at = up ? '아랫집' : '이 폰', n = move.on, act = mat ? `매트 위 ${did}` : did, stray = '문 닫는 소리나 다른 집 소리일 수 있습니다.', before = mat && was !== null ? `매트를 깔기 전에는 ${was}번 들렸습니다.` : '', join = (...l) => l.filter(Boolean).join(' ');
-  if (!total) return { head: `${ear}에는 한 번도 들리지 않았습니다.`, body: join(`${walk.all ? `걷기도 ${act}도` : josa(act, '은', '는')} 바닥에서 멎었습니다.`, before, up && '밤 10시 전에만 쓰면 됩니다.') };
-  if (!sure) return { head: `${who} 소리가 들렸다고 보기 어렵습니다.`, body: join(near ? `${ear}이 들은 ${total}번${near < total ? ` 가운데 ${near}번` : ''}이 ${who}이 쿵 한 때와 겹쳤지만, 우연히도 그만큼은 겹칩니다. 한 번 더 같이 재면 분명해집니다.` : `${ear}이 ${total}번 들었지만 ${who}이 쿵 한 때와 맞지 않습니다. ${stray}`, before) };
+// 두 폰이 적은 시각을 맞춘 뒤(pair.mjs) 하는 말. 윗집 화면과 아랫집 화면이 같이 쓴다. was 는 매트를 깔기 전에 아랫집까지 간 횟수, desk 는 집 안의 컴퓨터가 아랫집 폰을 대신했는지
+export function paired({ walk, move, other, total, near, sure }, { did, up = true, mat = false, was = null, desk = false }) {
+  const who = up ? '우리 집' : '윗집', whose = desk ? '내' : who, me = desk ? '내가' : `${who}이`, ear = desk ? (up ? '컴퓨터' : '이 컴퓨터') : up ? '아랫집 폰' : '이 폰', at = desk || !up ? ear : '아랫집', n = move.on, really = '아래층으로 가는 소리는 다를 수 있으니 사기 전에 아랫집 폰으로도 재 보세요.', act = mat ? `매트 위 ${did}` : did, stray = '문 닫는 소리나 다른 집 소리일 수 있습니다.', before = mat && was !== null ? `매트를 깔기 전에는 ${was}번 들렸습니다.` : '', join = (...l) => l.filter(Boolean).join(' ');
+  if (!total) return { head: `${ear}에는 한 번도 들리지 않았습니다.`, body: join(`${walk.all ? `걷기도 ${act}도` : josa(act, '은', '는')} ${desk ? `${ear}까지 가지 않았습니다` : '바닥에서 멎었습니다'}.`, before, up && (desk ? really : '밤 10시 전에만 쓰면 됩니다.')) };
+  if (!sure) return { head: `${whose} 소리가 들렸다고 보기 어렵습니다.`, body: join(near ? `${josa(ear, '이', '가')} 들은 ${total}번${near < total ? ` 가운데 ${near}번` : ''}이 ${me} 쿵 한 때와 겹쳤지만, 우연히도 그만큼은 겹칩니다. 한 번 더 같이 재면 분명해집니다.` : `${josa(ear, '이', '가')} ${total}번 들었지만 ${me} 쿵 한 때와 맞지 않습니다. ${stray}`, before) };
   const change = !before ? '' : was > n ? `매트를 깔자 ${was}번에서 ${n}번으로 줄었습니다.` : `매트를 깔아도 줄지 않았습니다.${up ? ' 덜 울리는 기구를 고르는 편이 낫습니다.' : ''}`;
-  const next = change || (!up ? '' : n >= 5 ? '사기 전에 매트부터 깔고 다시 같이 재 보세요.' : n ? '매트를 깔면 줄어드는지 한 번 더 같이 재 보세요.' : '밤 10시 전에만 쓰면 됩니다.');
+  const next = change || (!up ? '' : desk ? really : n >= 5 ? '사기 전에 매트부터 깔고 다시 같이 재 보세요.' : n ? '매트를 깔면 줄어드는지 한 번 더 같이 재 보세요.' : '밤 10시 전에만 쓰면 됩니다.');
   return { head: n ? `${act} ${move.all}번 가운데 ${n}번이 ${at}에 들렸습니다.` : `${josa(act, '은', '는')} ${at}에 들리지 않았습니다.`,
-    body: join(walk.all && (walk.on ? `걷는 소리도 ${walk.on}번 들렸습니다.` : '걷는 소리는 들리지 않았습니다.'), next, other.length && `재는 동안 ${ear}이 들은 다른 소리 ${other.length}번은 ${who}이 쿵 한 때와 맞지 않아 뺐습니다. ${stray}`) };
+    body: join(walk.all && (walk.on ? `걷는 소리도 ${walk.on}번 들렸습니다.` : '걷는 소리는 들리지 않았습니다.'), next, other.length && `재는 동안 ${josa(ear, '이', '가')} 들은 다른 소리 ${other.length}번은 ${me} 쿵 한 때와 맞지 않아 뺐습니다. ${stray}`) };
 }
 
 export function calendar({ gear, url = '', now = new Date() }) {

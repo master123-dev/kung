@@ -7,6 +7,11 @@ export const h = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;
 export const enc = encodeURIComponent;
 export const GR = 'https://www.genrank.com/ko-kr';
 export const link = (url, text) => `<a href="${h(url)}" rel="noopener">${text}</a>`;
+// 답이 단 출처. 같은 곳의 글이 여러 편이면 곳 이름은 한 번만 적고 글마다 번호를 붙인다
+export function cites(list) {
+  const by = new Map(); for (const c of list) { const host = new URL(c.url).hostname.replace(/^www\./, ''); by.set(host, [...(by.get(host) ?? []), c.url]); }
+  return [...by].map(([host, urls]) => (urls.length > 1 ? `${h(host)} ${urls.map((u, i) => link(u, `글 ${i + 1}`)).join(', ')}` : link(urls[0], h(host)))).join(', ');
+}
 export const day = (d) => { const [, m, x] = d.split('-').map(Number); return `${m}월 ${x}일`; };
 // AI가 적은 말 그대로. 표에서 온 줄은 칸 사이를 빗금으로 잇는다
 export const quote = (t) => `<q>${h(t.replace(/(\s*\|\s*-?\s*)+/g, ' / '))}</q>`;
@@ -58,7 +63,7 @@ const claims = (motion, facts, root, own) => Object.keys(MOTIONS).map((k) => `<d
 export const house = ({ motion, facts, root, h1, own, sub = '아파트에서 홈트 기구 사기 전, 폰으로 바닥이 얼마나 울리는지 재 보세요' }) => `<section class="house" id="house" data-motion="${motion}" data-state="idle" data-act="still">
 <div class="up"><div class="wall"><h1${h1.replace(/<br>/g, '').length > 28 ? ' class="long"' : ''}>${h1}</h1><p class="sub">${sub}</p>
 <fieldset class="pick"><legend>사려는 기구</legend>${Object.entries(MOTIONS).map(([k, m]) => `<label><input type="radio" name="m" value="${k}"${k === motion ? ' checked' : ''}><span>${m.gear}</span></label>`).join('')}</fieldset>
-<div id="poster" class="poster" hidden><div id="qr"></div><p>폰으로 찍으면<br>바로 잴 수 있습니다</p></div></div>
+<div id="poster" class="poster" hidden><div id="qr"></div><p>폰으로 찍으면<br>바로 잴 수 있습니다</p><a href="${root}listen/">이 컴퓨터는 아랫집 폰으로 쓰기</a></div></div>
 <p id="live" class="live" aria-live="polite"></p>${room.replace('id="tag" x="345" y="142" text-anchor="middle" class="t2">?', `id="tag" x="345" y="142" text-anchor="middle" class="t2">${tagText(motion, facts)}`)}</div>
 <div class="slab">${trace}<div class="deck"><button id="go" class="go" type="button">폰을 바닥에 놓고 재기</button><button id="try" class="go try" type="button" hidden>스페이스바로 연습해 보기</button><button id="stop" class="stop" type="button" hidden>그만두기</button><p id="note" class="note">1분 안에 끝납니다. 소리 크기만 재고 녹음하지 않습니다.</p><button id="outside" class="plain" type="button" hidden>크롬이나 사파리에서 열기</button></div></div>
 <div class="down"><div class="talk">
@@ -120,7 +125,7 @@ ${ruler({ cmp, dots, checked }, root)}<p class="lead after-ruler">다나와에�
 }
 
 // 폰 두 대로 재기
-export const both = (root) => `<section class="twin" id="twin">${twin}<div class="in"><p class="key">${twinKey}</p><h2>아랫집 폰도 같이 켜 보세요</h2><p>주소를 보내면 두 집 폰이 바로 이어집니다. 윗집이 걷고 뛰는 동안 아랫집 폰이 쿵 소리가 난 때를 적고, 다 재면 두 폰의 시각을 하나씩 맞춥니다. 그래서 문 닫는 소리나 다른 집 소리는 빼고, <strong>우리 집이 낸 쿵이 몇 번 바닥을 지나갔는지</strong>만 셉니다. 앱도 가입도 없습니다.</p><p class="small">그림 속 값은 보기입니다. <a href="${root}#k=run&amp;r=4&amp;heard=8&amp;demo">결과 화면으로 보기</a></p><div class="acts"><button id="invite" class="btn" type="button">아랫집에 주소 보내기</button><a class="plain" href="${root}listen/">아랫집 폰 화면 보기</a></div></div></section>`;
+export const both = (root) => `<section class="twin" id="twin"><figure>${twin}<figcaption class="key">${twinKey}</figcaption></figure><div class="in"><h2>아랫집 폰도 같이 켜 보세요</h2><p>주소를 보내면 두 집 폰이 바로 이어집니다. 윗집이 걷고 뛰는 동안 아랫집 폰이 쿵 소리가 난 때를 적고, 다 재면 두 폰의 시각을 하나씩 맞춥니다. 그래서 문 닫는 소리나 다른 집 소리는 빼고, <strong>우리 집이 낸 쿵이 몇 번 바닥을 지나갔는지</strong>만 셉니다. 앱도 가입도 없습니다.</p><p class="small">그림 속 값은 보기입니다. <a href="${root}#k=run&amp;r=4&amp;heard=8&amp;demo">결과 화면으로 보기</a></p><div class="acts"><button id="invite" class="btn" type="button">아랫집에 주소 보내기</button><a id="peek" class="plain" href="${root}listen/">아랫집 폰 화면 보기</a></div></div></section>`;
 
 export const finder = (root, n, weeks) => `<section class="find" id="find"><div class="in"><h2>사려는 제품이 정해졌다면</h2><form id="ff" role="search"><label for="q">AI가 그 제품에 적은 소음 찾기</label><div class="line"><input id="q" type="search" placeholder="예: 이고진 U3" autocomplete="off" enterkeyhint="search"><button type="submit">찾기</button></div></form><p id="fs" class="fs" role="status">${weeks}주 동안 AI가 답에 적은 이름 ${n}개에서 찾습니다. <a href="${root}c/products-sports-fitness/">이름 모두 보기</a></p><ul id="fr" class="names"></ul></div></section>`;
 
@@ -130,12 +135,12 @@ export const echo = (n) => Boolean(n.noise) && bare(n.noise.text) === bare(n.nam
 
 // 이름 한 줄. AI가 적은 소음이 있으면 그 말을, 없으면 없다고 적는다
 export function nameRow(n, root) {
-  const s = n.spec, said = n.db.length ? `<b class="num">AI ${n.db.map(db).join(', ')}${s ? `, 다나와 ${db({ v: s.listed, hi: s.hi })}` : ''}</b>` : echo(n) ? '<span class="none">상품 이름에 적힌 말뿐</span>' : n.noise ? quote(n.noise.text) : '<span class="none">소음 이야기 없음</span>';
+  const s = n.spec, said = n.db.length ? `<b class="num">AI&nbsp;${n.db.map(db).join(', ')}${s ? `, 다나와&nbsp;${db({ v: s.listed, hi: s.hi })}` : ''}</b>` : echo(n) ? '<span class="none">상품 이름에 적힌 말뿐</span>' : n.noise ? quote(n.noise.text) : '<span class="none">소음 이야기 없음</span>';
   return `<li><a href="${root}e/${enc(n.slug)}/">${h(n.name)}</a>${said} <a class="gr" href="${GR}/e/${enc(n.slug)}" rel="noopener">GenRank.com, ${day(n.last)} 주</a></li>`;
 }
 
 export const limits = `<section class="limits"><div class="in"><h2>쿵이 재는 것과 재지 않는 것</h2>
-<p>폰 마이크로 바닥에서 울리는 낮은 소리(30~200Hz)를 듣고 내 걸음과 견줍니다. 아래층에서 들리는 dB를 재는 것은 아닙니다. 바닥 두께와 폰을 놓은 자리에 따라 달라지니 같은 자리에서 잰 값끼리만 견주세요. 걸음의 1.4배와 3.2배에서 말을 바꾸는 것은 쿵이 정한 눈금(3dB, 10dB)입니다.</p>
+<p>폰 마이크로 바닥에서 울리는 낮은 소리(30~200Hz)를 듣고 내 걸음과 견줍니다. 아래층에서 들리는 dB를 재는 것은 아닙니다. 바닥 두께와 폰을 놓은 자리에 따라 달라지니 같은 자리에서 잰 값끼리만 견주세요. 말을 바꾸는 1.4배(3dB)와 3.2배(10dB)는 쿵이 정한 눈금입니다.</p>
 <p>크기를 아는 쿵 소리를 브라우저의 마이크 자리에 넣어 44번 재 봤습니다. 3배로 넣은 소리는 2.8~3.3배로, 절반으로 줄인 소리는 48~50% 준 것으로 나왔습니다. 폰 마이크와 집 바닥에서 생기는 차이는 여기에 들어 있지 않습니다.</p>
 <p>아랫집과 맞춘 횟수는 아랫집 폰이 들은 횟수입니다. 폰을 어디에 두었는지에 따라 달라지고, 사람 귀에 얼마나 거슬리는지는 알려 주지 않습니다. 두 폰 사이를 지나가는 것은 지금 하는 일과 쿵 소리가 난 시각뿐이고 어디에도 저장하지 않습니다.</p>
 <p>서울시는 밤 10시부터 아침 6시까지 헬스기구 같은 운동기구를 쓰는 것을 ${link(KNOWN.url, '하지 말아야 할 일')}로 안내합니다. 법에서 정한 층간소음 기준은 뛰거나 걷는 소리일 때 1분 평균 낮 39dB, 밤 34dB이고 아래층에서 소음계로 잽니다(${link('https://www.easylaw.go.kr/CSA/template/hwp/csm/1890/2-1-1-5/parsed/content.view.html', '생활법령정보')}).</p>

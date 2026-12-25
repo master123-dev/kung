@@ -3,7 +3,8 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:12px}
 body{margin:0;background:var(--slab);color:var(--ink);font:var(--body)/1.65 var(--read);word-break:keep-all;overflow-wrap:anywhere;overflow-x:hidden}
-h1,h2,h3,.head{font-family:var(--num);font-weight:400;letter-spacing:-.01em;margin:0}
+h1,h2,h3,.head{font-family:var(--num);font-weight:400;letter-spacing:-.01em;margin:0;text-wrap:balance}
+p,li,figcaption{text-wrap:pretty}
 h1{font-size:var(--h1);line-height:1.2}
 h2,.head{font-size:var(--h2);line-height:1.3}
 .in{max-width:var(--in);margin:auto;padding:0 var(--side)}

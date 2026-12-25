@@ -5,6 +5,7 @@ import { night, times, verdict, pack, unpack, reply, paired } from './words.mjs'
 import { match, overlap, pretend, beat } from './pair.mjs';
 import { through } from './through.mjs';
 import { Duo } from './duo.mjs';
+import { pin, deskRoom } from './desk.mjs';
 import { Stage } from './stage.mjs';
 import { After } from './after.mjs';
 
@@ -13,7 +14,7 @@ const kit = JSON.parse($('kit').textContent), root = document.body.dataset.root,
 const touch = matchMedia('(pointer: coarse)').matches;
 const WALK = 13000, MOVE = { run: 12000, pedal: 13000, drop: 20000, jump: 20000 }, LEAST = 4500; // 열 번을 들으면 이보다 일찍 끝난다
 const stage = new Stage(house), after = new After({ kit, root, room: () => duo.room() });
-const duo = new Duo({ relay: document.body.dataset.relay, start: () => measure(), draw: (own, low) => { const r = paint(own, low, { loose: 100 }); $('pairs').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); told.then(() => { if (!job) speak($('p-say').querySelector('strong').textContent); }); return r; } }); // 두 폰 모두 중계의 시계에 맞췄다
+const duo = new Duo({ relay: document.body.dataset.relay, start: () => measure(), draw: (own, low, desk) => { const r = paint(own, low, { loose: 100, desk }); $('pairs').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); told.then(() => { if (!job) speak($('p-say').querySelector('strong').textContent); }); return r; } }); // 두 폰 모두 중계의 시계에 맞췄다
 let told = Promise.resolve(), motion = house.dataset.motion, job = null, first = null, practice = false, ear = null, meter = null, unit = 0, mat = false, bareOn = null, seen = null;
 
 const state = (s) => { house.dataset.state = s; house.dataset.act = s === 'walk' || s === 'move' ? s : 'still'; if (!practice) duo.step(s, motion); };
@@ -89,16 +90,16 @@ function done({ heard, got, clip, evened, facts, wave, move, own }) {
   let both = false;
   if (practice) paint(own, pretend(own, Math.min(1, Math.max(0, (c.ratio - 0.9) / 2.6)), !again), { made: '아랫집 폰도 같이 켰다면 이렇게 나옵니다. 아래층 값은 지어낸 보기입니다. ' }); else { after.hops(own); both = duo.finish(own); }
   $('out').scrollIntoView({ block: 'center', behavior: 'smooth' });
-  if (!practice) told = speak(`${again ? '매트를 깔면 ' : ''}내 걸음의 ${v.edge}${times(c.ratio)}배. ${both ? '아랫집 폰과 맞춰 봅니다.' : v.head}`);
+  if (!practice) told = speak(`${again ? '매트를 깔면 ' : ''}내 걸음의 ${v.edge}${times(c.ratio)}배. ${both ? '두 폰을 맞춰 봅니다.' : v.head}`);
 }
 
-// 두 폰이 적은 시각을 맞춘 그림과 말. 아랫집 값이 진짜가 아니면 made 에 그렇게 적는다
-function paint(own, low, { loose, made = '' } = {}) {
-  const r = match(own, low, loose), did = M[own.k].did, v = paired(r, { did, mat: own.mat, was: own.was }); if (!own.mat) bareOn = r.sure ? r.move.on : null;
-  $('pairs').querySelector('figure').innerHTML = through(r, { did: own.mat ? `매트 위 ${did}` : did }); $('p-say').innerHTML = `${made}<strong>${v.head}</strong>`; $('p-more').textContent = v.body;
+// 두 폰이 적은 시각을 맞춘 그림과 말. 아랫집 값이 진짜가 아니면 made 에 그렇게 적는다. 집 안의 컴퓨터가 대신했으면(desk) 아랫집 값으로 남기지 않는다
+function paint(own, low, { loose, made = '', desk = false } = {}) {
+  const r = match(own, low, loose), did = M[own.k].did, v = paired(r, { did, mat: own.mat, was: own.was, desk }); if (!own.mat) bareOn = r.sure ? r.move.on : null;
+  $('pairs').querySelector('figure').innerHTML = through(r, { did: own.mat ? `매트 위 ${did}` : did, ...(desk ? { desk, who: '이 폰', low: '컴퓨터' } : {}) }); $('p-say').innerHTML = `${made}<strong>${v.head}</strong>`; $('p-more').textContent = v.body;
   if (seen) { const w = verdict({ ...seen, both: true }); $('say').innerHTML = `<strong>${w.head}</strong>${w.body}`; } // 무엇을 할지는 아랫집 결과가 말한다
   stage.stay = r.walk.on + r.move.on > 0; stage.hit(0.01); // 아랫집까지 간 쿵이 있을 때만 이웃이 깬다
-  show('pairs', true); if (!made) after.heard(own, r); return r;
+  show('pairs', true); if (!made && !desk) after.heard(own, r); return r;
 }
 
 function fail(e, how) {
@@ -128,7 +129,8 @@ function ready() {
 // 아랫집이 보낸 답장 주소로 열었을 때: 재던 창이면 두 폰의 시각을 맞추고, 아니면 아랫집이 센 횟수만 보여 준다
 const GAP = { run: 420, pedal: 650, drop: 1700, jump: 1050 }; // 보기로 든 결과에서 한 번 한 번 사이(ms)
 function answered() {
-  const got = unpack(location.hash, Object.keys(M)); if (got.heard === null || job) return; const key = got.k ?? motion, steps = beat(1.8e12, 560);
+  const got = unpack(location.hash, Object.keys(M)); if (got.room && !job) { duo.enter(got.room, true); history.replaceState(null, '', location.pathname + location.search); }
+  if (got.heard === null || job) return; const key = got.k ?? motion, steps = beat(1.8e12, 560);
   const own = got.demo ? { k: key, walk: steps, move: beat(steps.at(-1) + 3600, GAP[key]) } : got.down && after.kept().findLast((x) => (!got.k || x.k === got.k) && overlap(x, got.down)), k = own?.k ?? key;
   house.querySelector(`[name=m][value=${k}]`).checked = true; pick(k); show('claims', false); show('reply', true);
   const r = own && paint(own, got.demo ? pretend(own, 0.7) : got.down, { made: got.demo ? '보기로 든 결과입니다. ' : '' }), v = reply(got.heard), [up, down] = [$('r-up'), $('r-down')];
@@ -154,10 +156,8 @@ $('again').addEventListener('click', () => { pick(motion); house.scrollIntoView(
 $('stop').addEventListener('click', () => { job = null; speechSynthesis?.cancel?.(); });
 $('outside').addEventListener('click', () => { $('note').textContent = openOutside(); });
 
-async function poster() {
-  const { default: make } = await import('./qrcode.mjs'), q = make(0, 'M'); q.addData(location.href.split('#')[0]); q.make();
-  $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 4, scalable: true, title: '폰으로 여는 QR' }); show('poster', true);
-}
+// 컴퓨터 화면의 QR. 이 창에서 아랫집 폰 쪽을 열면 QR을 찍은 폰과 바로 이어지게 방 이름을 싣는다
+async function poster() { await pin($('qr'), new URL(`${location.pathname}#${pack({ room: deskRoom() })}`, location.href).href); show('poster', true); }
 
 // 두 집 그림: 화면에 들어오면 열 번 뛴다. 뛸 때마다 못이 박히고, 바닥을 뚫은 것만 아래층 폰이 센다
 function twin(box) {
@@ -172,5 +172,6 @@ function twin(box) {
 if ($('twin')) twin($('twin'));
 
 stage.clock(); ready(); pick(house.querySelector('[name=m]:checked')?.value ?? motion); setTimeout(() => { if (!job) stage.show(motion); }, 700);
-if (!touch) poster();
+// 컴퓨터에서는 바닥을 재지 않으므로, 주소 보내기 대신 이 컴퓨터를 아랫집 폰으로 쓰는 길을 낸다
+if (!touch) { poster(); if ($('peek')) { Object.assign($('peek'), { textContent: '이 컴퓨터는 아랫집 폰으로 쓰기', className: 'btn' }); show('invite', false); } }
 answered(); addEventListener('hashchange', answered);

@@ -74,7 +74,7 @@ const own = { walk: beat(1.8e12, 560) }; own.move = beat(own.walk.at(-1) + 3600,
 const pair = match(own, pretend(own, 0.7)), nails = pins(pair, '뛰기', { left: 26, wide: 208, gap: 22, head: 104, stop: 139, cross: 152, hit: 188, stray: 203 });
 export const twinKey = legend(pair);
 export const twin = `<svg class="cut thru awake" viewBox="0 0 390 284" role="img" aria-label="보기 그림. ${say(pair, '뛰기')}" data-heard="${pair.move.at.map((x, i) => (x.on ? i + 1 : 0)).filter(Boolean).join()}">
-<path class="skirt" d="M0 125H390"/><path class="s1" d="M0 128H390V150H0z"/><path class="s2" d="M0 148H390V152H0z"/><path class="s3" d="M0 152H390V284H0z"/>
+<path class="skirt" d="M-4 125H394"/><path class="s1" d="M-4 128H394V150H-4z"/><path class="s2" d="M-4 148H394V152H-4z"/><path class="s3" d="M-4 152H394V290H-4z"/>
 ${nails.marks}${nails.bands.map((b, i) => `<text class="up" x="${b.x - 6}" y="78">${b.name} 10번</text><text class="lo" x="${b.x - 6}" y="250"${i ? ' id="got"' : ''}>${b.p.on}</text><text class="cry" x="${b.x - 6}" y="271">번 들림</text>`).join('')}
 <path class="mat" d="M262 120H372"/><g transform="translate(314 74) scale(.72)">${person}</g>
 <g class="boom"><path d="M286 158q30 20 60 0"/><path d="M272 164q44 32 88 0"/></g>

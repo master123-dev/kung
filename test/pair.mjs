@@ -13,6 +13,7 @@ const JOBS = [
   { name: '바로 이어서, 도중에 줄이 끊겼다 이어짐', move: SEVEN, clock: 300, link: 'drop', want: [0, 7, 0] },
   { name: '바로 이어서, 아무것도 안 들림', move: [], clock: 0, link: 'live', want: [0, 0, 0] },
   { name: '바로 이어서, 다른 집 소리만 들림', move: [], stray: [['walk', 700], ['walk', 3900], ['move', 5100]], clock: 0, link: 'live', want: [0, 0, 3] },
+  { name: '컴퓨터가 아랫집 폰을 대신, QR을 찍어 이음', move: SEVEN, stray: [['walk', 2400]], clock: 1500, link: 'desk', want: [0, 7, 1] },
   { name: '중계가 꺼짐, 답장 주소로', move: SEVEN, stray: [['walk', 2300], ['walk', 7700]], clock: 250, link: 'reply', want: [0, 7, 2] },
 ];
 
@@ -36,7 +37,7 @@ function below(cfg) {
 const shot = async (g, name, part) => { if (process.env.SHOTS) await (part ? g.locator(part) : g).screenshot({ path: `${process.env.SHOTS}/${name}.png` }); };
 const server = await serve(), site = server.url, home = new URL(site).origin, browser = await playwright.chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 async function once(job, seed) {
-  const enter = rooms(home), lines = { up: [], down: [] }, errors = []; let round = 0;
+  const enter = rooms(home), lines = { up: [], down: [] }, errors = []; let round = 0, alone = false;
   const open = async (side, device, init) => {
     const c = await browser.newContext({ ...playwright.devices[device], locale: 'ko-KR', permissions: ['microphone'] }), g = await c.newPage(); g.on('pageerror', (e) => errors.push(`${side}: ${e.message}`));
     await c.routeWebSocket(/\/[a-z2-9]{10}\/(up|down)$/, async (ws) => {
@@ -45,16 +46,24 @@ async function once(job, seed) {
     });
     await g.addInitScript(fakeMic, { seed, noise: 0.0012 }); await g.addInitScript(init, job); return g;
   };
-  const up = await open('up', 'Pixel 7', above), down = await open('down', 'iPhone 15', below);
+  const up = await open('up', 'Pixel 7', above), down = await open('down', job.link === 'desk' ? 'Desktop Chrome' : 'iPhone 15', below);
   await up.exposeFunction('fell', async (now, start, at) => {
+    if (alone) return;
     const pass = (now === 'walk' ? job.walk ?? [] : round ? job.mat : job.move).map((n) => ({ t: at[n - 1], amp: 0.012 + (n % 3) * 0.004 })), stray = round ? [] : (job.stray ?? []).filter((x) => x[0] === now).map((x) => ({ t: start + x[1], amp: 0.05 }));
     await down.evaluate((l) => soon(l), [...pass, ...stray]); if (job.link === 'drop' && now === 'move') { lines.up.at(-1).cut(); lines.down.at(-1).cut(); }
   });
   const read = (g) => g.evaluate(() => { const f = document.querySelector('#pairs svg'), n = (s) => f.querySelectorAll(s).length; return document.getElementById('pairs').hidden ? null : { on: [...f.querySelectorAll('.lo')].map((t) => parseInt(t.textContent, 10)), other: n('.else'), say: `${document.getElementById('p-say').textContent} ${document.getElementById('p-more').textContent}` }; });
   const settle = async (g) => { await g.waitForFunction(() => !document.getElementById('pairs').hidden, null, { timeout: 60000 }); await g.waitForTimeout(1800); return read(g); };
   try {
-    await up.goto(site, { waitUntil: 'load' }); await up.waitForTimeout(800); await up.locator('#invite').click(); await up.waitForTimeout(400); await shot(up, 'up1-sent'); const link = (await up.evaluate(() => window.shared)).match(/http\S+/)[0];
-    await down.goto(link, { waitUntil: 'load' }); await down.waitForTimeout(600); await shot(down, 'down1-open'); await up.evaluate(() => scrollTo(0, 0)); await shot(up, 'up2-opened'); await down.locator('#start').click(); await down.waitForFunction(() => document.getElementById('flat').dataset.state === 'listen'); let both;
+    if (job.link === 'desk') {
+      // 컴퓨터 첫 화면의 QR을 폰으로 찍고 먼저 혼자 잰다. 그제야 폰에 컴퓨터와 같이 재는 길이 뜬다. 그다음 컴퓨터에서 아랫집 폰 쪽으로 넘어간다
+      await down.goto(site, { waitUntil: 'load' }); await down.waitForSelector('#qr[data-to]'); await up.goto(await down.getAttribute('#qr', 'data-to'), { waitUntil: 'load' }); await up.waitForTimeout(800);
+      if (await up.locator('#duo').isVisible() || new URL(up.url()).hash) errors.push('QR을 찍자마자 폰에 말이 떴거나 방 이름이 주소에 남았다'); await shot(down, 'desk1-home');
+      alone = true; await up.locator('#go').click(); await up.waitForFunction(() => document.getElementById('house').dataset.state === 'done', null, { timeout: 60000 }); await up.waitForTimeout(700); await shot(up, 'desk2-alone'); alone = false;
+      if (!await up.locator('#duo').isVisible() || !/컴퓨터에서/.test(await up.locator('#duo-say').textContent())) errors.push('혼자 재고 나서 컴퓨터와 같이 재는 길이 뜨지 않았다');
+      await down.locator('#peek').click(); await down.waitForSelector('#start');
+    } else { await up.goto(site, { waitUntil: 'load' }); await up.waitForTimeout(800); await up.locator('#invite').click(); await up.waitForTimeout(400); await shot(up, 'up1-sent'); await down.goto((await up.evaluate(() => window.shared)).match(/http\S+/)[0], { waitUntil: 'load' }); }
+     await down.waitForTimeout(600); await shot(down, 'down1-open'); await up.evaluate(() => scrollTo(0, 0)); await shot(up, 'up2-opened'); await down.locator('#start').click(); await down.waitForFunction(() => document.getElementById('flat').dataset.state === 'listen'); let both;
     if (job.link === 'reply') {
       await up.locator('#go').click(); await up.waitForFunction(() => document.getElementById('house').dataset.state === 'done', null, { timeout: 60000 });
       await down.locator('#done').click(); await down.locator('#back').click(); const back = (await down.evaluate(() => window.shared)).match(/http\S+/)[0], tab = await up.context().newPage(); await tab.goto(back, { waitUntil: 'load' }); both = [await settle(tab)];

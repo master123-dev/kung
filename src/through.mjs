@@ -14,11 +14,12 @@ export function pins(r, did, g) {
   const end = bands.length ? bands.at(-1).from + bands.at(-1).len : 0, rest = bands.length ? r.other.map((t, i) => { const b = bands.find((v) => t >= v.from - 300 && t <= v.from + v.len + 300), x = b ? at(b, t) : t < bands[0].from ? g.left - 30 + (i % 3) * 9 : t > end ? g.left + g.wide + 24 - (i % 3) * 9 : n1(bands[1].x - g.gap / 2); return `<circle class="else" cx="${Math.max(6, x)}" cy="${g.stray}" r="4"/>`; }).join('') : '';
   return { bands, marks: marks + rest };
 }
-export const say = (r, did) => `${[['걷기', r.walk], [did, r.move]].filter(([, p]) => p.all).map(([name, p]) => `${name} ${p.all}번 가운데 ${p.on}번이 아랫집 폰에 들렸다`).join('. ')}${r.other.length ? `. 때가 맞지 않는 소리 ${r.other.length}번은 뺐다` : ''}`;
-export const legend = (r) => `<span class="k4">아래층까지 간 쿵</span> <span class="k5">바닥에서 멎은 쿵</span>${r.other.length ? ' <span class="k6">때가 맞지 않아 뺀 소리</span>' : ''}`;
+// desk 는 집 안의 컴퓨터가 아랫집 폰을 대신했는지
+export const say = (r, did, desk = false) => `${[['걷기', r.walk], [did, r.move]].filter(([, p]) => p.all).map(([name, p]) => `${name} ${p.all}번 가운데 ${p.on}번이 ${desk ? '컴퓨터' : '아랫집 폰'}에 들렸다`).join('. ')}${r.other.length ? `. 때가 맞지 않는 소리 ${r.other.length}번은 뺐다` : ''}`;
+export const legend = (r, desk = false) => `<span class="k4">${desk ? '컴퓨터' : '아래층'}까지 간 쿵</span> <span class="k5">${desk ? '가다가' : '바닥에서'} 멎은 쿵</span>${r.other.length ? ' <span class="k6">때가 맞지 않아 뺀 소리</span>' : ''}`;
 
-export function through(r, { did, who = '우리 집', low = '아랫집' }) {
+export function through(r, { did, who = '우리 집', low = '아랫집', desk = false }) {
   const { bands, marks } = pins(r, did, { left: 30, wide: 300, gap: 26, head: 46, stop: 75, cross: 94, hit: 132, stray: 148 });
   const words = bands.map((b) => `<text class="up" x="${n1(b.x - 5)}" y="24">${b.name} ${b.p.all}번</text><text class="lo" x="${n1(b.x - 5)}" y="190">${b.p.on}<tspan>번 들림</tspan></text>`).join('');
-  return `<svg class="thru" viewBox="0 0 360 202" role="img" aria-label="${say(r, did)}"><path class="w" d="M0 0H360V64H0z"/><path class="s" d="M0 64H360V92H0z"/><path class="e" d="M0 90H360V94H0z"/>${marks}${words}<text class="up end" x="352" y="24">${who}</text><text class="end" x="352" y="190">${low}</text></svg><figcaption>${legend(r)}</figcaption>`;
+  return `<svg class="thru" viewBox="0 0 360 202" role="img" aria-label="${say(r, did, desk)}"><path class="w" d="M0 0H360V64H0z"/><path class="s" d="M0 64H360V92H0z"/><path class="e" d="M0 90H360V94H0z"/>${marks}${words}<text class="up end" x="352" y="24">${who}</text><text class="end" x="352" y="190">${low}</text></svg><figcaption>${legend(r, desk)}</figcaption>`;
 }
