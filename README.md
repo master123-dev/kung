@@ -229,7 +229,7 @@ GitHub Actions([`site.yml`](.github/workflows/site.yml), `cron: '20 1 * * *'`)�
 | `site/listen.mjs` `site/duo.mjs` `site/line.mjs` | 아랫집 폰, 두 폰을 이어 같이 재기 |
 | `site/find.mjs` `site/card.mjs` | 이름 찾기, 결과 그림 |
 | `test/*.test.mjs` | `npm test` 65가지. 받기, 줄이기, 세기, 재기, 두 폰 맞추기, 중계, 쪽마다 다른 제목과 링크 |
-| `test/match.mjs` | 두 폰 맞추기를 지어낸 쿵으로 8천 번 |
+| `test/match.mjs` | 지어낸 쿵으로 두 폰 맞추기를 1만 6천 번 |
 | `test/phone.mjs` `test/thump.mjs` `test/pair.mjs` | 진짜 브라우저로 배치, 재는 값, 폰 두 대를 처음부터 끝까지(playwright 필요) |
 | `test/live.mjs` | 떠 있는 중계가 두 폰을 이어 주는지 |
 
