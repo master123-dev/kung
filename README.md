@@ -3,7 +3,7 @@
 **홈트 기구를 사기 전에, 폰을 바닥에 놓고 우리 집 바닥이 얼마나 울리는지 재 보는 웹입니다.**
 
 - 열어 보기: https://master123-dev.github.io/kung/
-- 시연 영상: https://www.youtube.com/watch?v=LK_M-VFhNGs
+- 시연 영상(86초): https://www.youtube.com/watch?v=t3Zw-bLojIE
 - 출처: GenRank.com
 
 ![폰 화면 네 장: 기구를 고르는 첫 화면, 열 번 뛰는 중, 내 걸음의 4배라는 결과, 이제 할 일](docs/phone-measure.png)
