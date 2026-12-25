@@ -2,11 +2,12 @@
 import { mkdir, readFile, writeFile, readdir, cp, rm } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { motionCss } from './scene.mjs';
+import { color, rootCss, withWidths } from './design.mjs';
 import { flat, quiet, compare, byMotion, dots, names } from './finding.mjs';
 import { GR, h, day, db, echo } from './parts.mjs';
 import { pages as plan } from './pages.mjs';
 import { draw } from './og.mjs';
-import { describe } from '../site/fresh.mjs';
+import { describe } from './state.mjs';
 
 const DATA = process.env.DATA_DIR ?? 'data', OUT = process.env.OUT_DIR ?? 'dist', STATUS = process.env.STATUS_FILE ?? '.status.json';
 const ORIGIN = (process.env.SITE_ORIGIN ?? 'http://localhost:8000').replace(/\/$/, '');
@@ -32,7 +33,8 @@ const first = describe(status);
 
 await rm(OUT, { recursive: true, force: true });
 await cp('site', OUT, { recursive: true });
-await writeFile(`${OUT}/style.css`, `${await readFile('site/style.css', 'utf8')}\n/* src/scene.mjs 가 계산한 다리 움직임 */\n${motionCss}\n`);
+for (const f of ['design.mjs', 'state.mjs']) await cp(`src/${f}`, `${OUT}/${f}`); // 브라우저도 같이 쓰는 파일
+await writeFile(`${OUT}/style.css`, `/* src/design.mjs */\n${rootCss}\n${withWidths(await readFile('src/style.css', 'utf8'))}\n/* src/scene.mjs 가 계산한 다리 움직임 */\n${motionCss}\n`);
 // 파일 내용이 바뀌면 주소도 바뀌게 해서, 폰에 남은 옛 파일과 섞이지 않게 한다
 const code = (await readdir(OUT)).filter((f) => /\.(mjs|css)$/.test(f)).sort(), hash = createHash('sha1');
 for (const f of code) hash.update(await readFile(`${OUT}/${f}`));
@@ -46,14 +48,14 @@ const page = ({ path, title, desc, body, og, app, find, listen }) => {
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${h(title)}</title><meta name="description" content="${h(desc)}"><link rel="canonical" href="${url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="쿵"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="${h(title)}"><meta property="og:description" content="${h(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${ORIGIN}${root}og/${encodeURIComponent(og.k)}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#e2bd78"><link rel="icon" href="${root}icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="${root}icon-180.png"><link rel="manifest" href="${root}manifest.webmanifest">
+<meta name="theme-color" content="${color.wall}"><link rel="icon" href="${root}icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="${root}icon-180.png"><link rel="manifest" href="${root}manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&display=swap">
 <link rel="stylesheet" href="${root}style.css?v=${stamp}"></head><body data-root="${root}">
 <header><a class="logo" href="${root}">쿵</a><nav aria-label="쪽">${NAV.map(([p, t]) => `<a href="${root}${p}"${path === p ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></header>
 <p id="notice" class="notice" role="status" data-level="${first.level}"${first.level === 'ok' ? ' hidden' : ''}>${h(first.text)}</p>
 <main>${body}</main>
 <footer><div class="in"><p id="fresh">${h(first.text)}</p><p>출처: GenRank.com (<a href="${GR}/c/${week.category}" rel="noopener">홈트레이닝 및 피트니스 기구</a>, ${day(weeks[0].week_start)} 주부터 ${day(week.week_start)} 주까지 측정). 제품 사양은 다나와에서 ${day(checked.on)}에 확인했습니다.</p><p><a href="https://github.com/master123-dev/kung" rel="noopener">코드와 세는 방법</a></p></div></footer>
-${app ? `<script type="application/json" id="kit">${JSON.stringify(kit).replace(/</g, '\\u003c')}</script>${script('app.mjs')}` : ''}${find ? script('find.mjs') : ''}${listen ? script('listen.mjs') : ''}${script('fresh.mjs')}</body></html>`;
+${app ? `<script type="application/json" id="kit">${JSON.stringify(kit).replace(/</g, '\\u003c')}</script>${script('app.mjs')}` : ''}${find ? script('find.mjs') : ''}${listen ? script('listen.mjs') : ''}${script('state.mjs')}</body></html>`;
 };
 
 for (const p of pages) { const dir = `${OUT}/${decodeURIComponent(p.path)}`; await mkdir(dir, { recursive: true }); await writeFile(`${dir}index.html`, page(p)); }
@@ -62,7 +64,7 @@ await writeFile(`${OUT}/404.html`, page({ path: '404.html', og: { k: 'home' }, t
 
 await writeFile(`${OUT}/status.json`, JSON.stringify(status));
 await writeFile(`${OUT}/names.json`, JSON.stringify({ week: week.week_start, weeks: weeks.length, names: site.all.map((n) => ({ s: n.slug, n: n.name, ...(n.motion === 'any' ? {} : { m: n.motion }), l: n.last, ...(n.db.length ? { a: n.db.map(db).join(', ') } : {}), ...(n.spec ? { d: db({ v: n.spec.listed, hi: n.spec.hi }) } : {}), ...(n.noise && !echo(n) ? { q: n.noise.text } : {}) })) }));
-await writeFile(`${OUT}/manifest.webmanifest`, JSON.stringify({ name: '쿵', short_name: '쿵', description: '우리 집 바닥이 얼마나 울리는지 폰으로 재 보기', lang: 'ko', start_url: root, scope: root, display: 'standalone', background_color: '#e2bd78', theme_color: '#e2bd78', icons: [192, 512].map((s) => ({ src: `${root}icon-${s}.png`, sizes: `${s}x${s}`, type: 'image/png', purpose: 'any maskable' })) }));
+await writeFile(`${OUT}/manifest.webmanifest`, JSON.stringify({ name: '쿵', short_name: '쿵', description: '우리 집 바닥이 얼마나 울리는지 폰으로 재 보기', lang: 'ko', start_url: root, scope: root, display: 'standalone', background_color: color.wall, theme_color: color.wall, icons: [192, 512].map((s) => ({ src: `${root}icon-${s}.png`, sizes: `${s}x${s}`, type: 'image/png', purpose: 'any maskable' })) }));
 await writeFile(`${OUT}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.filter((p) => p.listed !== false).map((p) => `<url><loc>${ORIGIN}${root}${p.path}</loc><lastmod>${week.week_start}</lastmod></url>`).join('')}</urlset>`);
 await writeFile(`${OUT}/robots.txt`, `User-agent: *\nAllow: /\nSitemap: ${ORIGIN}${root}sitemap.xml\n`);
 const drawn = await draw(pages.map((p) => p.og), OUT);

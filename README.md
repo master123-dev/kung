@@ -1,31 +1,66 @@
 # 쿵
 
-**홈트 기구를 사기 전에, 폰을 바닥에 놓고 우리 집 바닥이 얼마나 울리는지 재 보는 웹입니다.**
+**홈트 기구를 사기 전에, 폰을 바닥에 놓고 우리 집 바닥이 얼마나 울리는지 재 보는 웹입니다.** 아파트에 사는 사람이 러닝머신이나 덤벨을 결제하기 직전에 엽니다.
 
-- 열어 보기: https://master123-dev.github.io/kung/
-- 시연 영상(86초): https://www.youtube.com/watch?v=t3Zw-bLojIE
-- 출처: GenRank.com
+제품이 몇 dB인지 견주는 곳이 아닙니다. 같은 러닝머신도 집과 사람에 따라 아랫집에 다르게 들립니다. 그래서 내 발과 내 바닥을 재고, 아랫집 폰으로 몇 번 들렸는지 세어 봅니다.
 
-![폰 화면 네 장: 기구를 고르는 첫 화면, 열 번 뛰는 중, 내 걸음의 4배라는 결과, 이제 할 일](docs/phone-measure.png)
+[열어 보기](https://master123-dev.github.io/kung/) | [시연 영상 86초](https://www.youtube.com/watch?v=t3Zw-bLojIE) | 출처: GenRank.com
 
-아파트에 사는 사람이 러닝머신이나 덤벨을 결제하기 직전에 엽니다. AI에게 물으면 "저소음"이라는 답이 돌아오지만, 아랫집에 들리는 것은 기계 소리가 아니라 발이 바닥을 치는 소리입니다.
-
-1. 첫 화면에서 기구를 고르면 AI 답이 그 기구의 소음을 어떻게 적었는지 바로 나옵니다. 앱도 가입도 마이크도 필요 없습니다.
-2. 빨간 단추를 누르고 폰을 바닥에 놓습니다. 열 걸음 걷고, 그 기구로 할 동작을 열 번 하면 "내 걸음의 몇 배"인지 1분 안에 나옵니다. 컴퓨터에서는 스페이스바로 연습하거나 QR을 찍어 폰에서 엽니다.
-3. 잰 값에 맞춰 매트를 깔고 다시 재거나, 덜 울릴 만한 이름을 보거나, 아랫집에 쪽지를 보냅니다.
+1. 기구를 고르면 AI 답이 그 소음을 어떻게 적었는지 바로 나옵니다. 가입도 마이크도 필요 없습니다.
+2. 빨간 단추를 누르고 폰을 바닥에 놓습니다. 열 걸음 걷고 그 기구로 할 동작을 열 번 하면 "내 걸음의 몇 배"인지 1분 안에 나옵니다. 컴퓨터에서는 스페이스바로 연습합니다.
+3. 잰 값에 따라 매트를 깔고 다시 재거나, 덜 울릴 만한 이름을 보거나, 아랫집에 쪽지를 보냅니다.
 
 ## 답을 하나씩 읽어서는 보이지 않던 것
 
-GenRank.com에 쌓인 10주(2026년 10월 18일 주부터 12월 20일 주까지) 홈트 기구 답 408개를 겹쳐 보고 찾았습니다. 모두 [`src/finding.mjs`](src/finding.mjs)가 자료에서 세고, 새 주가 들어오면 다시 셉니다. 답과 출처는 [AI가 적은 소음](https://master123-dev.github.io/kung/noise/)에서 하나씩 볼 수 있습니다.
+10주 치 홈트 기구 답 408개를 겹쳐 세어 찾았습니다([`src/finding.mjs`](src/finding.mjs)). 답과 출처는 [AI가 적은 소음](https://master123-dev.github.io/kung/noise/)에서 하나씩 볼 수 있습니다.
 
-1. **조용하다는 숫자는 글 한 편에서 나왔습니다.** 실내 자전거를 8~12dB라고 적은 답은 13개입니다. AI 4종이 8주에 걸쳐 따로 적었는데 출처를 모아 보니 13개 모두 같은 블로그 글을 달고 있었습니다. 그 글을 달지 않은 답 41개에는 이런 숫자가 한 번도 없었습니다.
-2. **그 숫자는 판매 사양과 다릅니다.** 답 8개가 8dB라고 적은 엑사이더 ES370이 다나와에는 45dB입니다. 이름 붙은 숫자를 다나와와 맞춰 본 제품 10개 가운데 3개가 34~45dB 달랐고 7개는 같았습니다.
-3. **잰 자리가 빠졌습니다.** 이고진 U3의 20.1dB는 AI가 인용한 글에서 아래층에 전해진 소리였는데, 답에는 제품 소음으로 적혔습니다.
-4. **발 충격은 잘 말하지 않습니다.** 러닝머신 답 66개가 모두 소음을 말했지만, 모터가 조용해도 발 충격은 따로라고 알린 답은 20개입니다. 그래서 쿵은 기계가 아니라 바닥을 잽니다.
+- 실내 자전거를 8~12dB라고 적은 답 13개가 모두 같은 블로그 글 한 편을 출처로 달았습니다. 그 글을 달지 않은 답 41개에는 그런 숫자가 없었습니다.
+- 답 8개가 8dB라고 적은 엑사이더 ES370은 다나와에 45dB로 올라와 있습니다.
+- 이고진 U3의 20.1dB는 AI가 인용한 글에서 아래층에 전해진 소리였는데, 답에는 제품 소음으로 적혔습니다.
+- 러닝머신 답 66개가 모두 소음을 말했지만, 모터가 조용해도 발 충격은 따로라고 알린 답은 20개입니다. 그래서 쿵은 기계가 아니라 바닥을 잽니다.
 
-![폰 화면 네 장: AI 답과 다나와의 dB를 한 자에 놓은 그림, 답 13개가 글 한 편으로 모이는 그림, 두 집 폰 두 대, 아랫집 폰이 센 횟수](docs/phone-finding.png)
+## 돌리는 법
 
-AI 답의 숫자와 출처는 모두 API 응답에서 옵니다. 견줄 다나와 사양만 2026년 12월 24일에 확인해 주소와 함께 [`src/checked.json`](src/checked.json)에 적어 두었습니다.
+```
+npm ci
+npm test              # 받기부터 쪽 만들기까지 가짜 API로 시험
+npm run sample        # 키 없이, 지어낸 답으로 dist/ 만들기
+GENRANK_API_KEY=... npm run fetch && npm run build    # 진짜 답으로 dist/ 만들기
+```
+
+## 쓴 GenRank.com API
+
+[`src/fetch.mjs`](src/fetch.mjs)가 `https://www.genrank.com/api/v2` 아래 세 경로를 부릅니다.
+
+- `GET /runs?language=ko` 끝난 주와 재는 중인 주
+- `GET /categories/products-sports-fitness/questions?language=ko` 질문 목록
+- `GET /questions/{slug}/results?language=ko&week={주}` 답, 추천 이름, 출처
+
+GitHub Actions([`site.yml`](.github/workflows/site.yml), `cron: '20 1 * * *'`)가 매일 오전 10시 20분에 보고, 새 주가 끝났으면 받아서 `data/{주}.json`에 저장하고 쪽을 다시 만듭니다. 키는 저장소 비밀값에만 있습니다.
+
+## 비거나 늦거나 오류일 때
+
+까닭을 화면에 적습니다([`src/state.mjs`](src/state.mjs)). 저장해 둔 답과 바닥 재기는 그대로 됩니다.
+
+- API 오류: "오늘 GenRank.com에서 새 답을 받지 못했습니다(503)." [미리 보기](https://master123-dev.github.io/kung/?state=error)
+- 답이 빈 주: "12월 27일 주는 답이 비어 있었습니다. 대신…" [미리 보기](https://master123-dev.github.io/kung/?state=empty)
+- 느린 응답: "인터넷이 느려 아직 불러오는 중입니다." 끊기면 까닭과 `다시 불러오기` 단추
+- 찾는 이름이 없음: 몇 주 동안 나오지 않았는지와 다나와에서 사양 찾기
+
+## 생김새
+
+아파트를 세로로 자른 그림 한 장입니다. 내리면 위층 벽지에서 콘크리트 바닥, 불 꺼진 아래층, 1층 게시판, 우편함으로 내려갑니다. 색은 그 자리의 재료에서 가져왔고 [`src/design.mjs`](src/design.mjs) 한 곳에 있습니다. 색이 번지는 배경, 이모지 아이콘, 카드 격자는 없습니다.
+
+```js
+// src/design.mjs 가운데 일부
+color = { wall: '#e2bd78', slab: '#b9b2a6', night: '#1b2340', lamp: '#ffd56a', red: '#cf2e1c' }
+size  = { body: '17px', count: 'clamp(170px,52vw,230px)', tap: '48px' }
+at    = { two: 700, wide: 900 }  // 폭 320px부터 한 줄, 넓어지면 두 번 바뀐다
+```
+
+바닥에 놓인 폰을 서서 내려다보며 쓰므로, 재는 동안 센 숫자 하나가 화면 폭의 절반을 차지하고 할 일은 말과 삐 소리로도 알려 줍니다.
+
+![폰 화면 네 장: 기구를 고르는 첫 화면, 열 번 뛰는 중, 내 걸음의 4배라는 결과, 이제 할 일](docs/phone-measure.png)
 
 ## 잰 값에 따라 달라지는 것
 
@@ -48,15 +83,34 @@ AI 답의 숫자와 출처는 모두 API 응답에서 옵니다. 견줄 다나�
 
 지난 값은 그 폰에만 남고, 가입은 없습니다.
 
+![폰 화면 네 장: AI 답과 다나와의 dB를 한 자에 놓은 그림, 답 13개가 글 한 편으로 모이는 그림, 두 집 폰 두 대, 아랫집 폰이 센 횟수](docs/phone-finding.png)
+
 ## 폰에서
 
-바닥에 놓인 폰을 서서 내려다보며 씁니다. 그래서 이렇게 만들었습니다.
-
-- 재는 동안 화면에는 센 숫자 하나가 화면 폭의 절반 크기로 나옵니다. 할 일은 말과 삐 소리로도 알려 주어 화면을 보지 않아도 됩니다.
 - 재는 동안 화면이 꺼지지 않게 붙잡습니다. 전화가 오거나 다른 앱으로 넘어가면 멈춘 까닭과 다시 재는 법이 나옵니다.
 - 카카오톡이나 네이버 앱 안에서 열어 마이크가 막히면 크롬이나 사파리에서 여는 단추가 나옵니다.
 - 본문은 17px, 누르는 단추는 높이 44px 이상입니다. 노치와 아래 막대 자리는 비웁니다.
 - 폭 320, 360, 390, 430px과 가로로 눕힌 화면에서 쪽 열 가지를 열어 옆으로 넘치는 것이 없는지 확인했습니다(12월 25일). 움직임 줄이기를 켠 폰에서는 그림이 멈춥니다.
+- Lighthouse(모바일)로 잰 값은 검색 100, 접근성 100, 성능 97입니다(12월 25일).
+
+## 미리 볼 수 있는 상태
+
+받아 오는 쪽이 결과를 `status.json`에 적고 화면은 그걸 읽습니다. 주소 끝에 붙이면 그때 나오는 화면을 미리 봅니다.
+
+| 때 | 화면에 나오는 말 | 미리 보기 |
+|---|---|---|
+| API 오류 | 오늘 GenRank.com에서 새 답을 받지 못했습니다(503). 저장해 둔 … | [`?state=error`](https://master123-dev.github.io/kung/?state=error) |
+| 답이 빈 주 | 12월 27일 주는 답이 비어 있었습니다. 대신 … | [`?state=empty`](https://master123-dev.github.io/kung/?state=empty) |
+| 새 주를 재는 중 | GenRank.com이 12월 27일 주를 재는 중입니다. | [`?state=measuring`](https://master123-dev.github.io/kung/?state=measuring) |
+| 이틀 넘게 확인 못 함 | 이틀 넘게 새 답을 확인하지 못했습니다. | [`?state=stale`](https://master123-dev.github.io/kung/?state=stale) |
+| 느린 응답 | 인터넷이 느려 아직 불러오는 중입니다. | [`?state=slow`](https://master123-dev.github.io/kung/?state=slow#find) 이름 찾기 |
+| 끊김, 요청 실패 | 까닭과 `다시 불러오기` 단추 | [`?state=offline`](https://master123-dev.github.io/kung/?state=offline#find) 이름 찾기 |
+| 찾는 이름이 없음 | 10주 동안 AI 답에 나오지 않았습니다. 다나와에서 사양 찾기 | 이름 찾기 |
+| 마이크가 막힘, 끊김, 무음 | 무엇을 하면 되는지와 다시 재기 | |
+
+일부 답만 비면 몇 개 가운데 몇 개를 뺐는지 맨 아래에 적습니다.
+
+![폰 화면 네 장: API 오류를 알리는 첫 화면, 느린 응답, 받지 못했을 때, 찾은 결과](docs/phone-states.png)
 
 ## 주소
 
@@ -81,34 +135,7 @@ AI 답의 숫자와 출처는 모두 API 응답에서 옵니다. 견줄 다나�
 | `/e/엑사이더-es370/` | 엑사이더 ES370 소음, AI는 8dB라고 적었습니다 | [`og/e-엑사이더-es370.png`](https://master123-dev.github.io/kung/og/e-%EC%97%91%EC%82%AC%EC%9D%B4%EB%8D%94-es370.png) |
 | `/noise/` | AI가 적은 소음 숫자, 어디서 왔을까 | [`og/noise.png`](https://master123-dev.github.io/kung/og/noise.png) |
 
-Lighthouse(모바일)로 잰 값은 검색 100, 접근성 100, 성능 97입니다(12월 25일).
-
-## 자료가 비거나 늦거나 오류일 때
-
-![폰 화면 네 장: API 오류를 알리는 첫 화면, 느린 응답, 받지 못했을 때, 찾은 결과](docs/phone-states.png)
-
-받아 오는 쪽이 결과를 `status.json`에 적고, 화면은 그걸 읽어 맨 위에 알립니다. 어느 때든 저장해 둔 답은 보이고 바닥 재기는 됩니다. 주소 끝에 붙이면 미리 볼 수 있습니다.
-
-| 때 | 화면에 나오는 말 | 미리 보기 |
-|---|---|---|
-| API 오류 | 오늘 GenRank.com에서 새 답을 받지 못했습니다(503). 저장해 둔 … | [`?state=error`](https://master123-dev.github.io/kung/?state=error) |
-| 답이 빈 주 | 12월 27일 주는 답이 비어 있었습니다. 대신 … | [`?state=empty`](https://master123-dev.github.io/kung/?state=empty) |
-| 새 주를 재는 중 | GenRank.com이 12월 27일 주를 재는 중입니다. | [`?state=measuring`](https://master123-dev.github.io/kung/?state=measuring) |
-| 이틀 넘게 확인 못 함 | 이틀 넘게 새 답을 확인하지 못했습니다. | [`?state=stale`](https://master123-dev.github.io/kung/?state=stale) |
-| 느린 응답 | 인터넷이 느려 아직 불러오는 중입니다. | [`?state=slow`](https://master123-dev.github.io/kung/?state=slow#find) 이름 찾기 |
-| 끊김, 요청 실패 | 까닭과 `다시 불러오기` 단추 | [`?state=offline`](https://master123-dev.github.io/kung/?state=offline#find) 이름 찾기 |
-| 찾는 이름이 없음 | 10주 동안 AI 답에 나오지 않았습니다. 다나와에서 사양 찾기 | 이름 찾기 |
-| 마이크가 막힘, 끊김, 무음 | 무엇을 하면 되는지와 다시 재기 | |
-
-일부 답만 비면 몇 개 가운데 몇 개를 뺐는지 아래에 적습니다.
-
-## 쓴 GenRank.com API
-
-`https://www.genrank.com/api/v2` 아래 세 경로입니다 ([`src/fetch.mjs`](src/fetch.mjs)).
-
-- `GET /runs?language=ko` 끝난 주와 재는 중인 주
-- `GET /categories/products-sports-fitness/questions?language=ko` 질문 목록
-- `GET /questions/{slug}/results?language=ko&week={주}` 답, 추천 이름, 출처
+## 자료 옆에 붙는 링크
 
 받은 자료 옆에는 그 답을 볼 수 있는 GenRank.com 쪽과 측정 주를 적습니다.
 
@@ -120,19 +147,7 @@ Lighthouse(모바일)로 잰 값은 검색 100, 접근성 100, 성능 97입니�
 | 재고 나서 나오는 이름 | 질문 쪽, 측정 주 |
 | 모든 쪽 맨 아래 | [카테고리 쪽](https://www.genrank.com/ko-kr/c/products-sports-fitness), 모은 기간 |
 
-매일 오전 10시 20분에 GitHub Actions가 주 목록을 보고, 새 주가 끝났을 때만 답을 받아 `data/{주}.json`에 저장하고 쪽을 다시 만듭니다. 답 원문은 저장하지 않고 이름, 소음 문장, dB 숫자, 숫자를 적은 답의 출처 주소만 남깁니다 ([`src/distill.mjs`](src/distill.mjs)). 분당 한도 아래로 나눠 부르고, 429와 5xx는 기다렸다 다시 부릅니다.
-
-## 돌리는 법
-
-```
-npm ci
-npm test                              # 받기부터 쪽 만들기까지 가짜 API로 시험
-GENRANK_API_KEY=... npm run fetch     # data/ 에 빠진 주를 채움
-npm run build                         # dist/
-npm run sample                        # 키 없이, 지어낸 답으로 dist/ 만들기
-```
-
-키는 저장소 비밀값 `GENRANK_API_KEY`에만 있고 브라우저로 보내지 않습니다.
+답 원문은 저장하지 않고 이름, 소음 문장, dB 숫자, 숫자를 적은 답의 출처 주소만 남깁니다([`src/distill.mjs`](src/distill.mjs)). 분당 한도 아래로 나눠 부르고, 429와 5xx는 기다렸다 다시 부릅니다. 견줄 다나와 사양만 2026년 12월 24일에 확인해 주소와 함께 [`src/checked.json`](src/checked.json)에 적어 두었습니다.
 
 ## 무엇을 재나
 
@@ -147,8 +162,11 @@ npm run sample                        # 키 없이, 지어낸 답으로 dist/ �
 |---|---|
 | `src/fetch.mjs` `src/distill.mjs` | 받아서 줄이기 |
 | `src/finding.mjs` | 주를 겹쳐 사실 찾기 |
-| `src/build.mjs` `src/pages.mjs` `src/parts.mjs` `src/scene.mjs` `src/og.mjs` | 쪽, 그림, 공유 그림 |
-| `site/app.mjs` `site/after.mjs` `site/listen.mjs` `site/find.mjs` `site/fresh.mjs` | 재기, 그다음 할 일, 아랫집 폰, 이름 찾기, 자료 상태 |
+| `src/state.mjs` | 비거나 늦거나 오류일 때 화면에 나오는 말과 단추 |
+| `src/design.mjs` `src/style.css` `src/scene.mjs` `src/og.mjs` | 색과 크기, 화면 양식, 움직이는 그림, 공유 그림 |
+| `src/build.mjs` `src/pages.mjs` `src/parts.mjs` | 쪽 만들기 |
+| `site/app.mjs` `site/ear.mjs` `site/meter.mjs` `site/after.mjs` | 재기, 듣기, 견주기, 그다음 할 일 |
+| `site/listen.mjs` `site/find.mjs` `site/card.mjs` | 아랫집 폰, 이름 찾기, 결과 그림 |
 
 코드와 문구, 코드로 그린 SVG 그림은 Claude Code의 도움으로 만들었습니다. 이미지 생성 도구는 쓰지 않았습니다. QR은 qrcode-generator(MIT), 공유 그림은 resvg-js(MPL-2.0), 글꼴은 Black Han Sans와 Gowun Dodum(OFL)입니다.
 

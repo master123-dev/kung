@@ -1,4 +1,5 @@
 // GenRank.com API에서 홈트 기구 질문의 답을 주마다 받아 data/<주>.json 으로 저장한다.
+// GitHub Actions 가 매일 오전 10시 20분에 이 파일을 돌린다(.github/workflows/site.yml 의 cron '20 1 * * *'). 새 주가 끝났을 때만 받아 저장하고, 이어서 쪽을 다시 만들어 올린다.
 // 가진 주는 다시 받지 않는다(--again 이면 최근 주를, --all 이면 모두 다시 받는다). 키는 환경 변수 GENRANK_API_KEY 로만 읽는다.
 // 받은 결과가 어땠는지는 .status.json 에 적고, 화면은 그걸 보고 늦었거나 받지 못했다고 알린다.
 import { mkdir, readFile, writeFile, readdir } from 'node:fs/promises';

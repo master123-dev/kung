@@ -7,7 +7,7 @@ import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { serve, WEEKS } from './fake-api.mjs';
-import { describe as say } from '../site/fresh.mjs';
+import { describe as say } from '../src/state.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const run = (file, cwd, env, ...args) => new Promise((ok) => execFile(process.execPath, [join(ROOT, file), ...args], { cwd, env: { ...process.env, CI: '', GENRANK_API_KEY: 'test-key', FETCH_GAP: '0', ...env } }, (e, out, err) => ok({ code: e?.code ?? 0, out: out + err })));
