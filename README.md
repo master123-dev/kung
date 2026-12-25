@@ -19,7 +19,7 @@ GENRANK_API_KEY=... npm run fetch && npm run build    # 진짜 답으로 dist/ �
 
 ## 쓴 GenRank.com API
 
-[`src/fetch.mjs`](src/fetch.mjs)가 `https://www.genrank.com/api/v2` 아래 세 경로를 부릅니다. 화면의 AI 숫자, 이름, 출처는 모두 여기서 받은 답으로 만듭니다.
+[`src/fetch.mjs`](src/fetch.mjs)가 `https://www.genrank.com/api/v2` 아래 세 경로를 부릅니다. 첫 화면의 "66개 가운데 20개", 재고 나서 골라 주는 이름, 이름 찾기, 출처 그림이 모두 여기서 받은 답에서 나옵니다. 답이 바뀌면 이 숫자와 이름도 바뀝니다.
 
 - `GET /runs?language=ko` 끝난 주와 재는 중인 주
 - `GET /categories/products-sports-fitness/questions?language=ko` 질문 목록
