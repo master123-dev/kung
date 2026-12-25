@@ -1,7 +1,10 @@
 // 첫 화면에서 일어나는 일: 기구를 고르고, 바닥을 재고, 결과를 보여 준다. 그다음 할 일은 after.mjs 에 있다.
 import { Meter, compare } from './meter.mjs';
 import { Ear, speak, wait, micHelp, openOutside } from './ear.mjs';
-import { night, times, verdict, unpack, reply } from './words.mjs';
+import { night, times, verdict, pack, unpack, reply, paired } from './words.mjs';
+import { match, overlap, pretend, beat } from './pair.mjs';
+import { through } from './through.mjs';
+import { Duo } from './duo.mjs';
 import { Stage } from './stage.mjs';
 import { After } from './after.mjs';
 
@@ -9,10 +12,11 @@ const $ = (id) => document.getElementById(id), house = $('house');
 const kit = JSON.parse($('kit').textContent), root = document.body.dataset.root, M = kit.motions;
 const touch = matchMedia('(pointer: coarse)').matches;
 const WALK = 13000, MOVE = { run: 12000, pedal: 13000, drop: 20000, jump: 20000 }, LEAST = 4500; // 열 번을 들으면 이보다 일찍 끝난다
-const stage = new Stage(house), after = new After({ kit, root });
-let motion = house.dataset.motion, job = null, first = null, practice = false, ear = null, meter = null, unit = 0;
+const stage = new Stage(house), after = new After({ kit, root, room: () => duo.room() });
+const duo = new Duo({ relay: document.body.dataset.relay, start: () => measure(), draw: (own, low) => { const r = paint(own, low, { loose: 100 }); told.then(() => { if (!job) speak($('p-say').querySelector('strong').textContent); }); return r; } }); // 두 폰 모두 중계의 시계에 맞췄다
+let told = Promise.resolve(), motion = house.dataset.motion, job = null, first = null, practice = false, ear = null, meter = null, unit = 0, mat = false, bareOn = null, seen = null;
 
-const state = (s) => { house.dataset.state = s; house.dataset.act = s === 'walk' || s === 'move' ? s : 'still'; };
+const state = (s) => { house.dataset.state = s; house.dataset.act = s === 'walk' || s === 'move' ? s : 'still'; if (!practice) duo.step(s, motion); };
 const live = (s) => { $('live').textContent = s; };
 const show = (id, on) => { $(id).hidden = !on; };
 const stopped = (name) => Object.assign(new Error(name), { name });
@@ -38,18 +42,18 @@ async function hear(ms, count) {
   if (ear && !practice && ear.cut) throw stopped('cut');
 }
 
-async function measure({ mat = false, play = false } = {}) {
-  if (job) return; job = {}; practice = play; if (!mat) first = null;
-  stage.hush(); stage.stay = false; after.close(); show('go', false); show('try', false); show('outside', false); show('stop', true); show('claims', false); show('reply', false); show('out', false); show('past', false);
+async function measure({ on = false, play = false } = {}) {
+  if (job) return; job = {}; practice = play; mat = on; if (!mat) first = bareOn = null;
+  stage.hush(); stage.stay = false; after.close(); show('go', false); show('try', false); show('outside', false); show('stop', true); show('claims', false); show('reply', false); show('pairs', false); show('out', false); show('past', false);
   $('note').classList.remove('bad'); $('note').textContent = practice ? '실제 바닥이 아니라 어떻게 재는지 보는 연습입니다.' : '화면을 켜 두세요. 소리 크기만 재고 녹음하지 않습니다.'; delete house.dataset.band;
-  try { await steps(mat); } catch (e) { const how = ear?.report(); ear?.close(); fail(e, how); } finally { clearInterval(meter?.fake); meter = null; ear?.close(); job = null; show('stop', false); }
+  try { await steps(); } catch (e) { const how = ear?.report(); ear?.close(); fail(e, how); } finally { clearInterval(meter?.fake); meter = null; ear?.close(); job = null; show('stop', false); }
 }
 
-async function steps(mat) {
+async function steps() {
   ear = null;
   if (!practice) { state('mic'); live('마이크를 허용해 주세요'); ear = new Ear(take, live); try { await ear.open(); } catch (e) { throw Object.assign(stopped('mic'), { say: micHelp(e) }); } }
   house.scrollIntoView({ block: 'start' }); state('place');
-  let { walk, heard = true, count = 0, wave } = first ?? {};
+  let { walk, heard = true, count = 0, wave } = first ?? {}, feet = [];
   const act = M[motion].say;
   await say(practice ? `연습입니다. ${touch ? '그림을 두드리면' : '스페이스바가'} 발소리를 대신합니다` : walk ? `매트를 깔고, 폰은 아까 그 자리 맨바닥에 두세요. 삐 하면 ${act} 삐삐삐 하면 끝입니다.` : `폰을 맨바닥에 놓고 한 걸음 옆에 서세요. 삐 하면 열 걸음 걷고, 삐삐 하면 멈추세요. 다시 삐 하면 ${act} 삐삐삐 하면 끝입니다.`);
   for (let i = practice ? 0 : 4; i > 0; i--) { live(`폰 옆에 서세요. ${i}`); await pause(1000); }
@@ -61,29 +65,39 @@ async function steps(mat) {
 
   if (!walk) {
     ear?.beep(1); state('walk'); show('count', true); live(practice ? '열 번 두드려 걸어 보세요' : '열 걸음 걸으세요'); await pause(450);
-    await hear(WALK, true); walk = meter.level(); heard = meter.heard(); count = meter.hits.length; wave = meter.strip(); ear?.beep(2, 660);
+    await hear(WALK, true); walk = meter.level(); heard = meter.heard(); count = meter.hits.length; feet = meter.times(); wave = meter.strip(); ear?.beep(2, 660);
     if (practice && !heard) throw Object.assign(stopped('idle'), { say: '두드림이 없었습니다. 스페이스바를 누르거나 그림을 두드려 보세요.' });
     unit = walk; state('rest'); live('멈추세요'); await pause(2200);
   }
   ear?.beep(1); state('move'); show('count', true); live(practice ? `이번에는 ${M[motion].did}. 더 세게 열 번` : act.replace(/\.$/, '')); await pause(450);
-  await hear(MOVE[motion], true); const lv = meter.level(), got = meter.heard(), facts = { count, moves: meter.hits.length, walk, lv, floor: meter.floor }, move = meter.strip(); ear?.beep(3, 990);
+  await hear(MOVE[motion], true); const lv = meter.level(), got = meter.heard(), facts = { count, moves: meter.hits.length, walk, lv, floor: meter.floor }, move = meter.strip(), own = { k: motion, mat, was: mat ? bareOn : null, walk: feet, move: meter.times() }; ear?.beep(3, 990);
   if (!got && (!heard || practice)) throw Object.assign(stopped('deaf'), { say: '걸음도 운동도 폰이 듣지 못했습니다. 폰을 발에서 한 뼘 거리에 두고, 충전구가 있는 아래쪽을 발 쪽으로 돌려 다시 해 보세요.' });
   await pause(500);
   const more = { clip: ear?.loud > 6, evened: Boolean(ear?.evened) }; ear?.close(); // 마이크를 닫아야 결과를 읽어 주는 소리가 제대로 난다
-  done({ mat, heard, got, ...more, facts, wave, move });
+  done({ heard, got, ...more, facts, wave, move, own });
 }
 
-function done({ mat, heard, got, clip, evened, facts, wave, move }) {
+function done({ heard, got, clip, evened, facts, wave, move, own }) {
   const c = compare(facts.lv, facts.walk), again = mat && first, bare = again ? first.ratio : null;
   if (!again) first = { walk: facts.walk, heard, count: facts.count, ratio: c.ratio, wave, bare: move };
-  const v = verdict({ ...c, bare, heard, got, clip, evened });
+  seen = { ...c, bare, heard, got, clip, evened }; const v = verdict(seen);
   state('done'); live(''); house.dataset.band = c.band; stage.stay = c.band !== 'night'; stage.hit(0.01); show('count', false); show('out', true); show('go', touch); $('go').textContent = '다시 재기'; show('try', practice);
   $('note').textContent = practice ? '연습 값입니다. 우리 집 바닥은 폰으로 재세요.' : '같은 자리에서 잰 값끼리만 견주세요.';
   $('big').innerHTML = `<small>${practice ? '연습 값, ' : ''}${again ? '매트를 깔면 ' : ''}내 걸음의 ${v.edge}</small><b>${times(c.ratio)}</b><i>배</i>`;
   $('say').innerHTML = `<strong>${v.head}</strong>${v.body}`; $('said').textContent = kit.said[motion];
   after.open({ motion, practice, ratio: c.ratio, bare, band: c.band, edge: v.edge, facts, waves: { walk: first.wave ?? wave, bare: again ? first.bare : move, mat: again ? move : null } });
+  let both = false;
+  if (practice) paint(own, pretend(own, Math.min(1, Math.max(0, (c.ratio - 0.9) / 2.6)), !again), { made: '아랫집 폰도 같이 켰다면 이렇게 나옵니다. 아래층 값은 지어낸 보기입니다. ' }); else { after.hops(own); both = duo.finish(own); }
   $('out').scrollIntoView({ block: 'center', behavior: 'smooth' });
-  if (!practice) speak(`${again ? '매트를 깔면 ' : ''}내 걸음의 ${v.edge}${times(c.ratio)}배. ${v.head}`);
+  if (!practice) told = speak(`${again ? '매트를 깔면 ' : ''}내 걸음의 ${v.edge}${times(c.ratio)}배. ${both ? '아랫집 폰과 맞춰 봅니다.' : v.head}`);
+}
+
+// 두 폰이 적은 시각을 맞춘 그림과 말. 아랫집 값이 진짜가 아니면 made 에 그렇게 적는다
+function paint(own, low, { loose, made = '' } = {}) {
+  const r = match(own, low, loose), did = M[own.k].did, v = paired(r, { did, mat: own.mat, was: own.was }); if (!own.mat) bareOn = r.move.on;
+  $('pairs').querySelector('figure').innerHTML = through(r, { did: own.mat ? `매트 위 ${did}` : did }); $('p-say').innerHTML = `${made}<strong>${v.head}</strong> ${v.body}`;
+  if (seen) { const w = verdict({ ...seen, both: true }); $('say').innerHTML = `<strong>${w.head}</strong>${w.body}`; } // 무엇을 할지는 아랫집 결과가 말한다
+  show('pairs', true); if (!made) after.heard(own.k, r.move.on, r.move.all); return r;
 }
 
 function fail(e, how) {
@@ -110,17 +124,23 @@ function ready() {
   show('go', touch); show('try', !touch); $('go').textContent = '폰을 바닥에 놓고 재기'; $('try').textContent = touch ? '두드려서 연습해 보기' : '스페이스바로 연습해 보기';
   $('note').classList.remove('bad'); $('note').textContent = touch ? (night().quiet ? '지금은 밤이라 뛰면 아랫집에 들립니다. 낮에 재세요. 녹음하지 않습니다.' : '1분 안에 끝납니다. 소리 크기만 재고 녹음하지 않습니다.') : '바닥은 폰으로 잽니다. 벽에 붙은 QR을 찍으면 폰에서 이 화면이 열립니다.';
 }
-// 아랫집이 보낸 답장 주소로 열었을 때: 두 집에서 잰 값을 나란히 놓고 다음 할 일을 말한다
+// 아랫집이 보낸 답장 주소로 열었을 때: 재던 창이면 두 폰의 시각을 맞추고, 아니면 아랫집이 센 횟수만 보여 준다
+const GAP = { run: 420, pedal: 650, drop: 1700, jump: 1050 }; // 보기로 든 결과에서 한 번 한 번 사이(ms)
 function answered() {
-  const got = unpack(location.hash, Object.keys(M)); if (got.heard === null || job) return;
-  if (got.k) { house.querySelector(`[name=m][value=${got.k}]`).checked = true; pick(got.k); }
-  const { head, body } = reply(got.heard); show('r-up', got.r !== null); $('r-up').querySelector('b').textContent = times(got.r ?? 0); $('r-down').querySelector('b').textContent = got.heard;
-  $('r-say').innerHTML = `${got.demo ? '보기로 든 답장입니다. ' : ''}<strong>${head}</strong> ${body}`; show('claims', false); show('reply', true); if (!got.demo) { after.heard(motion, got.heard); past(); }
-  stage.stay = got.heard > 0; stage.hit(0.01); $('reply').scrollIntoView({ block: 'center' });
+  const got = unpack(location.hash, Object.keys(M)); if (got.heard === null || job) return; const key = got.k ?? motion, steps = beat(1.8e12, 560);
+  const own = got.demo ? { k: key, walk: steps, move: beat(steps.at(-1) + 3600, GAP[key]) } : got.down && after.kept().findLast((x) => (!got.k || x.k === got.k) && overlap(x, got.down)), k = own?.k ?? key;
+  house.querySelector(`[name=m][value=${k}]`).checked = true; pick(k); show('claims', false); show('reply', true);
+  const r = own && paint(own, got.demo ? pretend(own, 0.7) : got.down, { made: got.demo ? '보기로 든 결과입니다. ' : '' }), v = reply(got.heard), [up, down] = [$('r-up'), $('r-down')];
+  show('r-up', got.r !== null); up.querySelector('b').textContent = times(got.r ?? 0); down.querySelector('small').textContent = r ? `아랫집 폰에, ${r.move.all}번 가운데` : '아랫집 폰에'; down.querySelector('b').textContent = r ? r.move.on : got.heard;
+  $('r-say').innerHTML = r ? '' : `<strong>${v.head}</strong> ${v.body}`;
+  if (!r) after.heard(k, got.heard); if (!got.demo) past();
+  // 카카오톡 안에서 답장을 열면 재던 창의 값이 없다. 재던 브라우저로 열면 하나씩 맞춰 볼 수 있다
+  if (!r && got.down) { $('r-say').append(' 재던 크롬이나 사파리로 이 주소를 열면 쿵 하나하나를 맞춰 볼 수 있습니다.'); show('outside', true); }
+  stage.stay = (r ? r.move.on : got.heard) > 0; stage.hit(0.01); $('reply').scrollIntoView({ block: 'start' });
 }
 function pick(k, showing) {
-  show('reply', false); if (house.dataset.state === 'idle') { stage.stay = false; show('claims', true); }
-  motion = k; house.dataset.motion = k; first = null; $('tag').textContent = kit.tags[k];
+  show('reply', false); show('pairs', false); if (house.dataset.state === 'idle') { stage.stay = false; show('claims', true); }
+  motion = k; house.dataset.motion = k; first = seen = null; $('tag').textContent = kit.tags[k];
   if (house.dataset.state === 'done') { stage.stay = false; state('idle'); after.close(); show('out', false); show('claims', true); ready(); }
   for (const d of document.querySelectorAll('[data-for]')) d.hidden = d.dataset.for !== k;
   past(); if (showing) stage.show(k);
@@ -128,7 +148,7 @@ function pick(k, showing) {
 for (const r of house.querySelectorAll('[name=m]')) r.addEventListener('change', () => { if (!job) pick(r.value, true); });
 $('go').addEventListener('click', () => measure());
 $('try').addEventListener('click', () => measure({ play: true }));
-$('mat').addEventListener('click', () => measure({ mat: true, play: practice }));
+$('mat').addEventListener('click', () => measure({ on: true, play: practice }));
 $('again').addEventListener('click', () => { pick(motion); house.scrollIntoView({ block: 'start' }); });
 $('stop').addEventListener('click', () => { job = null; speechSynthesis?.cancel?.(); });
 $('outside').addEventListener('click', () => { $('note').textContent = openOutside(); });
@@ -138,15 +158,15 @@ async function poster() {
   $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 4, scalable: true, title: '폰으로 여는 QR' }); show('poster', true);
 }
 
-// 두 집 그림: 화면에 들어오면 열 번 뛰고, 아래층 폰이 센다
+// 두 집 그림: 화면에 들어오면 열 번 뛴다. 뛸 때마다 못이 박히고, 바닥을 뚫은 것만 아래층 폰이 센다
 function twin(box) {
-  const hop = box.querySelector('.hop'), got = box.querySelectorAll('.got'), heard = [1, 2, 4, 5, 7, 8, 10];
-  $('invite').addEventListener('click', () => after.send($('invite'), { text: `윗집이 열 번 뛰는 동안 이 주소를 열어 두면 쿵 소리가 몇 번 들리는지 셉니다. ${new URL(`${root}listen/`, location.href).href}` }));
+  const svg = box.querySelector('svg'), nails = [...svg.querySelectorAll('.b1')], got = [$('got'), svg.querySelector('.got')], heard = svg.dataset.heard.split(',').map(Number);
+  $('invite').addEventListener('click', () => after.send($('invite'), { text: `윗집입니다. 제가 뛰는 소리가 아래층에 들리는지 같이 재 보고 싶어요. 이 주소를 열고 듣기 시작을 눌러 주세요. ${new URL(`${root}listen/#${pack({ k: motion, room: duo.room() })}`, location.href).href}` }));
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   new IntersectionObserver(([e], io) => {
-    if (!e.isIntersecting) return; io.disconnect(); box.classList.add('on'); let i = 0; const put = (up, low) => { hop.textContent = up; for (const x of got) x.textContent = low; }; put(0, 0);
-    const beat = setInterval(() => { i++; put(i, heard.filter((x) => x <= i).length); if (i === 10) { clearInterval(beat); box.classList.remove('on'); } }, 1050);
-  }, { threshold: 0.8 }).observe(box.querySelector('svg'));
+    if (!e.isIntersecting) return; io.disconnect(); svg.classList.add('on'); for (const x of nails) x.classList.add('wait'); for (const x of got) x.textContent = 0; let i = 0;
+    const beat = setInterval(() => { nails[i++].classList.remove('wait'); for (const x of got) x.textContent = heard.filter((n) => n <= i).length; if (i === 10) { clearInterval(beat); svg.classList.remove('on'); } }, 1050);
+  }, { threshold: 0.8 }).observe(svg);
 }
 if ($('twin')) twin($('twin'));
 

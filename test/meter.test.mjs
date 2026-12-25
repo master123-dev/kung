@@ -16,6 +16,9 @@ test('세게 구르면 크게, 비율은 구른 세기를 따라간다', () => {
   assert.equal(compare(walk.level(), walk.level()).band, 'night');
 });
 test('발 구른 횟수를 센다', () => assert.equal(run(0.02).hits.length, 16));
+test('울림이 길게 남는 큰 소리도 한 번으로 센다', () => {
+  for (const [tail, every] of [[90, 560], [140, 560], [90, 350]]) { const m = new Meter(); for (let t = 0; t < 1000; t += 20) m.push(t, 0.001); m.settle(); m.begin(); for (let t = 0; t < every * 10; t += 20) m.push(t, 0.001 + 0.3 * Math.exp(-(t % every) / tail) * (1 + 0.15 * Math.sin(t / 7))); assert.equal(m.hits.length, 10, `${tail} ${every}`); }
+});
 test('가만히 두면 0번, 못 들은 크기는 문턱값', () => { const m = run(0); assert.equal(m.hits.length, 0); assert.equal(m.heard(), false); assert.equal(m.level(), m.gate); });
 test('조용한 걸음도 주변 소리의 네 배면 듣는다', () => assert.ok(run(0.004).heard()));
 test('조용히 있을 때 한 번 난 큰 소리에 끌려가지 않는다', () => { const m = new Meter(); for (let i = 0; i < 100; i++) m.push(i * 20, i === 50 ? 0.5 : 0.001); assert.equal(m.settle(), 0.001); });

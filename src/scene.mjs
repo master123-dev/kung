@@ -1,4 +1,7 @@
 // 아파트 두 층을 자른 그림을 이루는 조각. 사람 다리는 발이 갈 자리를 먼저 정하고 무릎 각도를 계산해 움직인다.
+import { match, pretend, beat } from '../site/pair.mjs';
+import { pins, say, legend } from '../site/through.mjs';
+
 const A = 33, B = 32; // 허벅지, 종아리 길이
 const deg = (r) => (r * 180) / Math.PI;
 // 엉덩이를 (0,0)으로 놓고 발목이 (x,y)에 가려면 허벅지와 무릎을 몇 도 돌려야 하나. 오른쪽을 보고 서 있다
@@ -66,10 +69,13 @@ export const neighbour = `<svg id="below" class="below" viewBox="0 0 190 150" ro
 <defs><linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd56a" stop-opacity=".42"/><stop offset="1" stop-color="#ffd56a" stop-opacity="0"/></linearGradient></defs><g id="lamp" class="lamp"><path class="cord" d="M34 0v24"/><path class="glow" d="M16 42h36l26 108H-10z"/><path class="shade" d="M16 42q2-18 18-18t18 18z"/></g>
 ${bed}</svg>`;
 
-// 폰 두 대: 위층이 뛰는 동안 아래층 폰이 센다. 숫자는 보기로 든 것이고 화면에 그렇게 적는다
-export const twin = `<svg class="cut awake" viewBox="0 0 390 276" role="img" aria-label="위층 사람이 열 번 뛰는 동안 아래층 침대맡의 폰이 일곱 번 들었다고 적는 그림">
-<path class="skirt" d="M0 125H390"/><path class="s1" d="M0 128H390V150H0z"/><path class="s2" d="M0 148H390V152H0z"/><path class="s3" d="M0 152H390V276H0z"/>
-<g class="says"><text x="20" y="50">위층</text><text x="20" y="98" class="n"><tspan class="hop">10</tspan>번 뛰고</text><text x="20" y="190" class="lo">아래층</text><text x="20" y="240" class="n lo"><tspan class="got">7</tspan>번 들림</text></g>
-<path class="mat" d="M226 120H336"/><g transform="translate(278 74) scale(.72)">${person}</g>
-<g class="boom"><path d="M250 158q30 20 60 0"/><path d="M236 164q44 32 88 0"/><path d="M222 170q58 44 116 0"/></g>
-<g class="stand"><path d="M170 246h40M176 248v28M204 248v28"/><rect x="180" y="206" width="22" height="38" rx="3"/><text class="got" x="191" y="231" text-anchor="middle">7</text></g><g transform="translate(204 154) scale(.82)">${bed}</g></svg>`;
+// 폰 두 대: 위층이 뛸 때마다 못이 하나씩 박히고, 바닥을 뚫은 것만 아래층 폰이 센다. 값은 보기로 든 것이고 화면에 그렇게 적는다
+const own = { walk: beat(1.8e12, 560) }; own.move = beat(own.walk.at(-1) + 3600, 1050);
+const pair = match(own, pretend(own, 0.7)), nails = pins(pair, '뛰기', { left: 26, wide: 208, gap: 22, head: 104, stop: 139, cross: 152, hit: 188, stray: 203 });
+export const twinKey = legend(pair);
+export const twin = `<svg class="cut thru awake" viewBox="0 0 390 284" role="img" aria-label="보기 그림. ${say(pair, '뛰기')}" data-heard="${pair.move.at.map((x, i) => (x.on ? i + 1 : 0)).filter(Boolean).join()}">
+<path class="skirt" d="M0 125H390"/><path class="s1" d="M0 128H390V150H0z"/><path class="s2" d="M0 148H390V152H0z"/><path class="s3" d="M0 152H390V284H0z"/>
+${nails.marks}${nails.bands.map((b, i) => `<text class="up" x="${b.x - 6}" y="78">${b.name} 10번</text><text class="lo" x="${b.x - 6}" y="250"${i ? ' id="got"' : ''}>${b.p.on}</text><text class="cry" x="${b.x - 6}" y="271">번 들림</text>`).join('')}
+<path class="mat" d="M262 120H372"/><g transform="translate(314 74) scale(.72)">${person}</g>
+<g class="boom"><path d="M286 158q30 20 60 0"/><path d="M272 164q44 32 88 0"/></g>
+<g class="stand"><path d="M246 254h34M251 256v28M275 256v28"/><rect x="253" y="220" width="20" height="32" rx="3"/><text class="got" x="263" y="242" text-anchor="middle">7</text></g><g transform="translate(226 162) scale(.82)">${bed}</g></svg>`;

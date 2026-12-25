@@ -1,5 +1,5 @@
 // 화면 조각. 문장에 들어가는 숫자는 모두 finding.mjs 가 센 값이거나 checked.json 에 확인한 날짜와 함께 적어 둔 값이다.
-import { room, trace, neighbour, twin } from './scene.mjs';
+import { room, trace, neighbour, twin, twinKey } from './scene.mjs';
 import { KNOWN } from './finding.mjs';
 import { josa } from '../site/words.mjs';
 
@@ -64,12 +64,14 @@ export const house = ({ motion, facts, root, h1, own, sub = '아파트에서 홈
 <div class="down"><div class="talk">
 <div id="claims">${claims(motion, facts, root, own)}</div>
 <div id="reply" hidden><p class="pair"><span id="r-up" class="spec"><small>우리 집, 내 걸음의</small><b></b><i>배</i></span><span id="r-down" class="ai"><small>아랫집 폰에, 1분 동안</small><b></b><i>번 들림</i></span></p><p id="r-say" class="tell"></p></div>
-<p id="count" class="count" hidden><b>0</b><span>번째 쿵</span></p>
+<p id="count" class="count" hidden><b>0</b><span>번째 쿵</span><span id="lower" class="lower" hidden>아랫집 폰 <i>0</i>번</span></p>
 <div id="out" class="out" hidden><p id="big" class="big"></p><p id="say" class="say"></p><p id="said" class="saidby"></p></div>
+<div id="pairs" class="pairs" hidden><p id="p-say" class="tell"></p><figure class="fall"></figure></div>
 </div>${neighbour}<div id="past" class="past"><div id="mine"><p>한 번 재 두면 다음에 왔을 때 우리 집 값, 아랫집 답장, 밤 10시까지 남은 시간이 여기에 나옵니다.</p></div>${Object.entries(facts.news ?? {}).map(([k, l]) => `<p class="news" data-for="${k}"${k === motion ? '' : ' hidden'}>${l.length ? `${day(facts.dates.at(-1))} 주 AI 답에 처음 나온 ${MOTIONS[k].thing}: ${l.slice(0, 3).map((x) => `<a href="${root}e/${enc(x.slug)}/">${h(x.name)}</a>`).join(', ')}${l.length > 3 ? ` 밖에 ${l.length - 3}개` : ''}` : `${day(facts.dates.at(-1))} 주에는 새로 나온 ${MOTIONS[k].thing} 이름이 없었습니다.`}</p>`).join('')}</div></div></section>
+<div id="duo" class="duo" role="status" hidden><p id="duo-say"></p><button id="duo-go" type="button" hidden>지금 재기</button><button id="duo-off" class="plain" type="button">그만 잇기</button></div>
 <section id="after" class="after" hidden><h2>이제 할 일</h2><p id="next" class="next"></p>
-<div class="acts"><button id="mat" type="button">매트 깔고 다시 재기</button><button id="memo" type="button">아랫집에 쪽지 쓰기</button><button id="keep" type="button">기록지 그림으로 보내기</button><button id="ics" type="button">밤 10시 멈춤 알림</button><button id="again" class="plain" type="button">처음부터 다시 재기</button></div>
-<div id="slip" class="slip" hidden><label for="words">아랫집에 보낼 쪽지. 고쳐 써도 됩니다</label><textarea id="words" rows="8"></textarea><p>쪽지에 적힌 주소를 열면 아랫집 폰이 쿵 소리를 몇 번 듣는지 세어 줍니다.</p><button id="send" type="button">쪽지 보내기</button></div>
+<div class="acts"><button id="mat" type="button">매트 깔고 다시 재기</button><button id="memo" type="button">아랫집 폰과 같이 재기</button><button id="keep" type="button">기록지 그림으로 보내기</button><button id="ics" type="button">밤 10시 멈춤 알림</button><button id="again" class="plain" type="button">처음부터 다시 재기</button></div>
+<div id="slip" class="slip" hidden><label for="words">아랫집에 보낼 쪽지. 고쳐 써도 됩니다</label><textarea id="words" rows="8"></textarea><p>아랫집이 쪽지에 적힌 주소를 열면 이 화면 아래에 알려 드립니다. 그때 다시 재면 두 폰이 적은 시각을 맞춰, 우리 집이 낸 쿵이 아래층에 몇 번 들렸는지 나옵니다.</p><button id="send" type="button">쪽지 보내기</button></div>
 <div id="fit" class="fit"></div><h2>오늘 잰 기록지</h2><div id="paper" class="paper"></div><p id="facts" class="facts"></p></section>
 <noscript><p class="notice" data-level="warn">자바스크립트가 꺼져 있어 바닥 재기와 이름 찾기가 되지 않습니다. AI가 적은 소음은 아래에서 읽을 수 있습니다.</p></noscript>`;
 
@@ -118,7 +120,7 @@ ${ruler({ cmp, dots, checked }, root)}<p class="lead after-ruler">다나와에�
 }
 
 // 폰 두 대로 재기
-export const both = (root) => `<section class="twin" id="twin">${twin}<div class="in"><h2>아랫집 폰도 같이 켜 보세요</h2><p>아랫집이 이 주소를 열어 두면, 윗집이 열 번 뛰는 동안 쿵 소리가 몇 번 들리는지 셉니다. 답장을 누르면 그 횟수가 돌아와 <a href="${root}#k=run&amp;r=4&amp;heard=7&amp;demo">두 집에서 잰 값이 나란히</a> 나옵니다. 앱도 가입도 없습니다. 그림 속 숫자는 보기입니다.</p><div class="acts"><a class="btn" href="${root}listen/">아랫집 폰 화면 열기</a><button id="invite" type="button">주소 보내기</button></div></div></section>`;
+export const both = (root) => `<section class="twin" id="twin">${twin}<div class="in"><p class="key">${twinKey}</p><h2>아랫집 폰도 같이 켜 보세요</h2><p>주소를 보내면 두 집 폰이 바로 이어집니다. 윗집이 걷고 뛰는 동안 아랫집 폰이 쿵 소리가 난 때를 적고, 다 재면 두 폰의 시각을 하나씩 맞춥니다. 그래서 문 닫는 소리나 다른 집 소리는 빼고, <strong>우리 집이 낸 쿵이 몇 번 바닥을 지나갔는지</strong>만 셉니다. 앱도 가입도 없습니다.</p><p class="small">그림 속 값은 보기입니다. <a href="${root}#k=run&amp;r=4&amp;heard=8&amp;demo">결과 화면으로 보기</a></p><div class="acts"><button id="invite" class="btn" type="button">아랫집에 주소 보내기</button><a class="plain" href="${root}listen/">아랫집 폰 화면 보기</a></div></div></section>`;
 
 export const finder = (root, n, weeks) => `<section class="find" id="find"><div class="in"><h2>사려는 제품이 정해졌다면</h2><form id="ff" role="search"><label for="q">AI가 그 제품에 적은 소음 찾기</label><div class="line"><input id="q" type="search" placeholder="예: 이고진 U3" autocomplete="off" enterkeyhint="search"><button type="submit">찾기</button></div></form><p id="fs" class="fs" role="status">${weeks}주 동안 AI가 답에 적은 이름 ${n}개에서 찾습니다. <a href="${root}c/products-sports-fitness/">이름 모두 보기</a></p><ul id="fr" class="names"></ul></div></section>`;
 

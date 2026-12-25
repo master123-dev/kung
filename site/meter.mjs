@@ -2,18 +2,22 @@
 // 화면과 떨어져 있어 node 로도 시험한다.
 export class Meter {
   constructor() { this.floor = 0; this.begin(); }
-  begin() { this.v = []; this.hits = []; }
+  begin() { this.v = []; this.hits = []; this.dip = Infinity; }
   get gate() { return this.floor * 2.5; }
+  // 세게 구르면 울림이 0.3초 넘게 남는다. 소리가 한 번 줄었다가 두 배 넘게 다시 커질 때만 새 쿵으로 센다
   push(t, v) {
     if (!Number.isFinite(v)) return;
-    this.v.push(v);
+    this.v.push(v); this.dip = Math.min(this.dip, v);
     if (!this.floor || v < this.gate) return;
     const p = this.hits.at(-1);
-    if (p && t - p.t < 250) { if (v > p.v) p.v = v; } else this.hits.push({ t, v });
+    if (!p || (t - p.t >= 250 && v > this.dip * 2)) this.hits.push({ t, v }); else if (t - p.t < 250 && v > p.v) p.v = v; else return;
+    this.dip = v;
   }
   // 조용히 있는 동안의 크기. 어쩌다 난 소리 하나에 끌려가지 않게 80번째 백분위를 쓴다
   settle() { const s = [...this.v].sort((a, b) => a - b); this.floor = s.length ? s[Math.floor(s.length * 0.8)] : 0; return this.floor; }
   heard() { return this.hits.length >= 3; }
+  // 쿵마다 난 시각. 다른 폰과 맞춰 보려고 1970년부터 센 ms로 바꾼다
+  times() { const zero = Date.now() - performance.now(); return this.hits.map((h) => Math.round(zero + h.t)); }
   // 열 번을 다 들었고 마지막 소리가 끝났으면 더 기다리지 않는다. 멈추지 않고 계속하면 몇 번 더 듣고 끝낸다
   enough(t, n = 10) { return this.hits.length >= n + 4 || (this.hits.length >= n && t - this.hits.at(-1).t > 450); }
   // 기록지에 그릴 만큼만 남긴 크기. 구간마다 가장 큰 값을 쓴다

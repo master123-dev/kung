@@ -12,6 +12,8 @@ import { describe } from './state.mjs';
 const DATA = process.env.DATA_DIR ?? 'data', OUT = process.env.OUT_DIR ?? 'dist', STATUS = process.env.STATUS_FILE ?? '.status.json';
 const ORIGIN = (process.env.SITE_ORIGIN ?? 'http://localhost:8000').replace(/\/$/, '');
 const root = process.env.SITE_BASE ?? '/';
+// 두 집 폰을 잇는 중계(src/relay.mjs)가 도는 주소. 비워 두면 잇지 않고 답장 주소로만 주고받는다
+const relay = process.env.RELAY ?? 'wss://kung-room.pages.dev/';
 
 const files = (await readdir(DATA)).filter((f) => /^\d{4}-\d\d-\d\d\.json$/.test(f)).sort();
 const weeks = (await Promise.all(files.map(async (f) => JSON.parse(await readFile(`${DATA}/${f}`, 'utf8'))))).filter((w) => w.questions.some((q) => q.answers.length));
@@ -55,7 +57,7 @@ const page = ({ path, title, desc, body, og, app, find, listen }) => {
 <style>
 ${firstCss}
 </style>
-<link rel="stylesheet" href="${root}style.css?v=${stamp}"></head><body data-root="${root}">
+<link rel="stylesheet" href="${root}style.css?v=${stamp}"></head><body data-root="${root}" data-relay="${relay}">
 <header><a class="logo" href="${root}">쿵</a><nav aria-label="쪽">${NAV.map(([p, t]) => `<a href="${root}${p}"${path === p ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></header>
 <p id="notice" class="notice" role="status" data-level="${first.level}"${first.level === 'ok' ? ' hidden' : ''}>${h(first.text)}</p>
 <main>${body}</main>

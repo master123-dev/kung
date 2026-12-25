@@ -133,6 +133,8 @@ button{font:inherit;color:inherit;background:none;border:2px solid currentColor;
 .more{margin:0}
 .more a,.all a{display:inline-block;padding:9px 0;color:var(--lamp)}
 .count{margin:0;font:22px/1 var(--num)}
+.lower{display:block;margin-top:14px;font-size:26px;color:var(--pink)}
+.lower i{font-style:normal;font-size:1.6em}
 .big small{display:block;font-size:22px;line-height:1.4;letter-spacing:0;color:var(--moon)}
 .big b{font-weight:400}
 .big i{font-style:normal;font-size:.42em;margin-left:4px}
@@ -260,22 +262,25 @@ figcaption{font-size:15px}
 .twin .in{padding-top:18px}
 .twin h2{margin-bottom:8px}
 .twin p{max-width:36em}
+.twin p strong{font-weight:400;font-family:var(--num);font-size:19px}
+.twin .small{margin-top:10px}
+.twin .small a,.twin a.plain{display:inline-block;padding:9px 0}
 .twin .acts{max-width:520px;margin-top:16px}
-.btn{display:grid;place-content:center;text-align:center;border:2px solid var(--lamp);background:var(--lamp);color:var(--ink);text-decoration:none;padding:9px 12px;min-height:var(--tap);line-height:1.35}
+.btn,.acts .btn{display:grid;place-content:center;text-align:center;border:2px solid var(--lamp);background:var(--lamp);color:var(--ink);text-decoration:none;padding:9px 12px;min-height:var(--tap);line-height:1.35}
 .cut{display:block;width:100%;height:auto;margin-bottom:-1px}
 .cut .skirt{stroke:var(--wood);stroke-width:6}
 .s1{fill:var(--slab)}
 .s2{fill:var(--slab-d)}
 .s3{fill:var(--night)}
-.says text{font:16px "Gowun Dodum",sans-serif;fill:var(--ink)}
-.says .n{font:21px var(--num)}
-.says .n tspan{font-size:54px}
-.says .lo{fill:var(--moon)}
+.cut .lo{font-size:44px}
+.cut .cry{fill:var(--moon)}
+.cut.on .b1.wait{visibility:hidden}
+.key{line-height:1.7;margin-bottom:14px}
 .boom path{fill:none;stroke:var(--pink);stroke-width:2.500;stroke-linecap:round}
 .stand path{fill:none;stroke:#5a4a63;stroke-width:5;stroke-linecap:round}
 .stand rect{fill:#0d1127;stroke:var(--moon);stroke-width:1.500}
 .stand .got{font:19px var(--num)}
-.cut .got{fill:var(--lamp)}
+.cut .got{fill:var(--lamp);font:19px var(--num)}
 .on .who{animation:hpy 1.05s ease-in-out infinite}
 .on .leg .t{animation:hpt 1.05s linear infinite}
 .on .leg .c{animation:hpc 1.05s linear infinite}
@@ -285,6 +290,48 @@ figcaption{font-size:15px}
  45%,92%{opacity:0}
  100%{opacity:1}
 }
+
+/* 아랫집 폰과 이어진 상태. 어디를 보고 있든 화면 아래에 붙는다 */
+.duo{position:fixed;z-index:5;inset:auto 0 0;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:center;padding:10px var(--side) calc(10px + env(safe-area-inset-bottom));background:var(--ink);color:var(--moon);font-size:16px;line-height:1.45}
+.duo p{margin:0;flex:1 1 200px;max-width:36em}
+.duo.ready{color:var(--lamp)}
+.duo #duo-go{background:var(--red);border-color:var(--red);color:#fff;font:20px var(--num);padding:9px 22px}
+.duo .plain{margin:0;padding:9px 0}
+body:has(#duo:not([hidden])) footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+/* 두 집에서 맞춘 쿵: 위는 우리 집, 가운데는 바닥, 아래는 아랫집 */
+.pairs{margin:16px 0 0;max-width:520px}
+.pairs figure{margin:10px 0 0}
+.thru{display:block;width:100%;height:auto}
+.thru .w{fill:var(--wall)}
+.thru .s{fill:var(--slab)}
+.thru .e{fill:var(--slab-d)}
+.thru g circle{fill:var(--ink)}
+.thru g path{fill:none;stroke-width:2.500}
+.thru .on circle,.thru .on .a{fill:var(--red);stroke:var(--red)}
+.thru .on .b{stroke:var(--pink)}
+.thru .on .hit{fill:var(--pink);stroke:none}
+.thru .off path{stroke:var(--ink)}
+.thru .else{fill:none;stroke:var(--moon);stroke-width:1.800}
+.thru text{font:15px "Gowun Dodum",sans-serif}
+.thru .up{fill:var(--ink)}
+.thru .lo{fill:var(--lamp);font:32px var(--num)}
+.thru .lo tspan,.thru .end{font:15px "Gowun Dodum",sans-serif;fill:var(--moon)}
+.thru .end{text-anchor:end}
+.thru .up.end{fill:var(--ink)}
+.fall .on .a,.fall .on .b,.fall .on .hit,.fall .off path{animation:fall .22s ease-in both;animation-delay:calc(var(--i)*80ms)}
+.fall .on .b{animation-delay:calc(var(--i)*80ms + .2s)}
+.fall .on .hit{animation-delay:calc(var(--i)*80ms + .4s)}
+@keyframes fall{
+ from{opacity:0;transform:translateY(-14px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .fall *{animation:none!important}
+}
+.pairs figcaption{margin-top:6px;line-height:1.7}
+.k4,.k5,.k6{margin-right:12px;white-space:nowrap}
+.k4::before,.k5::before,.k6::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;background:var(--pink);border-radius:50%}
+.k5::before{background:linear-gradient(var(--moon),var(--moon)) 50% 0/2px 100% no-repeat,linear-gradient(var(--moon),var(--moon)) 0 100%/100% 2px no-repeat;border-radius:0}
+.k6::before{background:none;border:1.800px solid var(--moon)}
 
 /* 우편함: 이름 찾기 */
 .find{background:#8e9aa6;padding:34px 0}
@@ -342,6 +389,7 @@ details summary{cursor:pointer;padding:12px 0;font:400 18px var(--num)}
 .upstairs{margin-top:12px;padding:10px 14px;background:var(--night-2)}
 .upstairs p{margin:0}
 .upstairs b{font:400 22px var(--num);color:var(--lamp)}
+.linked{margin:12px 0 0;color:var(--lamp)}
 .flat .note{color:var(--moon)}
 .flat .note.bad{color:var(--ink)}
 .flat .zero{stroke:#4f5a86}

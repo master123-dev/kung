@@ -10,8 +10,8 @@ const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } cat
 const wavePath = (list, top, w = 600, half = 30) => `M0 ${half}${list.map((v, i) => `L${((i + 0.5) * (w / list.length)).toFixed(1)} ${(half - (i % 2 ? 1 : -1) * Math.min(1, v / top) * (half - 2)).toFixed(1)}`).join('')}L${w} ${half}`;
 
 export class After {
-  constructor({ kit, root }) {
-    this.kit = kit; this.root = root; this.seen = read('kung-week', null);
+  constructor({ kit, root, room }) {
+    this.kit = kit; this.root = root; this.room = room; this.seen = read('kung-week', null);
     // 지난번에 본 주를 기억해 두고, 새 주가 들어오면 그 사이 새로 나온 이름을 알려 준다
     this.fresh = this.seen && this.seen < kit.week; keep('kung-week', kit.week);
     $('memo').addEventListener('click', () => this.write());
@@ -49,7 +49,7 @@ export class After {
 
   write() {
     const slip = $('slip'); slip.hidden = !slip.hidden; if (slip.hidden) return;
-    $('words').value = letter({ before: this.kit.motions[this.r.motion].before, ratio: this.r.bare ?? this.r.ratio, mat: this.r.bare ? this.r.ratio : null, url: new URL(`${this.root}listen/#${pack({ k: this.r.motion, r: this.r.ratio })}`, location.href).href });
+    $('words').value = letter({ before: this.kit.motions[this.r.motion].before, ratio: this.r.bare ?? this.r.ratio, mat: this.r.bare ? this.r.ratio : null, url: new URL(`${this.root}listen/#${pack({ k: this.r.motion, r: this.r.ratio, room: this.room() })}`, location.href).href });
     slip.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
   async send(button, data) {
@@ -63,14 +63,17 @@ export class After {
   }
   save(blob, name) { const a = el('a', '', { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
 
-  // 아랫집 답장이 온 날과 횟수를 남긴다. 다음에 열어도 우리 집 값 옆에 나온다
-  heard(k, n) { const l = read('kung-down', {}); l[k] = { n, t: Date.now() }; keep('kung-down', l); }
+  // 쿵마다의 시각을 남겨 둔다. 아랫집 답장이 나중에 와도 맞춰 볼 수 있다
+  hops(own) { keep('kung-hops', [...this.kept().slice(-5), own]); }
+  kept() { return read('kung-hops', []); }
+  // 아랫집에 들린 횟수를 남긴다. 다음에 열어도 우리 집 값 옆에 나온다
+  heard(k, n, of) { const l = read('kung-down', {}); l[k] = { n, of, t: Date.now() }; keep('kung-down', l); }
 
   // 다시 왔을 때: 우리 집에서 잰 값, 아랫집이 들은 횟수, 오늘 남은 시간, 그 사이 새로 나온 이름
   past(motion) {
     const r = read('kung', []).filter((x) => x.k === motion).at(-1), d = read('kung-down', {})[motion], n = night(), m = this.kit.motions[motion], out = [];
     if (r) out.push(`<p>우리 집 ${m.gear} <b>${times(r.r)}배</b>${r.mat ? ` 매트를 깔면 <b>${times(r.mat)}배</b>` : ''} (${today(r.t)})</p><p>${n.quiet ? '지금은 운동기구를 쉬는 시간입니다.' : `오늘은 밤 10시까지 ${n.text} 남았습니다.`}</p>`);
-    if (d) out.push(`<p>아랫집 폰은 쿵 소리를 <b>${d.n}번</b> 들었습니다. (${today(d.t)})</p>`);
+    if (d) out.push(d.of ? `<p>아랫집에는 ${m.did} ${d.of}번 가운데 <b>${d.n}번</b> 들렸습니다. (${today(d.t)})</p>` : `<p>아랫집 폰은 쿵 소리를 <b>${d.n}번</b> 들었습니다. (${today(d.t)})</p>`);
     const news = this.fresh ? this.kit.news[motion].filter((x) => x.first > this.seen) : [];
     if (news.length) out.push(`<p>지난번에 다녀간 뒤 AI 답에 새로 나온 이름: ${news.slice(0, 3).map((x) => { const a = el('a', x.n, { href: `${this.root}e/${encodeURIComponent(x.s)}/` }); return a.outerHTML; }).join(', ')}</p>`);
     return out.join('');
