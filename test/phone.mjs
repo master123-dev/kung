@@ -10,7 +10,7 @@ const PAGES = ['', 'run/', 'bike/', 'dumbbell/', 'mat/', 'noise/', 'listen/', 'c
 const look = () => {
   const box = (s) => document.querySelector(s)?.getBoundingClientRect(), px = (s) => Math.round(parseFloat(getComputedStyle(document.querySelector(s)).fontSize));
   const go = [...document.querySelectorAll('.deck .go')].find((b) => !b.hidden).getBoundingClientRect(), room = box('.room'), h1 = box('h1');
-  return { h1: px('h1'), body: px('.tell'), go: Math.round(go.bottom), wide: Math.round(go.width), tall: Math.round(go.height), beside: room.left >= h1.right - 1, facts: Math.round(box('.pair').bottom) };
+  return { h1: px('h1'), body: px('.tell'), visible: go.top >= 0 && go.bottom <= innerHeight && go.left >= 0 && go.right <= innerWidth && go.height >= 44 && go.width >= 44, go: Math.round(go.bottom), wide: Math.round(go.width), tall: Math.round(go.height), beside: room.left >= h1.right - 1, facts: Math.round(box('.pair').bottom) };
 };
 // 그림 속 글자(기구에 달린 표, 벽시계)는 빼고 읽는 글자 가운데 가장 작은 것과, 손가락으로 누르는 것 가운데 가장 낮은 것
 const small = () => {
@@ -29,5 +29,9 @@ for (const [name, width, height] of SCREENS) {
 }
 await browser.close(); server.close();
 console.log('| 화면 | 제목 | 읽는 글 | 빨간 단추가 끝나는 곳 | 가장 작은 글자 | 가장 낮은 단추 | 옆으로 넘침 | 놓이는 모양 |\n|---|---|---|---|---|---|---|---|');
-for (const r of rows) console.log(`| ${r.name} ${r.width}×${r.height} | ${r.h1}px | ${r.body}px | ${r.go}px${r.go <= r.height ? ', 첫 화면 안' : ''} | ${r.text}px | ${r.tap}px | ${r.over}px | ${r.beside ? '글 옆에 방 그림' : '한 줄로 쌓음'} |`);
-if (rows.some((r) => r.over > 0 || r.tap < 44)) process.exitCode = 1;
+for (const r of rows) console.log(`| ${r.name} ${r.width}×${r.height} | ${r.h1}px | ${r.body}px | ${r.go}px${r.visible ? ', 첫 화면 안' : ''} | ${r.text}px | ${r.tap}px | ${r.over}px | ${r.beside ? '글 옆에 방 그림' : '한 줄로 쌓음'} |`);
+for (const r of rows) {
+  if (r.visible && r.over <= 0 && r.tap >= 44) continue;
+  console.error(`${r.width}×${r.height}: 시작 단추 ${r.wide}×${r.tall}px, 하단 ${r.go}px, 첫 화면 안에 44×44px 이상 ${r.visible}, 최소 높이 ${r.tap}px, 가로 넘침 ${r.over}px`);
+  process.exitCode = 1;
+}
