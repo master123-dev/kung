@@ -36,7 +36,8 @@ export const size = {
   count: 'clamp(170px,52vw,230px)', // 지금까지 센 횟수
   ratio: 'clamp(110px,33vw,150px)', // 내 걸음의 몇 배
   tap: '48px', // 단추 높이. 글 속 링크와 기구 고르는 칸은 44px
-  side: 'max(20px,env(safe-area-inset-left))', // 옆 여백. 눕히면 노치를 비운다
+  edge: 'max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))',
+  side: 'max(20px,var(--edge))', // 옆 여백. 눕히면 노치를 비운다
 };
 
 // 좁은 폰을 먼저 만들었다. 320px부터 한 줄로 쌓고, 넓어지거나 폰을 눕히면 바뀐다. 폭마다 잰 값은 test/phone.mjs 가 적는다
