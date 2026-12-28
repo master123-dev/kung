@@ -1,5 +1,6 @@
 // 주소마다 어떤 내용이 들어가는지. 첫 화면, 기구, 질문, 이름, 카테고리, 소음 숫자, 아랫집 폰.
 import { MOTIONS, GR, h, enc, day, db, range, link, quote, pair, lone, claim, saidText, tagText, suits, house, board, both, finder, nameRow, echo, limits } from './parts.mjs';
+import { BEDROOM } from './finding.mjs';
 import { neighbour } from './scene.mjs';
 import { josa } from './words.mjs';
 
@@ -23,6 +24,43 @@ export function pages(site) {
   facts.news = Object.fromEntries(Object.keys(MOTIONS).map((k) => [k, all.filter((n) => n.motion === k && n.first === week.week_start && week.week_start !== weeks[0].week_start)]));
   const tool = (motion, h1, own) => house({ motion, facts, root, h1, own });
 
+  // 한 질문의 같은 기간에 한정해, 출처를 인용한 답과 나머지 답을 나눠 센다.
+  const evidence = (detail) => {
+    const x = facts.quiet;
+    if (!x?.source?.url || !x.source.mark) return '';
+    const rows = weeks.map(w => {
+      const answers = w.questions.find(v => v.slug === x.slug)?.answers ?? [];
+      const counts = [0, 0, 0, 0];
+      for (const a of answers) {
+        const i = a.cites.includes(x.source.mark) ? 0 : 2;
+        counts[i + 1]++;
+        if (a.db.some(d => (d.hi ?? d.v) < BEDROOM)) counts[i]++;
+      }
+      return { date: w.week_start, counts };
+    }).filter(r => r.counts[1] + r.counts[3]);
+    const total = rows.reduce((sum, r) => sum.map((n, i) => n + r.counts[i]), [0, 0, 0, 0]);
+    const part = (a, b) => b ? `${a}/${b}개` : '답 없음';
+    const line = (label, [a, b, c, d]) => `<tr${label === '전체' ? ' style="background:var(--ink);color:var(--paper);font-weight:bold;line-height:2.4"' : ''}><th scope="row">${label}</th><td>${part(a,b)}</td><td>${part(c,d)}</td></tr>`;
+    const product = by.get(facts.cmp.off.find(o => o.motion === x.motion)?.slug) ?? all.find(n => n.motion === x.motion && n.db.length);
+    const brand = all.find(n => n.name === '이고진');
+    const links = [
+      product && [`e/${enc(product.slug)}/`, '제품 · ' + product.name],
+      brand && [`e/${enc(brand.slug)}/`, '브랜드 · ' + brand.name],
+      qs.some(v => v.slug === x.slug) && [`q/${enc(x.slug)}/`, '질문 · ' + x.question],
+      [`c/${CAT}/`, '카테고리 · 홈트 기구 전체'],
+    ].filter(Boolean);
+    return `<section class="ask" id="sources"><div class="in">
+    <h2>같은 질문, 다른 출처<br>낮은 소음 수치는 어디에 많을까?</h2>
+    <p>“${h(x.question)}”에 달린 답 ${x.of}개를 ${link(x.source.url,'이 글')}의 인용 여부로 나눴습니다. 그중 ${BEDROOM}dB 미만을 언급한 답을 셌습니다.</p>
+    <table style="width:100%;max-width:34em;text-align:center;font-variant-numeric:tabular-nums"><caption class="src">${day(rows[0].date)} 주부터 ${day(rows.at(-1).date)} 주까지 · 해당 답 / 전체 답</caption>
+    <thead><tr><th scope="col">측정 주</th><th scope="col">인용함</th><th scope="col">인용 안 함</th></tr></thead>
+    <tbody>${detail ? rows.map(r => line(day(r.date), r.counts)).join('') : ''}${line('전체', total)}</tbody></table>
+    <p class="small">숫자가 작을수록 조용하다는 뜻이지만, 측정 거리와 장소가 다르면 직접 비교하기 어렵습니다. 범위는 상한까지 ${BEDROOM}dB 미만일 때만 세고, 한 답은 한 번만 셉니다. 인용 여부만으로 수치의 출처나 정확성을 단정할 수 없습니다.</p>
+    <p class="src">출처: ${link(`${GR}/q/${enc(x.slug)}`, 'GenRank.com 질문과 답')}${detail ? '' : ` · <a href="${root}noise/#sources">주별 집계와 답 보기</a>`}</p>
+    <ul class="names">${links.map(([path,label]) => `<li><a href="${root}${path}">${h(label)}</a></li>`).join('')}</ul>
+    </div></section>`;
+  };
+
   // 이번 주 답 하나하나가 소음을 어떻게 말했는지
   const answer = (q, a) => `<li><h3>${h(a.model)}</h3>${a.noise ? quote(a.noise) : '<p class="none">소음 이야기가 없습니다.</p>'}${a.step && a.step !== a.noise ? quote(a.step) : ''}${a.db.map((d) => `<p class="num">${db(d)}${by.has(d.item) ? ` <a href="${root}e/${enc(by.get(d.item).slug)}/">${h(by.get(d.item).name)}</a>` : ''}</p>`).join('')}</li>`;
   const asked = (q, few) => {
@@ -32,7 +70,7 @@ ${told.length ? `<ul class="names wide">${told.slice(0, few).map((n) => nameRow(
   };
 
   add({ path: '', og: { k: 'home', a: 'AI는 조용하다는데,', b: '우리 집 바닥도 그럴까', c: facts.cmp.off[0] && [facts.cmp.off[0].said, facts.cmp.off[0].listed] }, title: '쿵: AI는 조용하다는데, 우리 집 바닥도 그럴까', desc: '홈트 기구를 사기 전에 폰을 바닥에 놓고 뛰어 보세요. 내 걸음의 몇 배로 울리는지 1분 안에 나옵니다. AI가 추천하며 적은 소음 숫자가 어디서 왔는지도 봅니다.',
-    app: true, find: true, body: tool('run', 'AI는 조용하다는데,<br>우리 집 바닥도 그럴까') + both(root) + board(facts, root) + find + `<div id="lists">${Object.keys(MOTIONS).map((k) => `<div data-for="${k}"${k === 'run' ? '' : ' hidden'}>${qs.filter((q) => q.motion === k).map((q) => asked(q, 5)).join('')}</div>`).join('')}</div>` + limits });
+    app: true, find: true, body: tool('run', 'AI는 조용하다는데,<br>우리 집 바닥도 그럴까') + both(root) + board(facts, root) + evidence(false) + find + `<div id="lists">${Object.keys(MOTIONS).map((k) => `<div data-for="${k}"${k === 'run' ? '' : ' hidden'}>${qs.filter((q) => q.motion === k).map((q) => asked(q, 5)).join('')}</div>`).join('')}</div>` + limits });
 
   for (const [k, m] of Object.entries(MOTIONS)) add({ path: `${m.path}/`, og: { k, a: m.h1.split('<br>')[0], b: m.h1.split('<br>')[1], c: null }, title: `${m.title} | 쿵`, desc: `폰을 바닥에 놓고 ${josa(m.act, '을', '를')} 열 번 하면 내 걸음의 몇 배로 울리는지 나옵니다. AI가 추천한 ${m.thing} 이름과 답에 적힌 소음 이야기도 봅니다.`,
     app: true, find: true, body: tool(k, m.h1) + qs.filter((q) => q.motion === k).map((q) => asked(q, 24)).join('') + both(root) + find + limits });
@@ -63,8 +101,8 @@ ${told.length ? `<ul class="names wide">${told.slice(0, few).map((n) => nameRow(
 
   const { quiet: q, cmp } = facts;
   add({ path: 'noise/', og: { k: 'noise', a: 'AI가 적은 소음 숫자,', b: '어디서 왔을까', c: cmp.off[0] && [cmp.off[0].said, cmp.off[0].listed] }, title: 'AI가 적은 소음 숫자, 어디서 왔을까 | 쿵', desc: q?.source ? `실내 자전거를 ${range(q.lo, q.hi)}라고 적은 AI 답 ${q.n}개가 단 출처를 모아 보니 ${q.shared === q.n ? '모두 같은 글 한 편이었습니다' : `${q.shared}개가 같은 글이었습니다`}. 다나와 사양과 맞춰 본 기록입니다.` : 'AI 답에 적힌 소음 숫자의 출처를 모았습니다.', find: true,
-    body: `<section class="plainhead"><div class="in"><h1>AI가 적은 소음 숫자,<br>어디서 왔을까</h1></div></section>` + board(facts, root, true)
-      + `<section class="ask"><div class="in">${q?.source ? `<h2>${range(q.lo, q.hi)}라고 적은 답 ${q.n}개</h2><p>${link(`${GR}/q/${enc(q.slug)}`, `“${h(q.question)}”`)}에 받은 답입니다. 모두 ${link(q.source.url, h((q.source.title ?? '같은 글').slice(0, 50)))}을 출처로 달았습니다.</p><ul class="answers">${q.rows.map((r) => `<li><h3>${day(r.week)} 주, ${h(r.model)}</h3>${quote(r.text)}</li>`).join('')}</ul>` : ''}
+    body: `<section class="plainhead"><div class="in"><h1>AI가 적은 소음 숫자,<br>어디서 왔을까</h1></div></section>` + evidence(true) + board(facts, root, true)
+      + `<section class="ask"><div class="in">${q?.source ? `<h2>${range(q.lo, q.hi)}라고 적은 답 ${q.n}개</h2><p>${link(`${GR}/q/${enc(q.slug)}`, `“${h(q.question)}”`)}에 받은 답입니다. 그중 ${q.n - q.without.told}개가 ${link(q.source.url, h((q.source.title ?? '같은 글').slice(0, 50)))}을 출처로 달았습니다.</p><ul class="answers">${q.rows.map((r) => `<li><h3>${day(r.week)} 주, ${h(r.model)}</h3>${quote(r.text)}</li>`).join('')}</ul>` : ''}
 ${cmp.n ? `<h2>다나와 사양과 맞춰 본 제품 ${cmp.n}개</h2>` : ''}<ul class="names wide">${[...cmp.off, ...cmp.same].map((o) => `<li><a href="${root}e/${enc(o.slug)}/">${h(o.name)}</a><b class="num">AI ${db({ v: o.said, hi: o.saidHi })}, 다나와 ${db({ v: o.listed, hi: o.hi })}</b>${link(o.url, '다나와에서 보기')}</li>`).join('')}</ul>
 <h2>어떻게 셌나</h2><p>GenRank.com API로 ${day(weeks[0].week_start)} 주부터 ${day(week.week_start)} 주까지 ${weeks.length}주 치 답 ${facts.total}개를 받아, 답마다 dB 숫자와 그 숫자가 붙은 이름, 출처 주소를 뽑아 겹쳤습니다. 답을 하나씩 읽으면 그럴듯한 숫자인데, 겹쳐 보면 출처가 하나라는 것이 보입니다. 다나와 숫자는 ${day(facts.checked.on)}에 확인했고, 10dB 넘게 벌어지면 다르다고 셌습니다. 어느 쪽이 맞는지는 알 수 없습니다. 세는 방법은 ${link('https://github.com/master123-dev/kung/blob/main/src/finding.mjs', '코드')}에 있고, 새 주가 나오면 다시 셉니다.</p></div></section>` + find + limits });
 

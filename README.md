@@ -2,6 +2,13 @@
 
 **러닝머신이 조용해도 내 발이 바닥을 치는 소리는 어떨까요?** 쿵은 기구를 사기 전에 휴대폰 한 대로 평소 걸음과 운동 동작의 소리 크기를 비교합니다. 아랫집도 참여하면 두 폰에 비슷한 시각에 잡힌 충격음이 몇 번인지 보여 줍니다.
 
+**제품을 고르기 전, 소음 숫자가 나온 근거부터 비교해 보세요.** [출처별·주차별 비교](https://master123-dev.github.io/kung/noise/#sources)에서 같은 실내 자전거 질문의 답 72개를 나눴습니다. 한 글을 인용한 답은 27개 중 13개, 나머지는 45개 중 0개가 20dB 미만을 언급했습니다. 2026년 12월 27일 주까지의 집계입니다.
+
+| 각자 열리는 페이지 | 확인할 내용 |
+|---|---|
+| [브랜드 이고진](https://master123-dev.github.io/kung/e/이고진/) · [제품 엑사이더 ES370](https://master123-dev.github.io/kung/e/엑사이더-es370/) | 추천 문장과 제품 소음 수치, [제품 공유 그림](https://master123-dev.github.io/kung/og/e-엑사이더-es370.png) |
+| [실내 자전거 질문](https://master123-dev.github.io/kung/q/sports-fitness-best-general-2/) · [홈트 기구 카테고리](https://master123-dev.github.io/kung/c/products-sports-fitness/) | 이번 주 모델별 답과 전체 이름 목록 |
+
 [열어 보기](https://master123-dev.github.io/kung/) | [두 폰을 맞춘 결과 화면](https://master123-dev.github.io/kung/#k=run&r=4&heard=8&demo) | [시연 영상 86초](https://www.youtube.com/watch?v=t3Zw-bLojIE) | 출처: GenRank.com
 
 **바로 실행** · Node.js 22에서 `npm ci && npm run sample && npx http-server dist -p 8000` → [localhost:8000](http://localhost:8000). 샘플은 모의 응답을 쓰므로 키가 필요 없습니다.
@@ -206,7 +213,9 @@ GitHub Actions([`site.yml`](.github/workflows/site.yml), `cron: '20 1 * * *'`)�
 
 ![폰 화면 네 장: 질문 쪽, 제품 쪽, 카테고리 쪽, AI가 적은 소음 쪽](docs/phone-pages.png)
 
-12월 20일 주 기준으로 질문 6개, 이름 547개, 카테고리 1개가 저마다 쪽을 가집니다. 모두 정적 HTML이라 본문이 첫 응답에 들어 있고 [sitemap.xml](https://master123-dev.github.io/kung/sitemap.xml)에 실려 있습니다. 제목, 설명, 공유 그림은 561쪽이 모두 다르고, 겹치면 시험([`test/site.test.mjs`](test/site.test.mjs))이 멈춥니다. 몇 쪽만 적으면 이렇습니다.
+12월 27일 주까지의 자료로 만든 정적 HTML 591개는 브랜드·제품 등 이름 577개, 질문 6개, 카테고리 1개와 나머지 7개입니다. 사이트맵에는 그중 190개가 들어 있습니다. [주소를 만드는 코드](src/pages.mjs)와 [HTML·공유 그림 생성 코드](src/build.mjs)를 확인할 수 있습니다.
+
+검증하려면 저장소 루트에서 Node.js 22로 `npm ci`, `npm run build`, `node test/audit-pages.mjs`를 차례로 실행하세요. [검사 코드](test/audit-pages.mjs)가 모든 페이지의 대표 주소와 실제 경로, 제목·설명·공유 이미지 주소의 중복, 내부 페이지 연결, 공유 그림 파일의 존재를 확인합니다. 새 주가 추가되면 페이지 수는 바뀝니다. [사이트맵](https://master123-dev.github.io/kung/sitemap.xml)에서 대표 주소를 확인할 수 있습니다.
 
 | 쪽 | 제목 | 공유 그림 |
 |---|---|---|
