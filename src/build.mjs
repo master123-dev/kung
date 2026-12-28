@@ -46,17 +46,26 @@ for (const f of code) hash.update(await readFile(`${OUT}/${f}`));
 const stamp = hash.digest('hex').slice(0, 8);
 for (const f of code.filter((x) => x.endsWith('.mjs'))) await writeFile(`${OUT}/${f}`, (await readFile(`${OUT}/${f}`, 'utf8')).replace(/((?:from|import\()\s*'\.\/[\w-]+\.mjs)'/g, `$1?v=${stamp}'`));
 
-const NAV = [['noise/', 'AI가 적은 소음'], ['c/products-sports-fitness/', '이름 찾기'], ['listen/', '아랫집 폰']];
+const NAV = [['noise/', 'AI 출처 비교'], ['c/products-sports-fitness/', '이름 찾기'], ['listen/', '아랫집 폰']];
 const script = (f) => `<script type="module" src="${root}${f}?v=${stamp}"></script>`;
 const page = ({ path, title, desc, body, og, app, find, listen }) => {
   const url = `${ORIGIN}${root}${path}`;
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${h(title)}</title><meta name="description" content="${h(desc)}"><link rel="canonical" href="${url}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="쿵"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="${h(title)}"><meta property="og:description" content="${h(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${ORIGIN}${root}og/${encodeURIComponent(og.k)}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="쿵"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="${h(title)}"><meta property="og:description" content="${h(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${ORIGIN}${root}og/${encodeURIComponent(og.k)}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${h(title)}"><meta name="twitter:image" content="${ORIGIN}${root}og/${encodeURIComponent(og.k)}.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="${color.wall}"><link rel="icon" href="${root}icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="${root}icon-180.png"><link rel="manifest" href="${root}manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&display=swap">
 <style>
 ${firstCss}
+.routes{background:var(--ink);color:var(--paper)}
+.routes .in,.routes .in>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 14px}
+.routes a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:inherit}
+.routes .in>a{color:var(--lamp);font-weight:bold}
+@media(max-width:359px),(max-height:480px){.routes .in>a{display:none}}
+.trace-box{margin:18px 0;padding:16px;background:var(--wall);color:var(--ink);border-left:5px solid var(--ink);overflow-wrap:anywhere}
+.trace-list summary{cursor:pointer;padding:10px 0;font-weight:bold;text-decoration:underline}
+.trace-list ul{max-height:18em;overflow:auto;padding-left:20px}
+.trace-list li{padding:6px 0;font-size:15px}
 </style>
 <link rel="stylesheet" href="${root}style.css?v=${stamp}"></head><body data-root="${root}" data-relay="${relay}">
 <header><a class="logo" href="${root}">쿵</a><nav aria-label="쪽">${NAV.map(([p, t]) => `<a href="${root}${p}"${path === p ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></header>

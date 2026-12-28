@@ -47,3 +47,19 @@ for (const file of list) {
 for (const k of ['e','q','c']) assert.ok(counts[k] > 0, k);
 console.log(list.length, counts, '페이지별 제목·설명·대표 주소·공유 이미지 주소 고유, 내부 페이지 연결 확인');
 if (process.env.OG === '0') console.log('이미지 파일 검사 생략');
+
+
+// 첫 화면에서 열어 볼 수 있는 주소와, 출처 비교에 쓰인 두 집단의 분모를 검증한다.
+const home = read('index.html'), noise = read('noise/index.html');
+const routes = home.split('class="routes">')[1]?.split('<section')[0];
+assert.ok(routes && routes.includes('noise/'));
+for (const label of ['카테고리','질문']) assert.ok(routes.includes('aria-label="' + label + ' ·'));
+for (const state of ['empty','error','slow#find']) assert.ok(noise.includes('?state=' + state));
+if (noise.includes('id="compare"')) {
+  const section = noise.split('id="compare">')[1].split('</div>')[0];
+  const total = Number(section.match(/같은 질문에 대한 (\d+)개/)[1]);
+  const groups = [...section.matchAll(/· (\d+)개<\/summary><ul>(.*?)<\/ul>/gs)];
+  assert.equal(groups.length, 2);
+  for (const [, n, rows] of groups) assert.equal((rows.match(/<li>/g) || []).length, Number(n));
+  assert.equal(groups.reduce((sum, m) => sum + Number(m[1]), 0), total);
+}
