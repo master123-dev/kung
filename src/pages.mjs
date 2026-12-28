@@ -70,6 +70,7 @@ export function pages(site) {
     <h2>같은 질문, 다른 출처<br>낮은 소음 수치는 어디에 많을까?</h2>
     <p>“${h(x.question)}”에 달린 답 ${x.of}개를 ${link(x.source.url,'이 글')}의 인용 여부로 나눴습니다. 그중 ${BEDROOM}dB 미만을 언급한 답을 셌습니다.</p>
     ${walkthrough}
+    ${detail ? `<details class="trace-list"><summary>31초 화면 시연 · 2026년 12월 28일</summary><p class="small">12월 27일 주까지의 저장 자료로 비교한 뒤 느린 검색, 서버 오류, 빈 응답을 재현합니다. 자막 포함, 무음입니다.</p><video controls playsinline preload="none" aria-label="실내 자전거 소음 수치의 출처 비교와 오류 복구 시연" style="display:block;width:100%;max-width:390px" src="${root}kung-1228.mp4"></video></details>` : ''}
     <table style="width:100%;max-width:34em;text-align:center;font-variant-numeric:tabular-nums"><caption class="src">${day(rows[0].date)} 주부터 ${day(rows.at(-1).date)} 주까지 · 해당 답 / 전체 답</caption>
     <thead><tr><th scope="col">측정 주</th><th scope="col">인용함</th><th scope="col">인용 안 함</th></tr></thead>
     <tbody>${detail ? rows.map(r => line(day(r.date), r.counts)).join('') : ''}${line('전체', total)}</tbody></table>
