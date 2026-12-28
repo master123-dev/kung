@@ -8,7 +8,7 @@ async function setup(preview = false) {
   let done, delay;
   const pending = new Promise(resolve => { done = resolve; });
   function element() {
-    return { value: '', innerHTML: '이름 안내', children: [], classList: { toggle() {}, remove() {} },
+    return { style: {}, after(node) { this.more = node; }, setAttribute() {}, focus() {}, querySelector() { return this.children[0]; }, value: '', innerHTML: '이름 안내', children: [], classList: { toggle() {}, remove() {} },
       addEventListener(k, fn) { this[k] = fn; }, append(...nodes) { this.children.push(...nodes); },
       replaceChildren(...nodes) { this.children = nodes; } };
   }
@@ -16,11 +16,11 @@ async function setup(preview = false) {
   const scope = {
     document: { body:{dataset:{root:'/'}}, getElementById:id => nodes[id], createElement:element },
     location: { search: preview ? '?state=slow' : '', hash:'#find' },
-    URLSearchParams, clearTimeout, setTimeout,
+    failed(node) { node.textContent = 'retry'; }, URLSearchParams, clearTimeout, setTimeout,
     WAIT:{loading:'loading',slow:'slow'}, load(url, late) { delay = late; return pending; },
   };
   vm.runInNewContext(source.replace(/^import .*$/m, ''), scope);
-  return { ...nodes, find:scope.find, late:()=>delay(), finish:()=>done({names:[{s:'es370',n:'ES370',a:'8dB'}]}) };
+  return { ...nodes, find:scope.find, late:()=>delay(), finish:(names=[{s:'es370',n:'ES370',a:'8dB',l:'2026-12-27'}])=>done({names}) };
 }
 test('검색어 삭제 후 늦은 응답이 도착해도 목록은 비어 있다', async () => {
   const ui = await setup();
@@ -42,4 +42,34 @@ test('지연 확인 링크에서는 대기 안내 뒤에 실제 검색 결과가
   ui.finish();
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(ui.fr.children[0].children[0].href, '/e/es370/');
+});
+
+test('긴 결과 목록을 끝까지 열고 검색을 바꾸면 첫 묶음으로 돌아간다', async () => {
+  const ui = await setup();
+  ui.q.value = '이고진';
+  const result = ui.find();
+  ui.finish(Array.from({length:63}, (_,i)=>({n:'이고진 '+i,s:String(i),l:'2026-12-27',a:'8dB'})));
+  await result;
+  assert.equal(ui.fr.children.length,8);
+  for (let i=0;i<7;i++) ui.fr.more.click();
+  assert.equal(new Set(ui.fr.children.map(li=>li.children[0].href)).size,63);
+  assert.equal(ui.fr.more.hidden,true);
+  ui.q.value = '이고진 6';
+  await ui.find();
+  assert.equal(ui.fr.children.length,8);
+  assert.equal(ui.fr.more.hidden,false);
+  ui.q.value = '';
+  ui.q.input();
+  assert.equal(ui.fr.more.hidden,true);
+  assert.equal(ui.fr.children.length,0);
+});
+test('형식이 깨진 자료는 검색 캐시에 넣지 않고 다시 받도록 한다',async()=>{
+  const ui = await setup();
+  ui.q.value='ES370';
+  const result=ui.find();
+  ui.finish([null]);
+  await result;
+  await ui.find();
+  assert.equal(ui.fs.textContent,'retry');
+  assert.equal(ui.fr.children.length,0);
 });
