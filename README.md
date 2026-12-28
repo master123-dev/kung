@@ -6,9 +6,13 @@
 
 **바로 실행** · Node.js 22에서 `npm ci && npm run sample && npx http-server dist -p 8000` → [localhost:8000](http://localhost:8000). 샘플은 모의 응답을 쓰므로 키가 필요 없습니다.
 
+**GenRank.com API** · `https://www.genrank.com/api/v2` 아래 `GET /runs`, `GET /categories/products-sports-fitness/questions`, `GET /questions/{slug}/results`를 씁니다. [매일 10시 20분 KST에 확인하는 작업](.github/workflows/site.yml)이 새 주차의 답을 저장합니다.
+
 **데이터 흐름** · [GenRank API 세 경로](#쓴-genrankcom-api)로 주차 → 질문 → 답변·출처를 가져옵니다. [소음 수치와 출처를 묶는 코드](src/finding.mjs)와 [분석 화면](https://master123-dev.github.io/kung/noise/)에서 여러 답이 같은 출처를 인용했는지 확인할 수 있습니다.
 
 [화면 배치와 색상 근거](#생김새) · [휴대폰 두 대 시연](docs/phone-pair.png) · [측정 검증](#재는-값이-맞는지)
+
+[첫 화면부터 결과까지](docs/phone-measure.png) · [작은 화면과 가로 화면의 배치](src/first.css) · [색상과 여백](src/design.mjs) · [오류 시 화면](docs/phone-states.png)
 
 1. 기구를 고르면 GenRank.com이 모은 AI 답이 그 소음을 어떻게 적었는지 바로 나옵니다. 가입도 마이크도 필요 없습니다.
 2. 빨간 단추를 누르고 폰을 바닥에 놓습니다. 열 걸음 걷고, 그 기구로 할 동작을 맨몸으로 열 번 하면 "내 걸음의 몇 배"인지 1분 안에 나옵니다. 크면 이번 주 AI 답에서 덜 울릴 만한 이름을 골라 줍니다. 컴퓨터에서는 스페이스바로 연습합니다.
@@ -80,11 +84,13 @@ GitHub Actions([`site.yml`](.github/workflows/site.yml), `cron: '20 1 * * *'`)�
 
 ## 답을 하나씩 읽어서는 보이지 않던 것
 
-10주 치 홈트 기구 답 408개에서 소음 숫자와 그 답이 단 출처를 짝지어 찾았습니다([`src/finding.mjs`](src/finding.mjs)). 답과 출처는 [AI가 적은 소음](https://master123-dev.github.io/kung/noise/)에서 하나씩 볼 수 있습니다.
+2026년 10월 18일 주부터 12월 27일 주까지 11주 치 홈트 기구 답 444개에서 소음 숫자와 그 답이 단 출처를 짝지어 찾았습니다([`src/finding.mjs`](src/finding.mjs)). 답과 출처는 [AI가 적은 소음](https://master123-dev.github.io/kung/noise/)에서 하나씩 볼 수 있습니다.
 
-- 실내 자전거를 8~12dB라고 적은 답 13개가 모두 같은 블로그 글 한 편을 출처로 달았습니다. 그 글을 달지 않은 답 41개에는 그런 숫자가 없었습니다.
-- 러닝머신 답 66개가 모두 소음을 말했지만, 모터가 조용해도 발 충격은 따로라고 알린 답은 20개입니다. 그래서 쿵은 기계가 아니라 바닥을 잽니다.
+- 실내 자전거를 8~12dB라고 적은 답 13개가 모두 같은 블로그 글 한 편을 출처로 달았습니다. 그 글을 달지 않은 답 45개에는 그런 숫자가 없었습니다.
+- 러닝머신 답 72개가 모두 소음을 말했지만, 모터가 조용해도 발 충격은 따로라고 알린 답은 21개입니다. 그래서 쿵은 기계가 아니라 바닥을 잽니다.
 - 답 8개가 8dB라고 적은 엑사이더 ES370은 다나와에 45dB로 올라와 있습니다. 이고진 U3의 20.1dB는 AI가 인용한 글에서 아래층에 전해진 소리였는데, 답에는 어디서 쟀는지가 빠졌습니다.
+
+아래 그림은 12월 20일 주까지 집계한 이전 화면입니다. 매주 답이 추가되므로 위의 집계와 차이가 있습니다.
 
 ![폰 화면 세 장: 답 13개가 블로그 글 한 편으로 모이는 그림, 발 충격을 말한 답 20개와 말하지 않은 답 46개, AI 답과 다나와의 dB를 한 자에 놓은 그림](docs/phone-finding.png)
 
@@ -163,6 +169,10 @@ GitHub Actions([`site.yml`](.github/workflows/site.yml), `cron: '20 1 * * *'`)�
 - 움직임 줄이기를 켠 폰에서는 그림이 멈춥니다.
 - 만든 파일을 컴퓨터에 띄워 Lighthouse(모바일)로 잰 값은 검색 100, 접근성 100, 성능 98입니다. axe로 화면 열두 가지를 폭 390px과 1280px에서 검사해 위반은 0건이었습니다(12월 25일).
 
+### 화면 검사 재현
+
+`npm ci && npm run sample` 후 `npm install --no-save playwright`와 `npx playwright install chromium`을 실행합니다. `node test/phone.mjs`가 화면 7종에서 8개 경로를 열어 가로 넘침과 누르는 요소의 높이를 확인합니다. 홈의 시작 단추가 화면을 벗어나거나 44×44px보다 작아도 실패합니다. `node --test test/screen-proof.test.mjs`로 기본 명암비와 안전 여백 선언을 따로 확인할 수 있습니다.
+
 ## 미리 볼 수 있는 상태
 
 받아 오는 쪽이 결과를 `status.json`에 적고 화면은 그걸 읽습니다. 주소 끝에 붙이면 그때 나오는 화면을 미리 봅니다.
@@ -175,7 +185,7 @@ GitHub Actions([`site.yml`](.github/workflows/site.yml), `cron: '20 1 * * *'`)�
 | 이틀 넘게 확인 못 함 | 이틀 넘게 새 답을 확인하지 못했습니다. | [`?state=stale`](https://master123-dev.github.io/kung/?state=stale) |
 | 느린 응답 | 인터넷이 느려 아직 불러오는 중입니다. | [`?state=slow`](https://master123-dev.github.io/kung/?state=slow#find) 이름 찾기 |
 | 끊김, 요청 실패 | 까닭과 `다시 불러오기` 단추 | [`?state=offline`](https://master123-dev.github.io/kung/?state=offline#find) 이름 찾기 |
-| 찾는 이름이 없음 | 10주 동안 AI 답에 나오지 않았습니다. 다나와에서 사양 찾기 | 이름 찾기 |
+| 찾는 이름이 없음 | 11주 동안 AI 답에 나오지 않았습니다. 다나와에서 사양 찾기 | 이름 찾기 |
 | 마이크가 막힘, 끊김, 무음 | 무엇을 하면 되는지와 다시 재기 | |
 
 일부 답만 비면 몇 개 가운데 몇 개를 뺐는지 맨 아래에 적습니다.
@@ -196,7 +206,7 @@ GitHub Actions([`site.yml`](.github/workflows/site.yml), `cron: '20 1 * * *'`)�
 
 ![폰 화면 네 장: 질문 쪽, 제품 쪽, 카테고리 쪽, AI가 적은 소음 쪽](docs/phone-pages.png)
 
-질문 6개, 이름 547개, 카테고리 1개가 저마다 쪽을 가집니다. 모두 정적 HTML이라 본문이 첫 응답에 들어 있고 [sitemap.xml](https://master123-dev.github.io/kung/sitemap.xml)에 실려 있습니다. 제목, 설명, 공유 그림은 561쪽이 모두 다르고, 겹치면 시험([`test/site.test.mjs`](test/site.test.mjs))이 멈춥니다. 몇 쪽만 적으면 이렇습니다.
+12월 20일 주 기준으로 질문 6개, 이름 547개, 카테고리 1개가 저마다 쪽을 가집니다. 모두 정적 HTML이라 본문이 첫 응답에 들어 있고 [sitemap.xml](https://master123-dev.github.io/kung/sitemap.xml)에 실려 있습니다. 제목, 설명, 공유 그림은 561쪽이 모두 다르고, 겹치면 시험([`test/site.test.mjs`](test/site.test.mjs))이 멈춥니다. 몇 쪽만 적으면 이렇습니다.
 
 | 쪽 | 제목 | 공유 그림 |
 |---|---|---|
@@ -212,7 +222,7 @@ GitHub Actions([`site.yml`](.github/workflows/site.yml), `cron: '20 1 * * *'`)�
 | 화면의 자료 | 바로 옆에 붙는 것 |
 |---|---|
 | 기구마다 AI가 적은 숫자 | 그 숫자가 나온 [질문 쪽](https://www.genrank.com/ko-kr/q/sports-fitness-best-general-2), 예: 11월 8일 주 측정 |
-| 겹쳐 보고 찾은 사실 | 질문 쪽, 10월 18일 주부터 12월 20일 주까지 측정 |
+| 겹쳐 보고 찾은 사실 | 질문 쪽, 10월 18일 주부터 12월 27일 주까지 측정 |
 | 이름 한 줄, 이름마다의 쪽 | 그 이름의 [GenRank.com 쪽](https://www.genrank.com/ko-kr/e/%EC%97%91%EC%82%AC%EC%9D%B4%EB%8D%94-es370), 마지막으로 나온 주 |
 | 재고 나서 나오는 이름 | 질문 쪽, 측정 주 |
 | 모든 쪽 맨 아래 | [카테고리 쪽](https://www.genrank.com/ko-kr/c/products-sports-fitness), 모은 기간 |
