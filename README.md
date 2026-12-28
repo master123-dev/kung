@@ -50,7 +50,7 @@ GitHub Actions([`site.yml`](.github/workflows/site.yml), `cron: '20 1 * * *'`)�
 
 - API 오류: "오늘 GenRank.com에서 새 답을 받지 못했습니다(503)." [미리 보기](https://master123-dev.github.io/kung/?state=error)
 - 답이 빈 주: "12월 27일 주는 답이 비어 있었습니다. 대신…" [미리 보기](https://master123-dev.github.io/kung/?state=empty)
-- 느린 응답: "인터넷이 느려 아직 불러오는 중입니다." 끊기면 까닭과 `다시 불러오기` 단추
+- [느린 검색을 직접 확인하기](https://master123-dev.github.io/kung/?state=slow#find) · 이 링크에서만 ES370을 미리 입력하고 6초 지연시킵니다. 2.5초 뒤 대기 안내가 나타나고, 응답이 오면 저장된 주별 자료의 검색 결과로 바뀝니다. 기다리는 중 검색어를 지우면 결과가 다시 뜨지 않습니다. [검색 화면 코드](site/find.mjs) · [오류와 지연 처리](src/state.mjs) · [재현 테스트](test/find-ui.test.mjs)
 - 두 폰이 이어지지 않을 때: "아랫집이 보내는 답장 주소로도 맞춰 볼 수 있습니다." 답장 주소가 쿵마다의 시각을 나릅니다
 
 ## 생김새
