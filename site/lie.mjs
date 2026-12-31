@@ -35,11 +35,11 @@ export class Lie {
 
   // own 이 있으면 우리 집에서 잰 박자와 크기로, 없으면 그 기구를 쓰는 보통 사람의 박자로 울린다
   async play(kind, own = null) {
-    this.hush(); this.pick(kind); this.own = own; const turn = ++this.turn, here = () => this.turn === turn && this.box.open; this.open(); this.state('hear'); delete this.box.dataset.awake; this.box.toggleAttribute('data-own', Boolean(own)); this.n = this.woke = 0; $('ceil-n').textContent = ''; $('ceil-at').textContent = AT.bed;
+    this.hush(); this.pick(kind); this.own = own; const turn = ++this.turn, here = () => this.turn === turn && this.box.open; this.open(); this.state('hear'); delete this.box.dataset.awake; this.box.toggleAttribute('data-own', Boolean(own)); this.n = this.woke = 0; $('ceil-n').textContent = ''; for (const s of this.box.querySelectorAll('.step.on')) s.classList.remove('on'); $('ceil-at').textContent = AT.bed;
     const score = own ? replay(own.hops, own.ratio, own.bare) : { beats: beats(kind), lines: [] }, lead = own ? 1100 : LEAD, list = score.beats, last = list.at(-1).t;
     const from = performance.now() + 120 + lead, now = () => performance.now() - from, sound = this.sound([...Array(Math.ceil(lead / 1000))].map((_, i) => ({ t: i * 1000 - lead })).concat(list), now); let i = 0, line = 0;
     const read = own ? null : this.read(kind, () => here() && now() < last - 2500);
-    if (own) this.who('방금 잰 박자와 크기입니다');
+    if (own) { this.who('방금 잰 박자와 크기입니다'); if (score.lines.length) this.label(score.lines[line++], own); }
     const loop = () => {
       if (!here()) return; const t = now(); sound();
       while (score.lines[line] && t >= score.lines[line].t - 500) this.label(score.lines[line++], own);
