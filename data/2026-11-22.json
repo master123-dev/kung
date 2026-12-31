@@ -767,7 +767,7 @@
      "model": "Claude Haiku 5.5",
      "floor": true,
      "noise": "층간소음과 가성비를 우선할 때",
-     "step": null,
+     "step": "층간소음: 워킹패드는 대부분 저소음을 내세우지만, 달리기를 하면 진동이 생기므로 아파트라면 걷기 위주가 안전합니다",
      "thick": false,
      "leap": false,
      "db": [
