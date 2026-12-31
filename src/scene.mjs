@@ -45,7 +45,7 @@ const arm = (c) => `<g class="arm ${c}"><path d="M0 0L-9 17"/><path d="M-9 17L6 
 
 const person = `<g class="who">${`<g class="lbw">${leg('lb')}</g>`}<g class="top"><g transform="translate(2 -40)">${arm('ab')}</g><path class="shirt" d="M0 -3L3 -38"/><path class="neck" d="M4 -44V-50"/><circle class="face" cx="6" cy="-57" r="10.500"/><path class="hair" d="M-4 -53q-5-17 9-19t13 9q-9 1-13-1-1 7-6 7z"/><g transform="translate(3 -39)">${arm('af')}</g></g>${`<g class="lfw">${leg('lf')}</g>`}</g>`;
 
-export const room = `<svg id="room" class="room" viewBox="0 0 390 196" role="img" aria-label="폰을 바닥에 놓고 그 옆에서 운동하는 사람. 기구에는 AI가 적은 소음이 적힌 표가 달려 있다">
+export const room = `<svg id="room" viewBox="0 0 390 196" role="img" aria-label="폰을 바닥에 놓고 그 옆에서 운동하는 사람. 기구에는 AI가 적은 소음이 적힌 표가 달려 있다">
 <g class="win"><rect class="sky" x="17" y="18" width="62" height="74"/><circle class="sun" cx="62" cy="38" r="8"/><path class="town" d="M17 92V74h11v-9h13v14h10V68h15v10h13v14z"/><path class="sash" d="M48 18V92M17 55H79M13 92H83"/><rect class="frame" x="17" y="18" width="62" height="74"/></g>
 <g class="clock"><rect x="98" y="20" width="74" height="33" rx="4"/><text id="now" x="135" y="44.500" text-anchor="middle">--:--</text><path d="M98 36.500H172"/></g><text id="left" class="left" x="98" y="70">밤 10시부터 6시까지</text><text id="left2" class="left" x="98" y="85">운동기구는 쉬는 시간</text>
 <path class="skirt" d="M0 191H390"/>

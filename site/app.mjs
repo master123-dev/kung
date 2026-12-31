@@ -1,13 +1,15 @@
 // 첫 화면에서 일어나는 일: 기구를 고르고, 바닥을 재고, 결과를 보여 준다. 그다음 할 일은 after.mjs 에 있다.
 import { Meter, compare } from './meter.mjs';
 import { Ear, speak, wait, micHelp, openOutside } from './ear.mjs';
-import { night, times, verdict, pack, unpack, reply, paired } from './words.mjs';
+import { night, times, verdict, pack, unpack, reply, paired, much } from './words.mjs';
 import { match, overlap, pretend, beat } from './pair.mjs';
 import { through } from './through.mjs';
 import { Duo } from './duo.mjs';
 import { pin, deskRoom } from './desk.mjs';
 import { Stage } from './stage.mjs';
 import { After } from './after.mjs';
+import { Lie } from './lie.mjs';
+import { Due } from './due.mjs';
 
 const $ = (id) => document.getElementById(id), house = $('house');
 const kit = JSON.parse($('kit').textContent), root = document.body.dataset.root, M = kit.motions;
@@ -15,7 +17,8 @@ const touch = matchMedia('(pointer: coarse)').matches;
 const WALK = 13000, MOVE = { run: 12000, pedal: 13000, drop: 20000, jump: 20000 }, LEAST = 4500; // 열 번을 들으면 이보다 일찍 끝난다
 const stage = new Stage(house), after = new After({ kit, root, room: () => duo.room() });
 const duo = new Duo({ relay: document.body.dataset.relay, start: () => measure(), draw: (own, low, desk) => { const r = paint(own, low, { loose: 100, desk }); $('pairs').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); told.then(() => { if (!job) speak($('p-say').querySelector('strong').textContent); }); return r; } }); // 두 폰 모두 중계의 시계에 맞췄다
-let told = Promise.resolve(), motion = house.dataset.motion, job = null, first = null, practice = false, ear = null, meter = null, unit = 0, mat = false, bareOn = null, seen = null;
+const lie = new Lie({ kit, root, touch, send: (b, d) => after.send(b, d), measure: () => { if (touch) return measure(); house.scrollIntoView({ block: 'start' }); $('note').textContent = '벽에 붙은 QR을 폰으로 찍으면 폰에서 이 화면이 열립니다.'; } });
+let told = Promise.resolve(), motion = house.dataset.motion, mine = null, job = null, first = null, practice = false, ear = null, meter = null, unit = 0, mat = false, bareOn = null, seen = null;
 
 const state = (s) => { house.dataset.state = s; house.dataset.act = s === 'walk' || s === 'move' ? s : 'still'; if (!practice) duo.step(s, motion); };
 const live = (s) => { $('live').textContent = s; };
@@ -45,7 +48,7 @@ async function hear(ms, count) {
 
 async function measure({ on = false, play = false } = {}) {
   if (job) return; job = {}; practice = play; mat = on; if (!mat) first = bareOn = null;
-  stage.hush(); stage.stay = false; after.close(); show('go', false); show('try', false); show('outside', false); show('stop', true); show('claims', false); show('reply', false); show('pairs', false); show('out', false); show('past', false);
+  stage.hush(); stage.stay = false; after.close(); show('lie', false); show('go', false); show('try', false); show('outside', false); show('stop', true); show('claims', false); show('reply', false); show('pairs', false); show('out', false); show('past', false);
   $('note').classList.remove('bad'); $('note').textContent = practice ? '실제 바닥이 아니라 어떻게 재는지 보는 연습입니다.' : '화면을 켜 두세요. 소리 크기만 재고 녹음하지 않습니다.'; delete house.dataset.band;
   try { await steps(); } catch (e) { const how = ear?.report(); ear?.close(); fail(e, how); } finally { clearInterval(meter?.fake); meter = null; ear?.close(); job = null; show('stop', false); }
 }
@@ -82,10 +85,10 @@ function done({ heard, got, clip, evened, facts, wave, move, own }) {
   const c = compare(facts.lv, facts.walk), again = mat && first, bare = again ? first.ratio : null;
   if (!again) first = { walk: facts.walk, heard, count: facts.count, ratio: c.ratio, wave, bare: move };
   seen = { ...c, bare, heard, got, clip, evened }; const v = verdict(seen);
-  state('done'); live(''); house.dataset.band = c.band; stage.stay = c.band !== 'night'; stage.hit(0.01); show('count', false); show('out', true); show('go', touch); $('go').textContent = '다시 재기'; show('try', practice);
+  state('done'); live(''); house.dataset.band = c.band; stage.stay = c.band !== 'night'; stage.hit(0.01); show('count', false); show('out', true); show('go', touch); $('go').textContent = '다시 재기'; show('try', practice); show('lie', true); $('lie').textContent = `${practice ? '연습' : '우리 집'} 소리로 천장에서 듣기`; mine = { hops: own, ratio: c.ratio, bare, wakes: c.band !== 'night', html: ownHtml(own, c.ratio, practice) };
   $('note').textContent = practice ? '연습 값입니다. 우리 집 바닥은 폰으로 재세요.' : '같은 자리에서 잰 값끼리만 견주세요.';
   $('big').innerHTML = `<small>${practice ? '연습 값, ' : ''}${again ? '매트를 깔면 ' : ''}내 걸음의 ${v.edge}</small><b>${times(c.ratio)}</b><i>배</i>`;
-  $('say').innerHTML = `<strong>${v.head}</strong>${v.body}`; $('said').textContent = kit.said[motion];
+  $('say').innerHTML = `<strong>${v.head}</strong>${v.body}`; $('half').textContent = practice ? '' : much(own); $('said').replaceChildren(...saidBy());
   after.open({ motion, practice, ratio: c.ratio, bare, band: c.band, edge: v.edge, facts, waves: { walk: first.wave ?? wave, bare: again ? first.bare : move, mat: again ? move : null } });
   let both = false;
   if (practice) paint(own, pretend(own, Math.min(1, Math.max(0, (c.ratio - 0.9) / 2.6)), !again), { made: '아랫집 폰도 같이 켰다면 이렇게 나옵니다. 아래층 값은 지어낸 보기입니다. ' }); else { after.hops(own); both = duo.finish(own); }
@@ -93,10 +96,18 @@ function done({ heard, got, clip, evened, facts, wave, move, own }) {
   if (!practice) told = speak(`${again ? '매트를 깔면 ' : ''}내 걸음의 ${v.edge}${times(c.ratio)}배. ${both ? '두 폰을 맞춰 봅니다.' : v.head}`);
 }
 
+// 결과 바로 아래에 AI가 이 기구에 적은 말을 그대로 놓는다. 우리 집 값과 한 화면에서 견준다
+function saidBy() {
+  const w = kit.words[motion]?.[0]; if (!w) return [kit.said[motion]];
+  return [Object.assign(document.createElement('small'), { textContent: `AI가 적은 말. ${w.who}` }), Object.assign(document.createElement('q'), { textContent: w.text }), kit.said[motion]];
+}
+const ownHtml = (own, r, play) => `<p class="pair"><span class="spec"><small>내 걸음</small><b>1</b><i>배</i></span><span class="ai"><small>${own.mat ? '매트 위 ' : ''}${M[own.k].did}</small><b>${times(r)}</b><i>배</i></span></p><p class="tell"><strong>${play ? '연습한 박자와 크기였습니다.' : '방금 우리 집에서 잰 박자와 크기였습니다.'}</strong> ${play ? '우리 집 바닥은 폰으로 재세요.' : much(own)}</p>`;
+
 // 두 폰이 적은 시각을 맞춘 그림과 말. 아랫집 값이 진짜가 아니면 made 에 그렇게 적는다. 집 안의 컴퓨터가 대신했으면(desk) 아랫집 값으로 남기지 않는다
 function paint(own, low, { loose, made = '', desk = false } = {}) {
   const r = match(own, low, loose), did = M[own.k].did, v = paired(r, { did, mat: own.mat, was: own.was, desk }); if (!own.mat) bareOn = r.sure ? r.move.on : null;
   $('pairs').querySelector('figure').innerHTML = through(r, { did: own.mat ? `매트 위 ${did}` : did, ...(desk ? { desk, who: '이 폰', low: '컴퓨터' } : {}) }); $('p-say').innerHTML = `${made}<strong>${v.head}</strong>`; $('p-more').textContent = v.body;
+  if (!made && r.sure) $('half').textContent = much(own, r.move);
   if (seen) { const w = verdict({ ...seen, both: true }); $('say').innerHTML = `<strong>${w.head}</strong>${w.body}`; } // 무엇을 할지는 아랫집 결과가 말한다
   stage.stay = r.walk.on + r.move.on > 0; stage.hit(0.01); // 아랫집까지 간 쿵이 있을 때만 이웃이 깬다
   show('pairs', true); if (!made && !desk) after.heard(own, r); return r;
@@ -120,16 +131,20 @@ function stomp(e) {
 addEventListener('keydown', stomp); house.querySelector('.up').addEventListener('pointerdown', stomp);
 document.addEventListener('visibilitychange', () => { if (document.hidden && job && !practice) job.away = true; });
 
+// 받는 날. 알림에 실린 주소로 열면 다른 브라우저에서도 같은 날이 나온다
+const due = new Due({ gear: (k) => M[k].thing, now: () => motion, save: (b, n) => after.save(b, n), url: ({ d, k }) => new URL(`${root}#k=${k}&got=${d}`, location.href).href });
 const hello = $('mine').innerHTML;
 function past() { const mine = after.past(motion); $('mine').innerHTML = mine || hello; $('past').classList.toggle('told', /새로 나온/.test(mine)); show('past', true); }
 function ready() {
-  show('go', touch); show('try', !touch); $('go').textContent = '폰을 바닥에 놓고 재기'; $('try').textContent = touch ? '두드려서 연습해 보기' : '스페이스바로 연습해 보기';
-  $('note').classList.remove('bad'); $('note').textContent = touch ? (night().quiet ? '지금은 밤이라 뛰면 아랫집에 들립니다. 낮에 재세요. 녹음하지 않습니다.' : '1분 안에 끝납니다. 소리 크기만 재고 녹음하지 않습니다.') : '바닥은 폰으로 잽니다. 벽에 붙은 QR을 찍으면 폰에서 이 화면이 열립니다.';
+  mine = null; show('lie', true); $('lie').textContent = '아랫집에 누워 들어 보기'; show('go', touch); show('try', !touch); $('go').textContent = '폰을 바닥에 놓고 우리 집 재기'; $('try').textContent = touch ? '두드려서 연습해 보기' : '스페이스바로 연습해 보기';
+  $('note').classList.remove('bad'); $('note').textContent = touch ? `누르면 폰이 아랫집 천장이 됩니다. 소리를 켜세요. ${night().quiet ? '밤이라 뛰어서 재는 것은 낮에 하세요.' : '재는 것은 1분, 녹음하지 않습니다.'}` : '누르면 이 화면이 아랫집 천장이 됩니다. 소리를 켜세요. 바닥은 벽의 QR을 폰으로 찍어서 잽니다.';
 }
 // 아랫집이 보낸 답장 주소로 열었을 때: 재던 창이면 두 폰의 시각을 맞추고, 아니면 아랫집이 센 횟수만 보여 준다
 const GAP = { run: 420, pedal: 650, drop: 1700, jump: 1050 }; // 보기로 든 결과에서 한 번 한 번 사이(ms)
 function answered() {
   const got = unpack(location.hash, Object.keys(M)); if (got.room && !job) { duo.enter(got.room, true); history.replaceState(null, '', location.pathname + location.search); }
+  if (got.lie && !job) { house.querySelector(`[name=m][value=${got.lie}]`).checked = true; pick(got.lie); return lie.ready(got.lie); }
+  if (got.got) { due.set(got.got, got.k ?? motion); if (got.k) { house.querySelector(`[name=m][value=${got.k}]`).checked = true; pick(got.k); } history.replaceState(null, '', location.pathname + location.search); }
   if (got.heard === null || job) return; const key = got.k ?? motion, steps = beat(1.8e12, 560);
   const own = got.demo ? { k: key, walk: steps, move: beat(steps.at(-1) + 3600, GAP[key]) } : got.down && after.kept().findLast((x) => (!got.k || x.k === got.k) && overlap(x, got.down)), k = own?.k ?? key;
   house.querySelector(`[name=m][value=${k}]`).checked = true; pick(k); show('claims', false); show('reply', true);
@@ -149,6 +164,7 @@ function pick(k, showing) {
   past(); if (showing) stage.show(k);
 }
 for (const r of house.querySelectorAll('[name=m]')) r.addEventListener('change', () => { if (!job) pick(r.value, true); });
+$('lie').addEventListener('click', () => lie.play(motion, mine));
 $('go').addEventListener('click', () => measure());
 $('try').addEventListener('click', () => measure({ play: true }));
 $('mat').addEventListener('click', () => measure({ on: true, play: practice }));
@@ -171,6 +187,8 @@ function twin(box) {
 }
 if ($('twin')) twin($('twin'));
 
+// 받는 날을 적어 둔 사람에게는 첫 화면을 그 기구로 연다
+if (due.seen && location.pathname.replace('index.html', '') === root) house.querySelector(`[name=m][value=${due.seen.k}]`).checked = true;
 stage.clock(); ready(); pick(house.querySelector('[name=m]:checked')?.value ?? motion); setTimeout(() => { if (!job) stage.show(motion); }, 700);
 // 컴퓨터에서는 바닥을 재지 않으므로, 주소 보내기 대신 이 컴퓨터를 아랫집 폰으로 쓰는 길을 낸다
 if (!touch) { poster(); if ($('peek')) { Object.assign($('peek'), { textContent: '이 컴퓨터는 아랫집 폰으로 쓰기', className: 'btn' }); show('invite', false); } }

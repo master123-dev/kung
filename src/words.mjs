@@ -1,5 +1,7 @@
 // 잰 값을 말로 바꾼다. 화면과 떨어져 있어 node 로도 시험한다.
 import { packTimes, unpackTimes } from './pair.mjs';
+import { fine } from './plan.mjs';
+import { tempo, session, count } from './ceiling.mjs';
 
 export const times = (r) => (r >= 9.95 ? String(Math.round(r)) : (Math.round(r * 10) / 10).toFixed(1).replace(/\.0$/, ''));
 // 받침이 있으면 앞의 것, 없으면 뒤의 것을 붙인다. ES370(칠십을)이나 X3(삼을)처럼 숫자와 영어로 끝나면 읽는 소리를 따른다
@@ -25,6 +27,12 @@ export function verdict({ ratio, band, bare = null, heard = true, got = true, cl
   return { edge, head: HEAD[band], body: [both ? '' : body, ...more].filter(Boolean).join(' ') };
 }
 
+// 잰 박자로 운동을 다 하면 몇 번인지. 아랫집 폰과 맞췄으면(met) 그 가운데 아랫집까지 가는 몫만 센다
+export function much({ k, move }, met = null) {
+  const s = session(k, tempo(move) ?? undefined); if (!s || (met && !met.on)) return '';
+  return `${tempo(move) && s.text.includes('분을') ? '이 박자로 ' : ''}${s.text} ${met ? `아랫집에 ${count(Math.round((s.n * met.on) / met.all / 10) * 10 || Math.round((s.n * met.on) / met.all))}번쯤 들립니다.` : `바닥을 ${count(s.n)}번 칩니다.`}`;
+}
+
 // 밤 10시까지 얼마나 남았는지. 밤이면 quiet 가 참이다
 export function night(d = new Date()) {
   const m = d.getHours() * 60 + d.getMinutes(), quiet = m >= 1320 || m < 360, left = 1320 - m;
@@ -40,7 +48,7 @@ export function letter({ before, ratio, mat, url }) {
 export const pack = ({ k, r, room, heard, down }) => [['k', k], ['r', r && times(r)], ['room', room], ['heard', heard], ['s', down && packTimes(down)]].filter(([, v]) => v !== undefined && v !== null && v !== '').map((x) => x.join('=')).join('&');
 export function unpack(hash, gears) {
   const q = new URLSearchParams(String(hash).replace(/^#/, '')), k = q.get('k'), r = Number(q.get('r')), n = q.get('heard'), room = q.get('room');
-  return { k: gears.includes(k) ? k : null, r: r > 0 && r < 100 ? r : null, room: /^[a-z2-9]{10}$/.test(room ?? '') ? room : null, heard: /^\d{1,2}$/.test(n ?? '') ? Number(n) : null, down: unpackTimes(q.get('s')), demo: q.has('demo') };
+  return { k: gears.includes(k) ? k : null, r: r > 0 && r < 100 ? r : null, room: /^[a-z2-9]{10}$/.test(room ?? '') ? room : null, heard: /^\d{1,2}$/.test(n ?? '') ? Number(n) : null, down: unpackTimes(q.get('s')), demo: q.has('demo'), lie: gears.includes(q.get('lie')) ? q.get('lie') : null, got: fine(q.get('got')) ? q.get('got') : null };
 }
 // 아랫집이 센 횟수만 돌아왔을 때 하는 말
 export function reply(n) {

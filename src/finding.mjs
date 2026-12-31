@@ -101,3 +101,17 @@ export function dots(weeks) {
   for (const a of flat(weeks)) for (const v of new Set(a.db.flatMap((d) => (d.hi ? [d.v, d.hi] : [d.v])))) { const k = `${a.motion}/${v}`; m.set(k, (m.get(k) ?? 0) + 1); }
   return [...m].map(([k, n]) => { const [motion, v] = k.split('/'); return { motion, v: Number(v), n }; }).sort((a, b) => a.v - b.v);
 }
+
+// AI가 그 기구의 소음을 안심시킨 문장. 천장 화면(src/ceiling.mjs)이 소리 내어 읽는다.
+// 발 충격은 따로라고 알린 답과, 매트를 깔거나 확인하라고 덧붙인 문장은 고르지 않는다. 세게 말한 것, 짧은 것부터
+const SOOTHE = [/(소음|흔들림|진동)[^.,|]{0,10}(걱정|부담)[^.,|]{0,4}(없이|없는)|(?<!보)조용[^.,|]{0,20}부담\s*없이|소음이\s*전혀\s*없음/, /(매우|밤에도)\s*조용|탁월|강함|초저소음/, /(걱정|부담)을?\s*(덜|줄)|적합|유리|방지해|완화|줄여/];
+const WARN = /매트[^.]{0,20}(깔|권장|함께|필수|필요)|확인|고려|권장|고르|필요|중요|필수|선택|걱정될|걱정되|우려|[|…]/;
+export function soothing(weeks, n = 3) {
+  const out = {};
+  for (const a of flat(weeks)) if (!a.step && a.motion !== 'any') for (const raw of new Set([a.noise, ...a.db.map((d) => d.text)])) {
+    const text = raw?.replace(/^[:\s]+|\s+\d\.$/g, ''), level = text && /소음|(?<!보)조용|dB/.test(text) && text.length <= 95 && !WARN.test(text) ? SOOTHE.findIndex((re) => re.test(text)) : -1; if (level < 0) continue;
+    const l = (out[a.motion] ??= []), same = l.find((x) => x.text === text); if (same) same.week = a.week; else l.push({ text, model: a.model, week: a.week, slug: a.slug, level });
+  }
+  for (const k of Object.keys(out)) out[k] = out[k].sort((x, y) => x.level - y.level || x.text.length - y.text.length || y.week.localeCompare(x.week)).slice(0, n);
+  return out;
+}

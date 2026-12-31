@@ -2,6 +2,8 @@
 import { room, trace, neighbour, twin, twinKey } from './scene.mjs';
 import { KNOWN } from './finding.mjs';
 import { josa } from './words.mjs';
+import { ceiling, calm, session, count } from './ceiling.mjs';
+import { LAW } from './plan.mjs';
 
 export const h = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const enc = encodeURIComponent;
@@ -59,18 +61,21 @@ export function saidText(k, { cmp, by }) {
 
 const claims = (motion, facts, root, own) => Object.keys(MOTIONS).map((k) => `<div class="claim" data-for="${k}"${k === motion ? '' : ' hidden'}>${k === motion && own ? own : claim(k, facts)}<p class="more"><a href="${root}noise/">이 숫자가 어디서 왔는지 보기</a></p></div>`).join('');
 
+// 벽에 걸린 일력. 받는 날을 적어 두면 반품할 수 있는 날이 며칠 남았는지 여기에 나온다
+const sheet = '<svg viewBox="0 0 60 70" aria-hidden="true"><path class="nail" d="M30 0v9"/><path class="leaf" d="M2 8h56v60H2z"/><path class="band" d="M2 8h56v17H2z"/><text id="cal-m" x="30" y="21" text-anchor="middle">달력</text><text id="cal-d" class="num" x="30" y="50" text-anchor="middle">7</text><text id="cal-s" class="sub" x="30" y="63" text-anchor="middle">받는 날?</text></svg>';
+
 // 두 층을 자른 첫 화면. 위층에서 고르고, 바닥에서 재고, 아래층에서 결과를 읽는다
-export const house = ({ motion, facts, root, h1, own, sub = '아파트에서 홈트 기구 사기 전, 폰으로 바닥이 얼마나 울리는지 재 보세요' }) => `<section class="house" id="house" data-motion="${motion}" data-state="idle" data-act="still">
+export const house = ({ motion, facts, root, h1, own, sub = '아파트에서 홈트 기구 사기 전, 아래층 침대에서 먼저 들어 보고 우리 집 바닥을 재 보세요' }) => `<section class="house" id="house" data-motion="${motion}" data-state="idle" data-act="still"><p id="due" class="due" hidden></p>
 <div class="up"><div class="wall"><h1${h1.replace(/<br>/g, '').length > 28 ? ' class="long"' : ''}>${h1}</h1><p class="sub">${sub}</p>
 <fieldset class="pick"><legend>사려는 기구</legend>${Object.entries(MOTIONS).map(([k, m]) => `<label><input type="radio" name="m" value="${k}"${k === motion ? ' checked' : ''}><span>${m.gear}</span></label>`).join('')}</fieldset>
 <div id="poster" class="poster" hidden><div id="qr"></div><p>폰으로 찍으면<br>바로 잴 수 있습니다</p><a href="${root}listen/">이 컴퓨터는 아랫집 폰으로 쓰기</a></div></div>
-<p id="live" class="live" aria-live="polite"></p>${room.replace('id="tag" x="345" y="142" text-anchor="middle" class="t2">?', `id="tag" x="345" y="142" text-anchor="middle" class="t2">${tagText(motion, facts)}`)}</div>
-<div class="slab">${trace}<div class="deck"><button id="go" class="go" type="button">폰을 바닥에 놓고 재기</button><button id="try" class="go try" type="button" hidden>스페이스바로 연습해 보기</button><button id="stop" class="stop" type="button" hidden>그만두기</button><p id="note" class="note">1분 안에 끝납니다. 소리 크기만 재고 녹음하지 않습니다.</p><button id="outside" class="plain" type="button" hidden>크롬이나 사파리에서 열기</button></div></div>
+<p id="live" class="live" aria-live="polite"></p><div class="room">${room.replace('id="tag" x="345" y="142" text-anchor="middle" class="t2">?', `id="tag" x="345" y="142" text-anchor="middle" class="t2">${tagText(motion, facts)}`)}<button id="cal" class="cal" type="button" aria-haspopup="dialog" aria-label="물건 받는 날 적어 두기">${sheet}</button></div></div>
+<div class="slab">${trace}<div class="deck"><button id="lie" class="go" type="button">아랫집에 누워 들어 보기</button><button id="go" class="go two" type="button">폰을 바닥에 놓고 우리 집 재기</button><button id="try" class="go two" type="button" hidden>스페이스바로 연습해 보기</button><button id="stop" class="stop" type="button" hidden>그만두기</button><p id="note" class="note">누르면 폰이 아랫집 천장이 됩니다. 소리를 켜 주세요.</p><button id="outside" class="plain" type="button" hidden>크롬이나 사파리에서 열기</button></div></div>
 <div class="down"><div class="talk">
 <div id="claims">${claims(motion, facts, root, own)}</div>
 <div id="reply" hidden><p class="pair"><span id="r-up" class="spec"><small>우리 집, 내 걸음의</small><b></b><i>배</i></span><span id="r-down" class="ai"><small>아랫집 폰에, 1분 동안</small><b></b><i>번 들림</i></span></p><p id="r-say" class="tell"></p></div>
 <p id="count" class="count" hidden><span><b>0</b>번째 쿵</span><span id="lower" class="lower" hidden>아랫집 폰<i>0</i>번 들음</span></p>
-<div id="out" class="out" hidden><p id="big" class="big"></p><p id="say" class="say"></p><p id="said" class="saidby"></p></div>
+<div id="out" class="out" hidden><p id="big" class="big"></p><p id="say" class="say"></p><p id="half" class="half"></p><p id="said" class="saidby"></p></div>
 <div id="pairs" class="pairs" hidden><p id="p-say" class="tell met"></p><figure class="fall"></figure><p id="p-more" class="tell"></p></div>
 </div>${neighbour}<div id="past" class="past"><div id="mine"><p>한 번 재 두면 다음에 왔을 때 우리 집 값, 아랫집 답장, 밤 10시까지 남은 시간이 여기에 나옵니다.</p></div>${Object.entries(facts.news ?? {}).map(([k, l]) => `<p class="news" data-for="${k}"${k === motion ? '' : ' hidden'}>${l.length ? `${day(facts.dates.at(-1))} 주 AI 답에 처음 나온 ${MOTIONS[k].thing}: ${l.slice(0, 3).map((x) => `<a href="${root}e/${enc(x.slug)}/">${h(x.name)}</a>`).join(', ')}${l.length > 3 ? ` 밖에 ${l.length - 3}개` : ''}` : `${day(facts.dates.at(-1))} 주에는 새로 나온 ${MOTIONS[k].thing} 이름이 없었습니다.`}</p>`).join('')}</div></div></section>
 <div id="duo" class="duo" role="status" hidden><p id="duo-say"></p><button id="duo-go" type="button" hidden>지금 재기</button><button id="duo-off" class="plain" type="button">그만 잇기</button></div>
@@ -79,6 +84,29 @@ export const house = ({ motion, facts, root, h1, own, sub = '아파트에서 홈
 <div id="slip" class="slip" hidden><label for="words">아랫집에 보낼 쪽지. 고쳐 써도 됩니다</label><textarea id="words" rows="8"></textarea><p>아랫집이 쪽지에 적힌 주소를 열면 이 화면 아래에 알려 드립니다. 그때 다시 재면 두 폰이 적은 시각을 맞춰, 우리 집이 낸 쿵이 아래층에 몇 번 들렸는지 나옵니다.</p><button id="send" type="button">쪽지 보내기</button></div>
 <div id="fit" class="fit"></div><h2>오늘 잰 기록지</h2><div id="paper" class="paper"></div><p id="facts" class="facts"></p></section>
 <noscript><p class="notice" data-level="warn">자바스크립트가 꺼져 있어 바닥 재기와 이름 찾기가 되지 않습니다. AI가 적은 소음은 아래에서 읽을 수 있습니다.</p></noscript>`;
+
+// 아랫집 천장. 첫 단추를 누르면 화면을 다 덮고, 다 듣고 나면 AI 답이 이 소리를 얼마나 말했는지 센 값이 나온다
+const CADENCE = 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7607923';
+function heard(k, { by, quiet: q, dates }) {
+  const n = by[k], s = session(k); if (!n) return '';
+  const say = k === 'run' ? two('소음을 말한 AI 답', n.noise, '개', '이 소리도 알린 답', n.step, '개') + `<p class="tell"><strong>${n.noise - n.step}개에는 방금 들은 소리가 빠져 있었습니다.</strong> ${s.text} 천장이 ${count(s.n)}번 울립니다.</p>`
+    : k === 'pedal' && q?.source ? two('조용하다는 AI 답', q.n, '개', '그 답들이 단 출처', q.shared === q.n ? 1 : q.shared, q.shared === q.n ? '편' : '개가 같음') + `<p class="tell"><strong>자전거는 웅 하는 떨림만 전해집니다.</strong> 발이 바닥을 치지 않아 러닝머신보다 작습니다. 그래도 ${range(q.lo, q.hi)}라는 숫자는 ${q.shared === q.n ? '모두' : `${q.shared}개가`} 같은 글에서 왔습니다.</p>`
+    : k === 'drop' ? two('덤벨 답', n.n, '개', '내려놓는 소리를 잰 답', n.told, '개') + `<p class="tell"><strong>${n.told ? `내려놓는 소리를 숫자로 적은 답은 ${n.told}개입니다.` : '몇 dB인지 적은 답은 하나도 없었습니다.'}</strong> ${s.text} ${s.n}번 내려놓습니다.</p>`
+    : two('답', n.n, '개', '뛰어도 되는지 말한 답', n.leap, '개') + `<p class="tell"><strong>${n.leap ? `매트 위에서 뛰면 어떤지 말한 답은 ${n.leap}개입니다.` : '매트 위에서 뛰면 어떤지 말한 답은 없었습니다.'}</strong> ${s.text} 천장이 ${count(s.n)}번 울립니다.</p>`;
+  return `${say}<p class="src">${from(n.slug, dates)}${k === 'run' ? `. 박자는 ${link(CADENCE, '초보 러너 평균, 1분 162걸음')}` : ''}</p>`;
+}
+export const mark = (t) => { const [a, b, c] = calm(t).map(h); return `${a}<mark>${b}</mark>${c}`; };
+export const overhead = ({ motion, facts, mine }) => { const x = facts.words[motion]?.[0], w = mine ?? (x && { text: x.text, who: `${x.model}, ${day(x.week)} 주 답` }); return `<dialog id="ceil" class="ceil" data-state="ready" data-motion="${motion}" aria-labelledby="ceil-at"${mine ? ` data-mine="${h(JSON.stringify(mine))}"` : ''}>
+<div class="view"><i></i><i></i><i></i><i></i><div class="top">${ceiling}<div id="kungs" class="kungs" aria-hidden="true"></div></div></div>
+<div class="roof"><p id="ceil-at">밤 11시, 아랫집 침대</p><button id="ceil-off" type="button">일어나기</button></div>
+<div class="words"><div id="ceil-ready"><p class="lie">폰을 들고 누우세요.<br>이 화면이 아랫집 천장입니다.</p><button id="ceil-on" class="go" type="button">소리 켜고 듣기</button></div>
+<div id="ceil-said" hidden><p class="who"><span id="ceil-who">${w ? h(w.who) : ''}</span><span id="ceil-n" class="tally"></span></p><blockquote id="ceil-q">${w ? mark(w.text) : ''}</blockquote></div>
+<div id="ceil-end" hidden><div id="ceil-own" hidden></div>${Object.keys(MOTIONS).map((k) => `<div class="fact" data-heard="${k}"${k === motion ? '' : ' hidden'}>${heard(k, facts)}</div>`).join('')}
+<button id="ceil-go" class="go" type="button">우리 집 바닥은 얼마나 울릴까</button><div class="hears"><button id="ceil-more" type="button">다시 듣기</button>${Object.entries(MOTIONS).map(([k, m]) => `<button type="button" data-hear="${k}">${m.gear}</button>`).join('')}<button id="ceil-send" type="button">친구에게 들려주기</button></div><p class="small">소리는 계산해 만든 것이고 크기는 폰 음량에 따라 다릅니다.</p></div></div></dialog>`; };
+
+// 받는 날을 적는 종이. 벽의 일력을 누르면 나온다
+export const planner = () => `<dialog id="plan" class="plan" aria-labelledby="plan-h"><h2 id="plan-h">물건 받는 날을 적어 두세요</h2><p>온라인으로 산 물건은 받은 날부터 ${LAW.days}일 안에 반품할 수 있습니다. 그동안 다시 재 보도록 첫 화면에 남은 날을 보여 줍니다.</p><label for="when">받는 날</label><input id="when" type="date"><p id="plan-say" class="tell" role="status"></p>
+<div class="acts"><button id="plan-ok" class="btn" type="button">적어 두기</button><button id="plan-ics" type="button">달력에 알림 넣기</button><button id="plan-no" class="plain" type="button">지우기</button><button id="plan-x" class="plain" type="button">닫기</button></div><p class="small">포장을 뜯어 확인하는 것은 괜찮지만, 써서 값이 크게 떨어지면 반품이 안 될 수 있고 배송비는 사는 사람이 냅니다. ${link(LAW.url, '생활법령정보, 전자상거래법 17조')}. 적은 날은 이 폰에만 남습니다.</p></dialog>`;
 
 // dB 자. 위 두 줄은 자전거 하나에 네모 하나, 그 아래는 같은 제품에 붙은 두 숫자
 const TOP = 70, X = (v) => `${((Math.min(v, TOP) / TOP) * 100).toFixed(2)}%`;

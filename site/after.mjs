@@ -4,8 +4,8 @@ import { times, night, letter, calendar, josa, pack } from './words.mjs';
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, more = {}) => Object.assign(document.createElement(tag), { textContent: text, ...more });
 const today = (t) => { const d = new Date(t); return `${d.getMonth() + 1}월 ${d.getDate()}일`; };
-const read = (k, none) => { try { return JSON.parse(localStorage.getItem(k)) ?? none; } catch { return none; } };
-const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 저장이 막힌 창 */ } };
+export const read = (k, none) => { try { return JSON.parse(localStorage.getItem(k)) ?? none; } catch { return none; } };
+export const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 저장이 막힌 창 */ } };
 // 녹음된 크기를 위아래로 흔들리는 선으로 바꾼다. 세 줄 모두 같은 눈금이라 높이를 그대로 견줄 수 있다
 const wavePath = (list, top, w = 600, half = 30) => `M0 ${half}${list.map((v, i) => `L${((i + 0.5) * (w / list.length)).toFixed(1)} ${(half - (i % 2 ? 1 : -1) * Math.min(1, v / top) * (half - 2)).toFixed(1)}`).join('')}L${w} ${half}`;
 

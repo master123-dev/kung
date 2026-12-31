@@ -1,6 +1,7 @@
 // 주소마다 어떤 내용이 들어가는지. 첫 화면, 기구, 질문, 이름, 카테고리, 소음 숫자, 아랫집 폰.
-import { MOTIONS, GR, h, enc, day, db, range, link, cites, quote, pair, lone, claim, saidText, tagText, suits, house, board, both, finder, nameRow, echo, limits } from './parts.mjs';
-import { BEDROOM } from './finding.mjs';
+import { calm } from './ceiling.mjs';
+import { MOTIONS, GR, h, enc, day, db, range, link, cites, quote, pair, lone, claim, saidText, tagText, suits, house, overhead, planner, board, both, finder, nameRow, echo, limits } from './parts.mjs';
+import { BEDROOM, soothing } from './finding.mjs';
 import { neighbour } from './scene.mjs';
 import { josa } from './words.mjs';
 
@@ -12,8 +13,10 @@ export function pages(site) {
   const ofGear = (k) => now.filter((n) => n.motion === k);
   const loud = (n) => (n.db.length ? 2 : n.noise ? 1 : 0), sorted = (l) => [...l].sort((a, b) => loud(b) - loud(a));
   const short = (k, n) => ({ s: n.slug, n: n.name, q: n.db.length ? `AI ${n.db.map(db).join(', ')}` : (echo(n) ? null : n.noise?.text) ?? (n.mm && k === 'jump' ? `답에 적힌 두께 ${n.mm}mm` : n.kmh && k === 'run' ? `답에 적힌 최고 속도 시속 ${n.kmh}km` : '') });
-  // 재고 나서 보여 줄 이름과, 지난번에 본 뒤로 새로 나온 이름
+  facts.words = soothing(weeks);
+  // 천장 화면이 읽을 문장과, 재고 나서 보여 줄 이름, 지난번에 본 뒤로 새로 나온 이름
   const kit = {
+    words: Object.fromEntries(Object.keys(MOTIONS).map((k) => [k, (facts.words[k] ?? []).map((x) => ({ text: x.text, who: `${x.model}, ${day(x.week)} 주 답` }))])),
     week: week.week_start, tags: Object.fromEntries(Object.keys(MOTIONS).map((k) => [k, tagText(k, facts)])), said: Object.fromEntries(Object.keys(MOTIONS).map((k) => [k, saidText(k, facts)])),
     motions: Object.fromEntries(Object.entries(MOTIONS).map(([k, m]) => [k, { path: m.path, gear: m.gear, thing: m.thing, before: m.before, act: m.act, did: m.did, say: m.say, why: m.why }])),
     asked: Object.fromEntries(Object.keys(MOTIONS).map((k) => [k, qs.find((q) => q.motion === k)?.slug ?? null])),
@@ -22,7 +25,7 @@ export function pages(site) {
   };
   // 가장 새 주에 처음 나온 이름. 첫 화면이 주마다 바뀐다
   facts.news = Object.fromEntries(Object.keys(MOTIONS).map((k) => [k, all.filter((n) => n.motion === k && n.first === week.week_start && week.week_start !== weeks[0].week_start)]));
-  const tool = (motion, h1, own) => house({ motion, facts, root, h1, own });
+  const tool = (motion, h1, own, mine) => house({ motion, facts, root, h1, own }) + overhead({ motion, facts, root, mine }) + planner();
 
   // 한 질문의 같은 기간에 한정해, 출처를 인용한 답과 나머지 답을 나눠 센다.
   const evidence = (detail) => {
@@ -100,8 +103,8 @@ ${told.length ? `<ul class="names wide">${told.slice(0, few).map((n) => nameRow(
       [`c/${CAT}/`, '카테고리', '홈트 기구'],
     ].filter(Boolean).map(([path,label,name]) => `<a href="${root}${path}" aria-label="${label} · ${h(name)}">${label}</a>`).join('')}</div>
   </div></div>`;
-  add({ path: '', og: { k: 'home', a: 'AI는 조용하다는데,', b: '우리 집 바닥도 그럴까', c: facts.cmp.off[0] && [facts.cmp.off[0].said, facts.cmp.off[0].listed] }, title: '쿵: AI는 조용하다는데, 우리 집 바닥도 그럴까', desc: '홈트 기구를 사기 전에 폰을 바닥에 놓고 뛰어 보세요. 내 걸음의 몇 배로 울리는지, 아랫집 폰과 같이 켜면 열 번 가운데 몇 번이 아랫집까지 갔는지 나옵니다. AI가 적은 소음 숫자의 출처도 봅니다.',
-    app: true, find: true, body: entry + tool('run', 'AI는 조용하다는데,<br>우리 집 바닥도 그럴까') + both(root) + board(facts, root) + evidence(false) + find + `<div id="lists">${Object.keys(MOTIONS).map((k) => `<div data-for="${k}"${k === 'run' ? '' : ' hidden'}>${qs.filter((q) => q.motion === k).map((q) => asked(q, 5)).join('')}</div>`).join('')}</div>` + limits });
+  add({ path: '', og: { k: 'home', a: 'AI는 조용하다는데,', b: '아랫집도 그럴까', c: facts.cmp.off[0] && [facts.cmp.off[0].said, facts.cmp.off[0].listed] }, title: '쿵: AI는 조용하다는데, 아랫집도 그럴까', desc: '누르면 폰이 아랫집 천장이 됩니다. AI가 층간소음 걱정 없다고 적은 러닝머신을 아래층 침대에서 먼저 들어 보세요. 우리 집 바닥이 얼마나 울리는지, 뛴 열 번 가운데 몇 번이 아랫집에 들리는지도 폰으로 잽니다.',
+    app: true, find: true, body: tool('run', 'AI는 조용하다는데,<br>아랫집도 그럴까') + entry + both(root) + board(facts, root) + evidence(false) + find + `<div id="lists">${Object.keys(MOTIONS).map((k) => `<div data-for="${k}"${k === 'run' ? '' : ' hidden'}>${qs.filter((q) => q.motion === k).map((q) => asked(q, 5)).join('')}</div>`).join('')}</div>` + limits });
 
   for (const [k, m] of Object.entries(MOTIONS)) add({ path: `${m.path}/`, og: { k, a: m.h1.split('<br>')[0], b: m.h1.split('<br>')[1], c: null }, title: `${m.title} | 쿵`, desc: `폰을 바닥에 놓고 ${josa(m.act, '을', '를')} 열 번 하면 내 걸음의 몇 배로 울리는지 나옵니다. AI가 추천한 ${m.thing} 이름과 답에 적힌 소음 이야기도 봅니다.`,
     app: true, find: true, body: tool(k, m.h1) + qs.filter((q) => q.motion === k).map((q) => asked(q, 24)).join('') + both(root) + find + limits });
@@ -121,7 +124,7 @@ ${told.length ? `<ul class="names wide">${told.slice(0, few).map((n) => nameRow(
     const kin = sorted(now.filter((x) => x.motion === n.motion && x.slug !== n.slug)).slice(0, 5);
     add({ path: `e/${enc(n.slug)}/`, og: { k: `e-${n.slug}`, a: n.name, b: '우리 집 바닥에서는?', c: off ? [off.said, off.listed] : null }, listed: Boolean(loud(n) || n.last === week.week_start), title: `${n.name} 소음, AI는 ${d ? `${db(d)}라고` : n.noise ? '이렇게' : '말하지'} ${d || n.noise ? '적었습니다' : '않았습니다'} | 쿵`,
       desc: off ? `${n.name}의 AI 답은 ${off.said}dB, 다나와 사양은 ${off.listed}dB입니다. 사기 전에 우리 집 바닥이 얼마나 울리는지 폰으로 재 보세요.` : d ? `${n.name}에 대해 AI 답에 나온 수치는 ${db(d)}입니다. 답과 출처를 살펴보고 바닥 울림을 따로 확인하세요.` : n.noise ? `AI가 ${n.name}에 적은 말: ${n.noise.text} 사기 전에 우리 집 바닥에서 재 보세요.` : `AI가 추천한 ${n.name}. 답에 소음 이야기는 없었습니다. 사기 전에 우리 집 바닥에서 재 보세요.`,
-      app: true, find: true, body: tool(k, `${h(n.name)},<br>우리 집 바닥에서는`, own)
+      app: true, find: true, body: tool(k, `${h(n.name)},<br>우리 집 바닥에서는`, own, n.noise && calm(n.noise.text)[1] ? { text: n.noise.text, who: `${n.noise.model}, ${day(n.noise.week)} 주 답` } : null)
         + `<section class="ask"><div class="in"><h2>AI가 이 이름을 적은 답</h2><p>${weeks.length}주 가운데 ${n.weeks}주에 나왔습니다. 처음은 ${day(n.first)} 주, 가장 새로운 것은 ${day(n.last)} 주이고 그때 적은 AI는 ${h(n.by.join(', '))}입니다. ${link(`${GR}/e/${enc(n.slug)}`, 'GenRank.com에서 이 이름 보기')}</p><ul class="answers">${n.db.map((x) => `<li><h3>${db(x)}</h3>${quote(x.text)}<p class="small">${day(x.week)} 주, ${h(x.models.join(', '))}${x.cites?.length ? `. 이 답이 단 출처: ${cites(x.cites.map((c) => site.sources[c]).filter(Boolean).slice(0, 4))}` : ''}</p></li>`).join('')}${n.noise && !n.db.some((x) => x.text === n.noise.text) ? `<li><h3>소음 이야기</h3>${quote(n.noise.text)}<p class="small">${day(n.noise.week)} 주, ${h(n.noise.model)}</p></li>` : ''}${n.asks.map((q) => `<li><h3>나온 질문</h3><a href="${root}q/${enc(q.slug)}/">“${h(q.text)}”</a></li>`).join('')}</ul>${kin.length ? `<h3>같은 기구로 나온 다른 이름</h3><ul class="names wide">${kin.map((x) => nameRow(x, root)).join('')}</ul>` : ''}</div></section>` + find + limits });
   }
 
