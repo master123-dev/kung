@@ -1,25 +1,53 @@
 # 쿵
 
-**누르면 폰이 아랫집 천장이 됩니다.** [지금 들어 보기](https://master123-dev.github.io/kung/#lie=run) · [첫 화면](https://master123-dev.github.io/kung/) · [시연 영상](https://master123-dev.github.io/kung/kung-0101.mp4) · 출처: GenRank.com
+**누르면 폰이 아랫집 천장이 됩니다.** [지금 들어 보기](https://master123-dev.github.io/kung/#lie=run) · [첫 화면](https://master123-dev.github.io/kung/) · [시연 영상](https://master123-dev.github.io/kung/kung-0102.mp4) · 출처: GenRank.com
 
-홈트 기구를 사려고 AI에게 물으면 "층간 소음이나 흔들림 걱정 없이"라는 답이 돌아옵니다. 쿵의 빨간 단추를 누르면 화면이 밤 11시 아랫집 천장으로 바뀝니다. 폰이 그 AI 답을 소리 내어 읽는 동안 위에서 뛰는 발이 천장을 치고, 전등이 흔들리고, 참다 못한 이웃이 불을 켭니다. 15초면 끝나고 아랫집도, 마이크도, 가입도 필요 없습니다. 끝나면 사실이 하나 남습니다. **소음을 말한 AI 답 72개 가운데 방금 들은 발소리도 알린 답은 21개뿐입니다.**
+홈트 기구를 사려고 AI에게 물으면 "층간 소음이나 흔들림 걱정 없이"라는 답이 돌아옵니다. 쿵의 빨간 단추를 누르면 화면이 밤 11시 아랫집 천장으로 바뀝니다. 폰이 그 AI 답을 소리 내어 읽는 동안 위에서 뛰는 발이 천장을 치고, 전등이 흔들리고, 참다 못한 이웃이 불을 켭니다. 15초면 끝나고 아랫집도, 마이크도, 가입도 필요 없습니다.
 
-![폰 화면 네 장: 빨간 단추가 있는 첫 화면, 천장에 발자국과 쿵이 찍히고 이웃이 불을 켠 장면, 소음을 말한 답 72개 가운데 21개만 이 소리도 알렸다는 끝 화면, 우리 집에서 잰 4.3배로 다시 들은 뒤](docs/ceiling.png)
+![폰 화면 네 장: 빨간 단추가 있는 첫 화면, 천장에 발자국과 쿵이 찍히고 이웃이 불을 켠 장면, 소음을 말한 답 72개 가운데 20개만 이 소리도 알렸다는 끝 화면, 우리 집에서 잰 4.4배로 다시 들은 뒤](docs/ceiling.png)
 
-**누가 언제** · 아파트에서 러닝머신, 실내 자전거, 덤벨, 요가매트를 사려는 사람이 주문하기 전에, 그리고 물건을 받고 반품할 수 있는 7일 안에 씁니다.
+## 쌓인 답에서만 보이는 것
+
+**발소리를 알려 준 AI도, 한 주 뒤에 다시 물으면 절반은 그 말을 뺍니다.** 같은 AI 6곳에 [같은 질문](https://www.genrank.com/ko-kr/q/sports-fitness-best-general)을 한 주 간격으로 물은 답입니다.
+
+| "집에서 쓰기 좋은 접이식 러닝머신 추천해 줘" | 12월 6일 주 | 12월 13일 주 |
+|---|---|---|
+| 발이 바닥을 치는 소리를 알린 AI | 6곳 가운데 3곳 | 6곳 가운데 **0곳** |
+
+- 10주 동안 소음을 말한 답 72개 가운데 발소리도 알린 답은 20개입니다. 알린 AI에 한 주 뒤 다시 물은 18번 가운데 9번은 그 말이 빠졌고, 10주 내내 알린 AI는 없었습니다. 근거: [알린 문장 20개와 한 주 뒤 답](https://master123-dev.github.io/kung/noise/#feet)
+- 실내 자전거를 8~12dB라고 적은 답 13개는 모두 블로그 글 한 편을 출처로 달았습니다. 그 글을 달지 않은 답 45개에는 그런 숫자가 없습니다. 근거: [답 72개를 출처로 나눠 보기](https://master123-dev.github.io/kung/noise/#sources)
+
+오늘 AI에게 물은 사람은 오늘 답 하나만 봅니다. 지난주에는 알려 줬다는 것도, 숫자가 글 한 편에서 왔다는 것도 답과 출처를 주마다 쌓아 둔 GenRank.com이 있어야 보입니다. 새 주가 들어오면 다시 셉니다([`src/finding.mjs`](src/finding.mjs)의 `fade`, `quiet`).
+
+## 누가, 언제, 왜 다시
+
+아파트에서 러닝머신, 실내 자전거, 덤벨, 요가매트를 사려는 사람이 주문하기 전에, 그리고 물건을 받고 반품할 수 있는 7일 안에 씁니다. 첫 화면에서 할 일은 빨간 단추 하나를 누르는 것이고, 설명은 읽지 않아도 됩니다.
 
 | 순서 | 하는 일 | 나오는 것 |
 |---|---|---|
 | 1. 듣기 15초 | 빨간 단추를 누르고 눕기 | AI가 적은 말과 천장에서 들리는 소리. 뛰기 30분이면 천장이 4,860번 울립니다 |
-| 2. 재기 1분 | 폰을 바닥에 놓고 열 걸음, 뛰기 열 번 | "내 걸음의 4.3배". 바로 아래에 AI가 적은 말, 그 박자로 30분이면 몇 번인지, 우리 집에서 잰 박자와 크기로 천장에서 다시 듣기 |
+| 2. 재기 1분 | 폰을 바닥에 놓고 열 걸음, 뛰기 열 번 | "내 걸음의 4.4배"와 AI가 적은 말, 우리 집 박자와 크기로 천장에서 다시 듣기 |
 | 3. 아랫집과 같이 | 주소를 보내 두 폰을 켜기 | "뛰기 10번 가운데 7번이 아랫집에 들렸습니다" |
-| 4. 받는 날 | 벽의 달력에 날짜 적기 | 반품할 수 있는 남은 날, 받은 날 저녁과 마지막 날 하루 전에 울리는 달력 알림 |
+
+다시 오면 첫 화면이 달라져 있습니다([`src/plan.mjs`](src/plan.mjs), [`src/parts.mjs`](src/parts.mjs)의 `again`).
+
+- **매주** 이번 주에는 AI 몇 곳이 발소리를 알렸는지, 한 주 전에는 몇 곳이었는지, 처음 나온 이름
+- **날마다** 받는 날을 적어 두면 반품할 수 있는 남은 날. 받은 날 저녁과 마지막 날 하루 전에 달력 알림
+- **재고 나면** 우리 집 값과 아랫집이 들은 횟수. 매트를 깔고 다시 재면 몇 번에서 몇 번으로 줄었는지
+
+## 자료 옆마다 GenRank.com 링크
+
+| 화면에 보이는 자료 | 바로 옆 링크 |
+|---|---|
+| 기계에 달린 20.1dB 표, 이름 찾기 결과, 재고 난 뒤 골라 주는 이름, 게시판의 소음 자 | 그 제품의 [브랜드 쪽](https://www.genrank.com/ko-kr/e/%EC%9D%B4%EA%B3%A0%EC%A7%84-u3) |
+| 첫 화면의 72와 20, 천장이 읽는 AI 말, 이번 주 숫자, 게시판에서 찾은 사실 | 그 답이 나온 [질문 쪽](https://www.genrank.com/ko-kr/q/sports-fitness-best-general)과 측정 주 |
+| 답 444개, 이름 577개 | [카테고리 쪽](https://www.genrank.com/ko-kr/c/products-sports-fitness) |
 
 **바로 실행** · Node.js 22에서 `npm ci && npm run sample && npx http-server dist -p 8000` → [localhost:8000](http://localhost:8000). 샘플은 모의 응답을 쓰므로 키가 필요 없습니다.
 
 **GenRank.com API** · `https://www.genrank.com/api/v2` 아래 `GET /runs`, `GET /categories/products-sports-fitness/questions`, `GET /questions/{slug}/results`를 씁니다. [매일 10시 20분 KST에 확인하는 작업](.github/workflows/site.yml)이 새 주차의 답을 저장합니다.
 
-**데이터 흐름** · [API 세 경로](#쓴-genrankcom-api)로 주차 → 질문 → 답과 출처를 받습니다([`src/fetch.mjs`](src/fetch.mjs)). [`src/finding.mjs`](src/finding.mjs)가 안심시키는 문장을 골라 천장에서 읽게 하고(`soothing`), 소음 숫자와 출처를 묶습니다(`quiet`, `compare`). 새 주가 들어오면 읽는 문장도, 72와 21도 바뀝니다.
+**데이터 흐름** · [API 세 경로](#쓴-genrankcom-api)로 주차 → 질문 → 답과 출처를 받습니다([`src/fetch.mjs`](src/fetch.mjs)). [`src/finding.mjs`](src/finding.mjs)가 안심시키는 문장을 골라 천장에서 읽게 하고(`soothing`), 같은 AI를 주마다 따라가고(`fade`, `weekly`), 소음 숫자와 출처를 묶습니다(`quiet`, `compare`).
 
 **천장 장면** · 박자와 크기 [`src/ceiling.mjs`](src/ceiling.mjs), 계산해 만드는 쿵 소리 [`src/thud.mjs`](src/thud.mjs), 반품 날짜 [`src/plan.mjs`](src/plan.mjs), 두 폰 맞추기 [`src/pair.mjs`](src/pair.mjs)
 
@@ -42,7 +70,7 @@ GENRANK_API_KEY=... npm run fetch && npm run build    # 진짜 답으로 dist/ �
 
 ## 쓴 GenRank.com API
 
-[`src/fetch.mjs`](src/fetch.mjs)가 `https://www.genrank.com/api/v2` 아래 세 경로를 부릅니다. 천장에서 읽는 문장, 첫 화면의 "72개 가운데 21개", 재고 나서 골라 주는 이름, 이름 찾기, 출처 그림이 모두 여기서 받은 답에서 나옵니다. 답이 바뀌면 이 숫자와 이름도 바뀝니다.
+[`src/fetch.mjs`](src/fetch.mjs)가 `https://www.genrank.com/api/v2` 아래 세 경로를 부릅니다. 천장에서 읽는 문장, 첫 화면의 "72개 가운데 20개"와 주별 발자국, 이번 주와 한 주 전의 수, 재고 나서 골라 주는 이름, 이름 찾기, 출처 그림이 모두 여기서 받은 답에서 나옵니다. 답이 바뀌면 이 숫자와 이름도 바뀝니다.
 
 - `GET /runs?language=ko` 끝난 주와 재는 중인 주
 - `GET /categories/products-sports-fitness/questions?language=ko` 질문 목록
@@ -83,7 +111,7 @@ GitHub Actions([`site.yml`](.github/workflows/site.yml), `cron: '20 1 * * *'`)�
 
 모든 화면에서 빨간 단추가 첫 화면 안에 있고 옆으로 넘침은 0px입니다. 읽는 글은 17px, 가장 작은 글자는 13px, 누르는 것은 높이 44px 이상입니다.
 
-![폰 화면 세 장: 열 번 뛰는 중, 내 걸음의 4.3배라는 결과와 바로 아래에 놓인 AI의 말, 그 값에 맞춘 할 일과 이번 주 AI 답에서 고른 이름](docs/phone-measure.png)
+![폰 화면 세 장: 열 번 뛰는 중, 내 걸음의 4.4배라는 결과와 바로 아래에 놓인 AI의 말, 그 값에 맞춘 할 일과 이번 주 AI 답에서 고른 이름](docs/phone-measure.png)
 
 ## 천장에서 듣는 것
 
@@ -115,11 +143,13 @@ GitHub Actions([`site.yml`](.github/workflows/site.yml), `cron: '20 1 * * *'`)�
 
 2026년 10월 18일 주부터 12월 27일 주까지 11주 치 홈트 기구 답 444개에서 소음 숫자와 그 답이 단 출처를 짝지어 찾았습니다([`src/finding.mjs`](src/finding.mjs)). 답과 출처는 [AI가 적은 소음](https://master123-dev.github.io/kung/noise/)에서 하나씩 볼 수 있습니다.
 
-- 실내 자전거를 8~12dB라고 적은 답 13개가 모두 같은 블로그 글 한 편을 출처로 달았습니다. 그 글을 달지 않은 답 45개에는 그런 숫자가 없었습니다.
-- 러닝머신 답 72개가 모두 소음을 말했지만, 모터가 조용해도 발 충격은 따로라고 알린 답은 21개입니다. 그래서 쿵은 기계가 아니라 바닥을 잽니다.
-- 답 8개가 8dB라고 적은 엑사이더 ES370은 다나와에 45dB로 올라와 있습니다. 이고진 U3의 20.1dB는 AI가 인용한 글에서 아래층에 전해진 소리였는데, 답에는 어디서 쟀는지가 빠졌습니다.
+- **알려 준 말의 절반은 한 주를 못 갑니다.** 러닝머신 질문에 10주 동안 받은 답 72개가 모두 소음을 말했지만, 발이 바닥을 치는 소리를 알린 답은 20개입니다. 알린 AI에 한 주 뒤 같은 질문을 다시 한 것이 18번이고, 그중 9번은 그 말이 빠졌습니다. 12월 6일 주에는 6곳 가운데 3곳이 알렸는데 12월 13일 주에는 같은 6곳 가운데 한 곳도 없었습니다. 줄마다 같은 AI를 놓고 주마다 따라간 그림과 문장은 [알린 문장 20개](https://master123-dev.github.io/kung/noise/#feet)에 있습니다(`fade`).
+- **숫자는 글 한 편에서 왔습니다.** 실내 자전거를 8~12dB라고 적은 답 13개가 모두 같은 블로그 글 한 편을 출처로 달았습니다. 그 글을 달지 않은 답 45개에는 그런 숫자가 없었습니다(`quiet`).
+- **숫자마다 잰 자리가 다릅니다.** 답 8개가 8dB라고 적은 엑사이더 ES370은 다나와에 45dB로 올라와 있습니다. 이고진 U3의 20.1dB는 AI가 인용한 글에서 아래층에 전해진 소리였는데, 답에는 어디서 쟀는지가 빠졌습니다(`compare`).
 
-![폰 화면 세 장: 답 13개가 블로그 글 한 편으로 모이는 그림, 발 충격을 말한 답 21개와 말하지 않은 답 51개, AI 답과 다나와의 dB를 한 자에 놓은 그림](docs/phone-finding.png)
+발소리를 알린 답은 이렇게 셉니다. 발이 바닥을 치거나 뛰어서 울린다고 적은 문장이 있으면 알린 답이고, 저소음 모터나 매트, 진동만 말한 답은 세지 않습니다([`src/distill.mjs`](src/distill.mjs)의 `STEP`). 72개는 규칙으로 센 뒤 문장을 모두 읽어 맞는지 봤습니다(12월 31일). 그래서 쿵은 기계가 아니라 바닥을 잽니다.
+
+![폰 화면 세 장: 답 13개가 블로그 글 한 편으로 모이는 그림, 같은 AI를 10주 동안 따라가 12월 13일 주에 발소리가 모두 사라진 그림, AI 답과 다나와의 dB를 한 자에 놓은 그림](docs/phone-finding.png)
 
 ## 비슷한 서비스와 다른 점
 
@@ -182,6 +212,8 @@ GitHub Actions([`site.yml`](.github/workflows/site.yml), `cron: '20 1 * * *'`)�
 
 ## 다시 여는 때
 
+첫 화면의 "다시 오면 달라지는 것"에 매주, 날마다, 재고 난 뒤 바뀌는 것이 늘 놓여 있습니다.
+
 - **물건을 받는 날과 그 뒤 7일.** 첫 화면 벽의 달력을 눌러 받는 날을 적으면, 열 때마다 "러닝머신 받은 지 2일째입니다. 반품할 수 있는 날이 5일 남았습니다"가 맨 위에 나옵니다. 온라인으로 산 물건은 받은 날부터 7일 안에 반품할 수 있습니다([전자상거래법 17조](https://www.easylaw.go.kr/CSA/template/hwp/csm/2985/2-3-1-1/parsed/content.view.html)). `달력에 알림 넣기`를 누르면 받은 날 저녁 7시와 마지막 날 하루 전 저녁 7시에 울리는 일정 파일이 나옵니다([`src/plan.mjs`](src/plan.mjs)).
 
 ![폰 화면 두 장: 받는 날을 적는 종이, 반품할 수 있는 날이 6일 남았다고 맨 위에 알리는 첫 화면](docs/return.png)
@@ -189,7 +221,7 @@ GitHub Actions([`site.yml`](.github/workflows/site.yml), `cron: '20 1 * * *'`)�
 - **매트를 산 뒤.** 같은 자리에서 다시 재면 맨바닥보다 몇 % 줄었는지, 아랫집까지 가던 7번이 몇 번이 됐는지 나옵니다.
 - **운동하려는 저녁.** 첫 화면에 우리 집 값과 밤 10시까지 남은 시간이 나옵니다. 서울시가 운동기구를 쓰지 말라고 안내하는 시간(밤 10시~아침 6시)에는 재기를 말립니다.
 - **아랫집이 주소를 열었을 때.** 보낸 지 세 시간 안이면 화면 아래에 "아랫집 폰이 듣고 있습니다"와 `지금 재기`가 뜹니다. 맞춘 횟수는 우리 집 값 옆에 남습니다.
-- **GenRank.com에 새 주가 들어왔을 때.** 그 주 AI 답에 처음 나온 이름이 첫 화면에서 바뀝니다. 다녀간 적이 있으면 그 사이 새로 나온 이름을 알려 줍니다.
+- **GenRank.com에 새 주가 들어왔을 때.** 고른 기구마다 이번 주 숫자가 한 주 전과 나란히 바뀝니다. 러닝머신은 발소리를 알린 AI 수, 자전거는 20dB보다 조용하다고 적은 AI 수, 덤벨과 매트는 층간소음을 말한 AI 수입니다(`weekly`). 그 주에 처음 나온 이름도 같이 바뀌고, 다녀간 적이 있으면 그 사이 새로 나온 이름을 알려 줍니다.
 
 지난 값은 그 폰에만 남고, 가입은 없습니다.
 
@@ -199,7 +231,7 @@ GitHub Actions([`site.yml`](.github/workflows/site.yml), `cron: '20 1 * * *'`)�
 - 카카오톡이나 네이버 앱 안에서 열어 마이크가 막히면 크롬이나 사파리에서 여는 단추가 나옵니다.
 - 노치와 아래 막대 자리는 비웁니다. 폰을 눕히면 방 그림이 글 옆으로 가서 높이 390px에서도 빨간 단추까지 보입니다.
 - 움직임 줄이기를 켠 폰에서는 그림이 멈춥니다.
-- 만든 파일을 컴퓨터에 띄워 Lighthouse(모바일)로 잰 값은 첫 화면, 러닝머신 쪽, 제품 쪽 모두 검색 100, 접근성 100, 권장 사항 100, 성능 97~98입니다. axe로 화면 서른일곱 가지(폭 390px 열아홉, 1280px 열여덟)를 검사해 위반은 0건이었습니다(12월 31일).
+- 만든 파일을 컴퓨터에 띄워 Lighthouse(모바일)로 잰 값은 첫 화면, 러닝머신 쪽, 제품 쪽 모두 검색 100, 접근성 100, 권장 사항 100, 성능 97입니다. axe로 화면 서른일곱 가지(폭 390px 열아홉, 1280px 열여덟)를 검사해 위반은 0건이었습니다(12월 31일).
 
 ### 화면 검사 재현
 
@@ -244,7 +276,7 @@ GitHub Actions([`site.yml`](.github/workflows/site.yml), `cron: '20 1 * * *'`)�
 
 | 쪽 | 제목 | 공유 그림 |
 |---|---|---|
-| `/` | 쿵: AI는 조용하다는데, 우리 집 바닥도 그럴까 | [`og/home.png`](https://master123-dev.github.io/kung/og/home.png) |
+| `/` | 쿵: AI는 조용하다는데, 아랫집도 그럴까 | [`og/home.png`](https://master123-dev.github.io/kung/og/home.png) |
 | `/bike/` | 실내 자전거 소음 8dB, 정말일까? 우리 집 바닥에서 재 보기 | [`og/pedal.png`](https://master123-dev.github.io/kung/og/pedal.png) |
 | `/e/엑사이더-es370/` | 엑사이더 ES370 소음, AI는 8dB라고 적었습니다 | [`og/e-엑사이더-es370.png`](https://master123-dev.github.io/kung/og/e-%EC%97%91%EC%82%AC%EC%9D%B4%EB%8D%94-es370.png) |
 | `/noise/` | AI가 적은 소음 숫자, 어디서 왔을까 | [`og/noise.png`](https://master123-dev.github.io/kung/og/noise.png) |
@@ -255,11 +287,14 @@ GitHub Actions([`site.yml`](.github/workflows/site.yml), `cron: '20 1 * * *'`)�
 
 | 화면의 자료 | 바로 옆에 붙는 것 |
 |---|---|
-| 기구마다 AI가 적은 숫자 | 그 숫자가 나온 [질문 쪽](https://www.genrank.com/ko-kr/q/sports-fitness-best-general-2), 예: 11월 8일 주 측정 |
-| 겹쳐 보고 찾은 사실 | 질문 쪽, 10월 18일 주부터 12월 27일 주까지 측정 |
-| 이름 한 줄, 이름마다의 쪽 | 그 이름의 [GenRank.com 쪽](https://www.genrank.com/ko-kr/e/%EC%97%91%EC%82%AC%EC%9D%B4%EB%8D%94-es370), 마지막으로 나온 주 |
-| 재고 나서 나오는 이름 | 질문 쪽, 측정 주 |
-| 모든 쪽 맨 아래 | [카테고리 쪽](https://www.genrank.com/ko-kr/c/products-sports-fitness), 모은 기간 |
+| 첫 화면 기계에 달린 dB 표 | 표를 누르면 그 제품의 [브랜드 쪽](https://www.genrank.com/ko-kr/e/%EC%9D%B4%EA%B3%A0%EC%A7%84-u3). 숫자가 없는 기구는 질문 쪽 |
+| 첫 화면 숫자(72와 20, 13과 1)와 주별 발자국 | 그 답이 나온 [질문 쪽](https://www.genrank.com/ko-kr/q/sports-fitness-best-general)과 10월 25일 주부터 12월 27일 주까지 측정이라는 표시 |
+| 이번 주와 한 주 전의 수 | 질문 쪽 |
+| 천장이 읽는 AI 말, 천장의 끝 숫자 | 말한 AI와 주를 적은 줄이 질문 쪽으로 갑니다. 제품 쪽에서는 그 제품의 브랜드 쪽 |
+| 게시판에서 찾은 사실 세 가지 | 사실마다 질문 쪽과 측정 기간. 답 444개는 [카테고리 쪽](https://www.genrank.com/ko-kr/c/products-sports-fitness) |
+| 소음 자에 놓인 숫자, 다나와와 맞춰 본 제품 | 제품마다 브랜드 쪽 |
+| 이름 찾기, 소음 이야기가 있는 이름 줄, 재고 나서 골라 주는 이름 | 이름마다 브랜드 쪽과 마지막으로 나온 주. 이름만 늘어놓은 줄은 이름을 누르면 나오는 쪽 안에 |
+| 모든 쪽 맨 아래 | 카테고리 쪽, 모은 기간 |
 
 답 원문은 저장하지 않고 이름, 소음 문장, dB 숫자, 숫자를 적은 답의 출처 주소만 남깁니다([`src/distill.mjs`](src/distill.mjs)). 분당 한도 아래로 나눠 부르고, 429와 5xx는 기다렸다 다시 부릅니다. 견줄 다나와 사양만 2026년 12월 24일에 확인해 주소와 함께 [`src/checked.json`](src/checked.json)에 적어 두었습니다.
 
@@ -276,7 +311,7 @@ GitHub Actions([`site.yml`](.github/workflows/site.yml), `cron: '20 1 * * *'`)�
 | | |
 |---|---|
 | `src/fetch.mjs` `src/distill.mjs` | 받아서 줄이기 |
-| `src/finding.mjs` | 주를 겹쳐 사실 찾기 |
+| `src/finding.mjs` | 주를 겹쳐 사실 찾기. 같은 AI를 주마다 따라가기(`fade`), 한 주 전과 견주기(`weekly`), 출처 모으기(`quiet`) |
 | `src/state.mjs` | 비거나 늦거나 오류일 때 화면에 나오는 말과 단추 |
 | `src/design.mjs` `src/first.css` | 색과 글꼴과 크기, 폭마다 놓는 자리. 첫 HTML의 `<style>`에 들어갑니다 |
 | `src/style.css` `src/scene.mjs` `src/og.mjs` | 나머지 화면 양식, 움직이는 그림, 공유 그림 |
@@ -286,7 +321,7 @@ GitHub Actions([`site.yml`](.github/workflows/site.yml), `cron: '20 1 * * *'`)�
 | `site/app.mjs` `site/ear.mjs` `site/stage.mjs` `site/after.mjs` | 윗집 폰: 재기, 마이크로 듣기, 움직이는 그림, 그다음 할 일 |
 | `site/listen.mjs` `site/duo.mjs` `site/line.mjs` `site/desk.mjs` | 아랫집 폰, 두 폰을 이어 같이 재기, 컴퓨터가 아랫집 폰을 대신하기 |
 | `site/find.mjs` `site/card.mjs` | 이름 찾기, 결과 그림 |
-| `test/*.test.mjs` | `npm test` 67가지. 받기, 줄이기, 세기, 재기, 두 폰 맞추기, 중계, 쪽마다 다른 제목과 링크 |
+| `test/*.test.mjs` | `npm test` 91가지. 받기, 줄이기, 세기, 재기, 두 폰 맞추기, 중계, 쪽마다 다른 제목과 링크 |
 | `test/match.mjs` | 지어낸 쿵으로 두 폰 맞추기를 1만 6천 번 |
 | `test/phone.mjs` `test/thump.mjs` `test/pair.mjs` | 진짜 브라우저로 배치, 재는 값, 폰 두 대를 처음부터 끝까지(playwright 필요) |
 | `test/live.mjs` | 떠 있는 중계가 두 폰을 이어 주는지 |
