@@ -66,9 +66,45 @@ export function byMotion(weeks) {
     o.n++; if (a.noise) o.noise++; if (a.floor) o.floor++; if (a.step) o.step++; if (a.thick) o.thick++; if (a.leap) o.leap++;
     if (a.db.length) { o.told++; o.nums.push(...a.db.flatMap((d) => [d.v, d.hi ?? d.v])); }
   }
-  for (const w of weeks) for (const q of w.questions) if (out[q.motion]) out[q.motion].slug ??= q.slug;
+  for (const w of weeks) for (const q of w.questions) if (out[q.motion]) { const o = out[q.motion]; o.slug ??= q.slug; if (q.answers.length && !(o.weeks ??= []).includes(w.week_start)) o.weeks.push(w.week_start); }
   for (const o of Object.values(out)) { o.lo = o.nums.length ? Math.min(...o.nums) : null; o.hi = o.nums.length ? Math.max(...o.nums) : null; delete o.nums; }
   return out;
+}
+
+// 같은 AI에게 같은 질문을 다음 주에 다시 했을 때 발소리 이야기가 남아 있는지 따라가 본다.
+// 답 하나를 받은 사람은 알 수 없고, 지난주 답까지 쌓여 있어야 보인다
+const apart = (a, b) => (Date.parse(b.week) - Date.parse(a.week)) / 864e5;
+export function fade(weeks, motion = 'run') {
+  const [slug] = count(flat(weeks).filter((a) => a.motion === motion), (a) => a.slug)[0] ?? []; if (!slug) return null;
+  const cols = weeks.flatMap((w) => w.questions.filter((q) => q.slug === slug && q.answers.length).map((q) => ({ week: w.week_start, said: new Map(q.answers.map((a) => [a.model, a.step ?? null])), noise: new Map(q.answers.map((a) => [a.model, a.noise])) })));
+  const told = (c) => [...c.said].filter(([, s]) => s).map(([m]) => m), all = [...new Set(cols.flatMap((c) => [...c.said.keys()]))];
+  let asked = 0, lost = 0, gone = null;
+  for (const [i, b] of cols.entries()) {
+    const a = cols[i - 1]; if (!a || apart(a, b) !== 7) continue;
+    const had = told(a).filter((m) => b.said.has(m)), kept = had.filter((m) => b.said.get(m)); asked += had.length; lost += had.length - kept.length;
+    // 두 곳 이상이 알렸는데 한 주 뒤에는 아무도 말하지 않은 때. 여러 번이면 가장 많이 알렸던 때, 그다음 최근
+    if (had.length > 1 && !told(b).length && a.said.size === b.said.size && [...a.said.keys()].every((m) => b.said.has(m)) && (!gone || had.length >= gone.n)) gone = { from: a.week, to: b.week, n: had.length, of: b.said.size };
+  }
+  const often = (m) => cols.filter((c) => c.said.get(m)).length;
+  return {
+    slug, asked, lost, gone, n: cols.reduce((n, c) => n + told(c).length, 0), of: cols.reduce((n, c) => n + c.said.size, 0),
+    // 묻는 동안 한 주도 빼놓지 않고 알린 AI
+    always: all.filter((m) => cols.every((c) => !c.said.has(m) || c.said.get(m))).length, models: all.length,
+    weeks: cols.map((c) => ({ week: c.week, n: told(c).length, of: c.said.size })),
+    // 줄 하나가 같은 AI. 자주 알린 순서로 놓고, 묻지 않은 주는 비워 둔다
+    rows: all.sort((a, b) => often(b) - often(a) || a.localeCompare(b)).map((m) => cols.map((c) => (c.said.has(m) ? Boolean(c.said.get(m)) : null))),
+    // 알린 문장과, 같은 AI가 한 주 뒤 소음을 두고 적은 문장
+    said: cols.flatMap((c, i) => { const b = cols[i + 1], near = b && apart(c, b) === 7; return told(c).map((m) => ({ week: c.week, model: m, text: c.said.get(m), next: near && b.said.has(m) ? { week: b.week, told: Boolean(b.said.get(m)), text: b.said.get(m) ?? b.noise.get(m) } : null })); }),
+  };
+}
+
+// 이번 주에 그 말을 한 AI 수와 한 주 전 수. 다시 온 사람에게 무엇이 달라졌는지 보여 준다
+const TELLS = { run: (a) => a.step, pedal: (a) => a.db.some((d) => (d.hi ?? d.v) < BEDROOM), drop: (a) => a.floor, jump: (a) => a.floor };
+export function weekly(weeks) {
+  return Object.fromEntries(Object.entries(TELLS).map(([k, tell]) => {
+    const l = weeks.flatMap((w) => w.questions.filter((q) => q.motion === k && q.answers.length).slice(0, 1).map((q) => ({ week: w.week_start, slug: q.slug, n: q.answers.filter(tell).length, of: q.answers.length }))), now = l.at(-1), was = l.at(-2);
+    return [k, now ? { ...now, was: was && apart(was, now) === 7 ? { n: was.n, of: was.of } : null } : null];
+  }));
 }
 
 // 모든 주에 나온 이름을 한데 모은다. 소음 문장과 숫자는 가장 새 주의 것을 앞에 둔다.

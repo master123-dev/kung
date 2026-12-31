@@ -17,7 +17,7 @@ async function setup(preview = false) {
     document: { body:{dataset:{root:'/'}}, getElementById:id => nodes[id], createElement:element },
     location: { search: preview ? '?state=slow' : '', hash:'#find' },
     failed(node) { node.textContent = 'retry'; }, URLSearchParams, clearTimeout, setTimeout,
-    WAIT:{loading:'loading',slow:'slow'}, load(url, late) { delay = late; return pending; },
+    WAIT:{loading:'loading',slow:'slow'}, weekName: (d) => d, load(url, late) { delay = late; return pending; },
   };
   vm.runInNewContext(source.replace(/^import .*$/m, ''), scope);
   return { ...nodes, find:scope.find, late:()=>delay(), finish:(names=[{s:'es370',n:'ES370',a:'8dB',l:'2026-12-27'}])=>done({names}) };
@@ -42,6 +42,7 @@ test('지연 확인 링크에서는 대기 안내 뒤에 실제 검색 결과가
   ui.finish();
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(ui.fr.children[0].children[0].href, '/e/es370/');
+  assert.equal(ui.fr.children[0].children.at(-1).href, 'https://www.genrank.com/ko-kr/e/es370', '찾은 이름마다 GenRank.com 쪽으로 가는 길이 있다');
 });
 
 test('긴 결과 목록을 끝까지 열고 검색을 바꾸면 첫 묶음으로 돌아간다', async () => {

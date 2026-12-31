@@ -37,6 +37,7 @@ function get() {
 function row(n) {
   const li = el('li', ''); li.append(el('a', n.n, { href: `${root}e/${encodeURIComponent(n.s)}/` }));
   if (n.a) li.append(el('b', `AI ${n.a}${n.d ? `, 다나와 ${n.d}` : ''}`, { className: 'num' })); else if (n.q) li.append(el('q', n.q.replace(/(\s*\|\s*-?\s*)+/g, ' / '))); else li.append(el('span', `소음 이야기 없음, ${weekName(n.l)}에 나온 이름`, { className: 'none' }));
+  li.append(' ', el('a', `GenRank.com, ${weekName(n.l)}`, { className: 'gr', href: `https://www.genrank.com/ko-kr/e/${encodeURIComponent(n.s)}`, rel: 'noopener' }));
   return li;
 }
 async function find() {

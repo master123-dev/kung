@@ -39,7 +39,7 @@ export class Lie {
     const score = own ? replay(own.hops, own.ratio, own.bare) : { beats: beats(kind), lines: [] }, lead = own ? 1100 : LEAD, list = score.beats, last = list.at(-1).t;
     const from = performance.now() + 120 + lead, now = () => performance.now() - from, sound = this.sound([...Array(Math.ceil(lead / 1000))].map((_, i) => ({ t: i * 1000 - lead })).concat(list), now); let i = 0, line = 0;
     const read = own ? null : this.read(kind, () => here() && now() < last - 2500);
-    if (own) $('ceil-who').textContent = '방금 잰 박자와 크기입니다';
+    if (own) this.who('방금 잰 박자와 크기입니다');
     const loop = () => {
       if (!here()) return; const t = now(); sound();
       while (score.lines[line] && t >= score.lines[line].t - 500) this.label(score.lines[line++], own);
@@ -62,9 +62,11 @@ export class Lie {
   }
   // AI가 적은 말을 한 문장씩 띄우고 읽는다. 읽는 목소리는 폰에 든 한국어 음성이다
   async read(kind, more) {
-    const list = [...(this.mine && kind === this.home ? [this.mine] : []), ...(this.kit.words[kind] ?? [])]; if (!list.length) list.push({ text: this.kit.said[kind], who: 'GenRank.com에 쌓인 답' });
-    for (const w of list) { const [a, b, c] = calm(w.text), m = Object.assign(document.createElement('mark'), { textContent: b }); $('ceil-who').textContent = w.who; $('ceil-q').replaceChildren(a, m, c); await Promise.all([this.dumb ? wait(1200 + w.text.length * 90) : speak(w.text), wait(3200)]); if (!more()) return; }
+    const list = [...(this.mine && kind === this.home ? [this.mine] : []), ...(this.kit.words[kind] ?? [])]; if (!list.length) list.push({ text: this.kit.said[kind], who: 'GenRank.com에 쌓인 답', url: this.kit.tagged[kind].url });
+    for (const w of list) { const [a, b, c] = calm(w.text), m = Object.assign(document.createElement('mark'), { textContent: b }); this.who(w.who, w.url); $('ceil-q').replaceChildren(a, m, c); await Promise.all([this.dumb ? wait(1200 + w.text.length * 90) : speak(w.text), wait(3200)]); if (!more()) return; }
   }
+  // 누가 언제 적은 말인지. 누르면 GenRank.com 의 그 답으로 간다
+  who(text, url) { const a = $('ceil-who'); a.textContent = text; if (url) a.href = url; else a.removeAttribute('href'); }
   label({ name, r }, own) { const did = this.kit.motions[this.kind].did, m = Object.assign(document.createElement('mark'), { textContent: name === 'walk' ? '내 걸음' : `${times(r)}배` }); $('ceil-q').replaceChildren(...(name === 'walk' ? [m, '입니다. 이 소리를 1로 놓습니다.'] : [`${name === 'mat' ? '매트 위 ' : ''}${did}, 내 걸음의 `, m, own.bare && name === 'bare' ? ', 맨바닥' : ''])); }
 
   hit({ foot, loud, weight }) {

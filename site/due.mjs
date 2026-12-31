@@ -6,7 +6,7 @@ const $ = (id) => document.getElementById(id);
 export class Due {
   constructor({ gear, now, save, url }) {
     Object.assign(this, { gear, now, url }); this.seen = read('kung-due', null); const box = $('plan'), when = $('when');
-    $('cal').addEventListener('click', () => { when.value = this.seen?.d ?? ''; this.say(); box.showModal(); });
+    for (const b of [$('cal'), ...document.querySelectorAll('[data-cal]')]) b.addEventListener('click', () => { when.value = this.seen?.d ?? ''; this.say(); box.showModal(); });
     when.addEventListener('input', () => this.say());
     $('plan-ok').addEventListener('click', () => { if (!fine(when.value)) { this.say('받는 날을 골라 주세요.'); return when.focus(); } this.set(when.value, this.now()); box.close(); });
     $('plan-ics').addEventListener('click', () => { if (!fine(when.value)) { this.say('받는 날을 먼저 골라 주세요.'); return when.focus(); } this.set(when.value, this.now()); save(new Blob([reminders({ got: when.value, gear: gear(this.seen.k), url: url(this.seen) })], { type: 'text/calendar' }), 'kung-return.ics'); this.say('받은 날과 반품 마지막 날 하루 전, 저녁 7시에 알려 줍니다.'); });

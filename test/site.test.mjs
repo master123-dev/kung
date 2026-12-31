@@ -57,8 +57,14 @@ test('안에서 거는 링크가 모두 열린다', () => {
   const missing = new Set(); for (const [, h] of pages) for (const m of h.matchAll(/(?:href|src)="\/k\/([^"#?]*)/g)) { const p = decodeURIComponent(m[1]); if (!existsSync(join(out, p.endsWith('/') || !p ? `${p}index.html` : p))) missing.add(p); }
   assert.deepEqual([...missing], []);
 });
+test('숫자를 보여 주는 자리마다 그 답이 있는 GenRank.com 쪽으로 가는 길이 있다', () => {
+  const home = pages.find(([f]) => f === 'index.html')[1], to = (re) => { const m = home.match(re); assert.ok(m, String(re)); return decodeURIComponent(m[1]); };
+  assert.match(to(/id="tagl"[^>]*href="([^"]+)"/), /genrank\.com\/ko-kr\/(q|e)\/ex-/); assert.match(to(/id="ceil-who" href="([^"]+)"/), /genrank\.com\/ko-kr\/(q|e)\/ex-/);
+  for (const part of [/<div class="claim" data-for="run">([\s\S]+?)<\/div>/, /<p class="news" data-for="run">([\s\S]+?)<\/p>/, /<div class="fact" data-heard="run">([\s\S]+?)<\/div>/]) assert.match(home.match(part)[1], /genrank\.com\/ko-kr\/q\/ex-run/, String(part));
+  for (const s of home.match(/<section class="board"[\s\S]+?<\/section>/)[0].split('<article').slice(1)) assert.match(s, /genrank\.com\/ko-kr\//);
+});
 test('키가 화면이나 자료에 들어가지 않는다', async () => { for (const f of await readdir(out, { recursive: true })) if (/\.(html|m?js|json|xml|txt)$/.test(f)) assert.ok(!(await readFile(join(out, f), 'utf8')).includes('test-key'), f); });
 test('화면의 틀과 폭 기준이 첫 HTML 안에 있고, 답장이 놓일 자리와 새로 나온 이름이 있다', () => {
   for (const [f, h] of pages) { const css = h.match(/<style>([\s\S]+?)<\/style>/)[1]; assert.match(css, /--count:clamp/, f); assert.match(css, /@media\(min-width:900px\)/, f); assert.ok(!/\(--(two|wide|flat)\)/.test(css), f); }
-  const home = pages.find(([f]) => f === 'index.html')[1]; assert.match(home, /id="reply" hidden/); assert.match(home, /class="news" data-for="run">12월 20일 주/);
+  const home = pages.find(([f]) => f === 'index.html')[1]; assert.match(home, /id="reply" hidden/); assert.match(home, /class="news" data-for="run"><em>매주<\/em><span>12월 20일 주에는 AI 2곳 가운데/);
 });

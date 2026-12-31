@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile, readdir, cp, rm } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { motionCss } from './scene.mjs';
 import { color, rootCss, withWidths } from './design.mjs';
-import { flat, quiet, compare, byMotion, dots, names } from './finding.mjs';
+import { flat, quiet, compare, byMotion, fade, weekly, dots, names } from './finding.mjs';
 import { GR, h, day, db, echo } from './parts.mjs';
 import { pages as plan } from './pages.mjs';
 import { draw } from './og.mjs';
@@ -20,7 +20,7 @@ const weeks = (await Promise.all(files.map(async (f) => JSON.parse(await readFil
 if (!weeks.length) throw new Error('data/ 에 주별 자료가 없습니다. 먼저 src/fetch.mjs 를 돌리세요.');
 const week = weeks.at(-1), checked = JSON.parse(await readFile('src/checked.json', 'utf8')), answers = flat(weeks);
 
-const facts = { cmp: compare(weeks, checked), quiet: quiet(weeks), by: byMotion(weeks), dots: dots(weeks), total: answers.length, told: answers.filter((a) => a.db.length).length, weeks: weeks.length, dates: weeks.map((w) => w.week_start), checked };
+const facts = { cmp: compare(weeks, checked), quiet: quiet(weeks), by: byMotion(weeks), fade: fade(weeks), weekly: weekly(weeks), dots: dots(weeks), cat: week.category, total: answers.length, told: answers.filter((a) => a.db.length).length, weeks: weeks.length, dates: weeks.map((w) => w.week_start), checked };
 const site = { root, week, weeks, facts, all: names(weeks, checked), sources: Object.assign({}, ...weeks.map((w) => w.sources)) };
 const main = new Map(site.all.flatMap((n) => n.slugs.map((x) => [x, n.slug])));
 for (const o of [...facts.cmp.off, ...facts.cmp.same]) o.slug = o.items.map((x) => main.get(x)).find(Boolean) ?? o.slug;

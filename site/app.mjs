@@ -99,7 +99,8 @@ function done({ heard, got, clip, evened, facts, wave, move, own }) {
 // 결과 바로 아래에 AI가 이 기구에 적은 말을 그대로 놓는다. 우리 집 값과 한 화면에서 견준다
 function saidBy() {
   const w = kit.words[motion]?.[0]; if (!w) return [kit.said[motion]];
-  return [Object.assign(document.createElement('small'), { textContent: `AI가 적은 말. ${w.who}` }), Object.assign(document.createElement('q'), { textContent: w.text }), kit.said[motion]];
+  const from = document.createElement('small'); from.append('AI가 적은 말. ', w.url ? Object.assign(document.createElement('a'), { textContent: w.who, href: w.url, rel: 'noopener' }) : w.who);
+  return [from, Object.assign(document.createElement('q'), { textContent: w.text }), kit.said[motion]];
 }
 const ownHtml = (own, r, play) => `<p class="pair"><span class="spec"><small>내 걸음</small><b>1</b><i>배</i></span><span class="ai"><small>${own.mat ? '매트 위 ' : ''}${M[own.k].did}</small><b>${times(r)}</b><i>배</i></span></p><p class="tell"><strong>${play ? '연습한 박자와 크기였습니다.' : '방금 우리 집에서 잰 박자와 크기였습니다.'}</strong> ${play ? '우리 집 바닥은 폰으로 재세요.' : much(own)}</p>`;
 
@@ -158,7 +159,7 @@ function answered() {
 }
 function pick(k, showing) {
   show('reply', false); show('pairs', false); if (house.dataset.state === 'idle') { stage.stay = false; show('claims', true); }
-  motion = k; house.dataset.motion = k; first = seen = null; $('tag').textContent = kit.tags[k];
+  motion = k; house.dataset.motion = k; first = seen = null; $('tag').textContent = kit.tags[k]; $('tagl').href = kit.tagged[k].url; $('tagl').setAttribute('aria-label', kit.tagged[k].say);
   if (house.dataset.state === 'done') { stage.stay = false; state('idle'); after.close(); show('out', false); show('claims', true); ready(); }
   for (const d of document.querySelectorAll('[data-for]')) d.hidden = d.dataset.for !== k;
   past(); if (showing) stage.show(k);
