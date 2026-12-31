@@ -19,6 +19,8 @@ test('소음 문장만 뽑고, 없으면 null', () => {
 test('발 충격은 따로라고 말한 문장을 찾는다', () => {
   assert.match(stepSentence('조용합니다. 저소음 모터라도 달릴 때 바닥에 전해지는 충격은 따로입니다.'), /충격/);
   assert.equal(stepSentence('조용합니다. 접어서 보관합니다.'), null);
+  assert.equal(stepSentence('아파트라면 광고의 저소음만 믿기보다 층간 진동 방지 매트를 확인하세요.'), null, '발이나 충격이라는 말이 없으면 세지 않는다');
+  assert.match(stepSentence('모터 소리보다 발이 구르는 진동이 아랫집에 울립니다.'), /발이 구르는/);
 });
 test('옆줄의 소음 이야기를 다른 제품에 붙이지 않는다', () => {
   const q = one('- 가나 A1: 튼튼합니다\n- 다라 B2: 층간소음 걱정이 적습니다', ['가나 A1', '다라 B2']).questions[0];
