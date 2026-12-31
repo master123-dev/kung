@@ -1,9 +1,9 @@
 name: refetch
 on:
   push: { branches: [refetch] }
-permissions: { contents: read }
+permissions: { contents: write }
 jobs:
-  peek:
+  fetch:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -12,3 +12,11 @@ jobs:
       - name: 문장 확인
         env: { GENRANK_API_KEY: '${{ secrets.GENRANK_API_KEY }}' }
         run: node src/peek.mjs
+      - name: 모든 주를 다시 받아 줄이기
+        env: { GENRANK_API_KEY: '${{ secrets.GENRANK_API_KEY }}' }
+        run: node src/fetch.mjs --all
+      - run: |
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add data
+          git diff --cached --quiet || { git commit -m "모든 주 다시 받기"; git push; }
