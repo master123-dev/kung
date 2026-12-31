@@ -8,10 +8,31 @@ const intro = say.innerHTML; let data = null, coming = null;
 
 const tell = (text, busy = false) => { say.classList.toggle('busy', busy); say.textContent = text; };
 let slow = false;
+const more = el('button', '', { type: 'button', className: 'plain', hidden: true });
+more.style.minHeight = '44px';
+more.setAttribute('aria-controls', 'fr');
+list.after(more);
+let matches = [], shown = 0;
+function nextPage() {
+  const added = matches.slice(shown, shown + 8).map(row);
+  list.append(...added);
+  shown += added.length;
+  more.hidden = shown >= matches.length;
+  more.textContent = more.hidden ? '' : '다음 ' + Math.min(8, matches.length - shown) + '개 더 보기';
+  tell(more.hidden ? shown + '개 찾았습니다.' : matches.length + '개 중 ' + shown + '개를 표시합니다.');
+  if (shown > 8) added[0]?.querySelector('a')?.focus();
+}
+more.addEventListener('click', nextPage);
 const terms = () => box.value.trim().split(/\s+/).map(flat).filter(Boolean);
 function get() {
   tell(slow ? WAIT.slow : WAIT.loading, true);
-  return (coming ??= load(`${root}names.json`, () => { slow = true; if (terms().length) tell(WAIT.slow, true); }).then((d) => { data = d; for (const n of d.names) n.f = flat(n.n); return d; }).finally(() => { coming = null; slow = false; }));
+  return (coming ??= load(`${root}names.json`, () => { slow = true; if (terms().length) tell(WAIT.slow, true); }).then((d) => { 
+    if (!Array.isArray(d?.names) || !d.names.every(n => typeof n?.n === 'string' && typeof n.s === 'string' && n.s.length && typeof n.l === 'string')) {
+      throw Object.assign(new Error('이름 자료 형식 오류'), { why: 'network' });
+    }
+    for (const n of d.names) n.f = flat(n.n);
+    data = d;
+    return d; }).finally(() => { coming = null; slow = false; }));
 }
 function row(n) {
   const li = el('li', ''); li.append(el('a', n.n, { href: `${root}e/${encodeURIComponent(n.s)}/` }));
@@ -19,16 +40,17 @@ function row(n) {
   return li;
 }
 async function find() {
+  more.hidden = true; matches = []; shown = 0;
   const words = terms(); if (!words.length) { say.classList.remove('busy'); say.innerHTML = intro; list.replaceChildren(); return; }
   if (!data) try { await get(); } catch (e) { if (!terms().length) return; list.replaceChildren(); return failed(say, e, find); }
   const now = terms();
   if (!now.length) return;
-  const hit = data.names.filter((n) => now.every((w) => n.f.includes(w))).sort((a, b) => Boolean(b.a) - Boolean(a.a) || Boolean(b.q) - Boolean(a.q));
-  list.replaceChildren(...hit.slice(0, 8).map(row));
-  if (hit.length) return tell(hit.length > 8 ? `${hit.length}개 가운데 8개입니다. 이름을 더 적으면 좁혀집니다.` : `${hit.length}개 찾았습니다.`);
+  matches = data.names.filter((n) => now.every((w) => n.f.includes(w))).sort((a, b) => Boolean(b.a) - Boolean(a.a) || Boolean(b.q) - Boolean(a.q));
+  list.replaceChildren();
+  if (matches.length) return nextPage();
   tell(none(box.value.trim(), data.weeks)); say.append(el('a', '다나와에서 사양 찾기', { href: `https://search.danawa.com/dsearch.php?query=${encodeURIComponent(box.value.trim())}`, rel: 'noopener' }));
 }
-let later; box.addEventListener('input', () => { clearTimeout(later); if (terms().length) later = setTimeout(find, 180); else find(); });
+let later; box.addEventListener('input', () => { clearTimeout(later); if (terms().length) { more.hidden = true; later = setTimeout(find, 180); } else find(); });
 $('ff').addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(later); find(); });
 
 // 느린 응답 확인 링크에서만 예시 검색을 시작한다. 결과는 배포된 이름 자료를 쓴다.
