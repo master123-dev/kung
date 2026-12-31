@@ -103,7 +103,7 @@ ${told.length ? `<ul class="names wide">${told.slice(0, few).map((n) => nameRow(
       [`c/${CAT}/`, '카테고리', '홈트 기구'],
     ].filter(Boolean).map(([path,label,name]) => `<a href="${root}${path}" aria-label="${label} · ${h(name)}">${label}</a>`).join('')}</div>
   </div></div>`;
-  add({ path: '', og: { k: 'home', a: 'AI는 조용하다는데,', b: '아랫집도 그럴까', c: facts.cmp.off[0] && [facts.cmp.off[0].said, facts.cmp.off[0].listed] }, title: '쿵: AI는 조용하다는데, 아랫집도 그럴까', desc: '누르면 폰이 아랫집 천장이 됩니다. AI가 층간소음 걱정 없다고 적은 러닝머신을 아래층 침대에서 먼저 들어 보세요. 우리 집 바닥이 얼마나 울리는지, 뛴 열 번 가운데 몇 번이 아랫집에 들리는지도 폰으로 잽니다.',
+  add({ path: '', og: { k: 'home', a: 'AI는 조용하다는데,', b: '아랫집도 그럴까', roof: facts.by.run && [facts.by.run.noise, facts.by.run.step] }, title: '쿵: AI는 조용하다는데, 아랫집도 그럴까', desc: '누르면 폰이 아랫집 천장이 됩니다. AI가 층간소음 걱정 없다고 적은 러닝머신을 아래층 침대에서 먼저 들어 보세요. 우리 집 바닥이 얼마나 울리는지, 뛴 열 번 가운데 몇 번이 아랫집에 들리는지도 폰으로 잽니다.',
     app: true, find: true, body: tool('run', 'AI는 조용하다는데,<br>아랫집도 그럴까') + entry + both(root) + board(facts, root) + evidence(false) + find + `<div id="lists">${Object.keys(MOTIONS).map((k) => `<div data-for="${k}"${k === 'run' ? '' : ' hidden'}>${qs.filter((q) => q.motion === k).map((q) => asked(q, 5)).join('')}</div>`).join('')}</div>` + limits });
 
   for (const [k, m] of Object.entries(MOTIONS)) add({ path: `${m.path}/`, og: { k, a: m.h1.split('<br>')[0], b: m.h1.split('<br>')[1], c: null }, title: `${m.title} | 쿵`, desc: `폰을 바닥에 놓고 ${josa(m.act, '을', '를')} 열 번 하면 내 걸음의 몇 배로 울리는지 나옵니다. AI가 추천한 ${m.thing} 이름과 답에 적힌 소음 이야기도 봅니다.`,

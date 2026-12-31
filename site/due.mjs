@@ -19,6 +19,6 @@ export class Due {
   draw() {
     const today = iso(), s = this.seen && due(this.seen.d, this.gear(this.seen.k), today), [, m, d] = (this.seen?.d ?? today).split('-').map(Number);
     $('cal-m').textContent = `${m}월`; $('cal-d').textContent = d; $('cal-s').textContent = s ? s.mark : '받는 날?'; $('cal').dataset.state = s?.state ?? 'none';
-    $('cal').setAttribute('aria-label', s ? `${s.text} 받는 날 고치기` : '물건 받는 날 적어 두기'); $('due').hidden = !s; $('due').textContent = s?.text ?? '';
+    $('cal').setAttribute('aria-label', `${m}월 ${d} ${s ? `${s.mark}. ${s.text} 받는 날 고치기` : '받는 날? 물건 받는 날 적어 두기'}`); $('due').hidden = !s; $('due').textContent = s?.text ?? '';
   }
 }

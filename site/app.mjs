@@ -17,7 +17,7 @@ const touch = matchMedia('(pointer: coarse)').matches;
 const WALK = 13000, MOVE = { run: 12000, pedal: 13000, drop: 20000, jump: 20000 }, LEAST = 4500; // 열 번을 들으면 이보다 일찍 끝난다
 const stage = new Stage(house), after = new After({ kit, root, room: () => duo.room() });
 const duo = new Duo({ relay: document.body.dataset.relay, start: () => measure(), draw: (own, low, desk) => { const r = paint(own, low, { loose: 100, desk }); $('pairs').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); told.then(() => { if (!job) speak($('p-say').querySelector('strong').textContent); }); return r; } }); // 두 폰 모두 중계의 시계에 맞췄다
-const lie = new Lie({ kit, root, touch, send: (b, d) => after.send(b, d), measure: () => { if (touch) return measure(); house.scrollIntoView({ block: 'start' }); $('note').textContent = '벽에 붙은 QR을 폰으로 찍으면 폰에서 이 화면이 열립니다.'; } });
+const lie = new Lie({ kit, root, touch, send: (b, d) => after.send(b, d), next: () => $('after').scrollIntoView({ block: 'start', behavior: 'smooth' }), measure: () => { if (touch) return measure(); house.scrollIntoView({ block: 'start' }); $('note').textContent = '벽에 붙은 QR을 폰으로 찍으면 폰에서 이 화면이 열립니다.'; } });
 let told = Promise.resolve(), motion = house.dataset.motion, mine = null, job = null, first = null, practice = false, ear = null, meter = null, unit = 0, mat = false, bareOn = null, seen = null;
 
 const state = (s) => { house.dataset.state = s; house.dataset.act = s === 'walk' || s === 'move' ? s : 'still'; if (!practice) duo.step(s, motion); };
@@ -85,7 +85,7 @@ function done({ heard, got, clip, evened, facts, wave, move, own }) {
   const c = compare(facts.lv, facts.walk), again = mat && first, bare = again ? first.ratio : null;
   if (!again) first = { walk: facts.walk, heard, count: facts.count, ratio: c.ratio, wave, bare: move };
   seen = { ...c, bare, heard, got, clip, evened }; const v = verdict(seen);
-  state('done'); live(''); house.dataset.band = c.band; stage.stay = c.band !== 'night'; stage.hit(0.01); show('count', false); show('out', true); show('go', touch); $('go').textContent = '다시 재기'; show('try', practice); show('lie', true); $('lie').textContent = `${practice ? '연습' : '우리 집'} 소리로 천장에서 듣기`; mine = { hops: own, ratio: c.ratio, bare, wakes: c.band !== 'night', html: ownHtml(own, c.ratio, practice) };
+  state('done'); live(''); house.dataset.band = c.band; stage.stay = c.band !== 'night'; stage.hit(0.01); show('count', false); show('out', true); show('go', touch); $('go').textContent = '다시 재기'; show('try', practice); show('lie', true); $('lie').textContent = `${practice ? '연습' : '우리 집'} 소리로 천장에서 듣기`; mine = { hops: own, ratio: c.ratio, bare, wakes: c.band !== 'night', play: practice, html: ownHtml(own, c.ratio, practice) };
   $('note').textContent = practice ? '연습 값입니다. 우리 집 바닥은 폰으로 재세요.' : '같은 자리에서 잰 값끼리만 견주세요.';
   $('big').innerHTML = `<small>${practice ? '연습 값, ' : ''}${again ? '매트를 깔면 ' : ''}내 걸음의 ${v.edge}</small><b>${times(c.ratio)}</b><i>배</i>`;
   $('say').innerHTML = `<strong>${v.head}</strong>${v.body}`; $('half').textContent = practice ? '' : much(own); $('said').replaceChildren(...saidBy());

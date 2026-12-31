@@ -7,17 +7,17 @@ import { times } from './words.mjs';
 const $ = (id) => document.getElementById(id), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LEAD = 2600; // 첫 쿵이 울리기 전에 조용한 방과 AI의 말을 먼저 듣는다
 const AT = { bed: '밤 11시, 아랫집 침대', up: '밤 11시, 아랫집이 깼습니다', sleep: '밤 11시, 아랫집은 자고 있습니다' };
-const SPOT = { l: [30, 27], r: [70, 27], b: [50, 24], d: [50, 28], w: [50, 28] }; // '쿵' 글자가 찍히는 자리(%)
+const SPOT = { l: [25, 47], r: [75, 47], b: [50, 46], d: [50, 47], w: [50, 50] }; // '쿵' 글자가 찍히는 자리(%). 발과 전등 사이다
 
 export class Lie {
   turn = 0; n = 0; woke = 0; audio = null; x = 0; y = 0; vx = 0; vy = 0;
-  constructor({ kit, root, measure, touch, send }) {
+  constructor({ kit, root, measure, next, touch, send }) {
     Object.assign(this, { kit, root }); const box = (this.box = $('ceil')); this.kind = box.dataset.motion; this.mine = box.dataset.mine ? JSON.parse(box.dataset.mine) : null; this.home = this.kind;
-    if (!touch) $('ceil-go').textContent = '폰으로 우리 집 바닥 재기';
+    this.ask = touch ? $('ceil-go').textContent : '폰으로 우리 집 바닥 재기';
     $('ceil-off').addEventListener('click', () => box.close()); box.addEventListener('close', () => { if (this.audio) this.hush(); });
     $('ceil-on').addEventListener('click', () => this.play(this.kind)); $('ceil-more').addEventListener('click', () => this.play(this.kind, this.own));
     for (const b of box.querySelectorAll('[data-hear]')) b.addEventListener('click', () => this.play(b.dataset.hear));
-    $('ceil-go').addEventListener('click', () => { this.hush(); box.close(); measure(); });
+    $('ceil-go').addEventListener('click', () => { this.hush(); box.close(); if (this.own && !this.own.play) next(); else measure(); });
     $('ceil-send').addEventListener('click', () => send($('ceil-send'), { text: `이 주소를 열고 누르면 네 폰이 우리 아랫집 천장이 돼. AI가 조용하다던 ${kit.motions[this.kind].gear} 소리야. ${new URL(`${root}#lie=${this.kind}`, location.href).href}` }));
     addEventListener('resize', () => this.fit());
     document.addEventListener('visibilitychange', () => { if (document.hidden && box.open && box.dataset.state === 'hear') box.close(); });
@@ -30,7 +30,7 @@ export class Lie {
   }
   open() { if (!this.box.open) this.box.showModal(); }
   // 받은 주소로 열었을 때. 브라우저는 누르기 전에는 소리를 내지 못한다
-  ready(kind) { this.pick(kind); this.state('ready'); this.open(); $('ceil-on').focus(); }
+  ready(kind) { this.own = null; this.pick(kind); this.state('ready'); this.open(); $('ceil-on').focus(); }
   pick(kind) { this.kind = this.box.dataset.motion = kind; for (const b of this.box.querySelectorAll('[data-hear]')) b.setAttribute('aria-pressed', b.dataset.hear === kind); for (const d of this.box.querySelectorAll('[data-heard]')) d.hidden = d.dataset.heard !== kind; }
 
   // own 이 있으면 우리 집에서 잰 박자와 크기로, 없으면 그 기구를 쓰는 보통 사람의 박자로 울린다
@@ -69,13 +69,13 @@ export class Lie {
 
   hit({ foot, loud, weight }) {
     this.n++; if (!this.own) $('ceil-n').textContent = `${this.n}번째`;
-    if (still) for (const s of this.box.querySelectorAll('.sole.on')) s.classList.remove('on');
+    if (still) for (const s of this.box.querySelectorAll('.step.on')) s.classList.remove('on');
     for (const s of this.box.querySelectorAll(foot === 'b' ? '[data-foot=l],[data-foot=r]' : `[data-foot=${foot}]`)) { s.classList.remove('on'); s.getBoundingClientRect(); s.classList.add('on'); }
     navigator.vibrate?.(Math.round(8 + loud * 34));
     // 참다 못한 이웃이 불을 켠다. 자전거나, 우리 집에서 잰 값이 밤에도 괜찮은 크기면 계속 잔다
     if (this.own ? this.own.wakes && this.n > 7 : weight > 0.9) this.woke += loud; if (this.woke > 3) { this.box.dataset.awake = ''; $('ceil-at').textContent = AT.up; }
     if (still) return;
-    const [x, y] = SPOT[foot], b = document.createElement('b'), a = this.n * 2.4; b.textContent = weight ? '쿵' : '웅'; b.style.cssText = `left:${x + Math.sin(a) * 9}%;top:${y + 30 + Math.cos(a * 1.7) * 12}%;--r:${(Math.sin(a * 3) * 13).toFixed(1)}deg;--s:${(0.42 + loud * 0.95).toFixed(2)}`;
+    const [x, y] = SPOT[foot], b = document.createElement('b'), a = this.n * 2.4; b.textContent = weight ? '쿵' : '웅'; b.style.cssText = `left:${(x + Math.sin(a) * (x === 50 ? 22 : 7)).toFixed(1)}%;top:${(y + Math.cos(a * 1.7) * 6).toFixed(1)}%;--r:${(Math.sin(a * 3) * 13).toFixed(1)}deg;--s:${(0.5 + loud * 0.95).toFixed(2)}`;
     b.addEventListener('animationend', () => b.remove()); $('kungs').append(b); while ($('kungs').childElementCount > 5) $('kungs').firstChild.remove();
     const view = this.box.querySelector('.view'); view.style.setProperty('--k', loud.toFixed(2)); view.classList.toggle('j0', this.n % 2 === 0); view.classList.toggle('j1', this.n % 2 === 1);
     this.vx += Math.cos(a) * loud * 2.6; this.vy += Math.sin(a) * loud * 2.6;
@@ -88,7 +88,7 @@ export class Lie {
   async end(turn, read, own) {
     await Promise.race([read, wait(3500)]); if (this.turn !== turn || !this.box.open) return;
     const o = $('ceil-own'); o.hidden = !own; if (own) { o.innerHTML = own.html; for (const d of this.box.querySelectorAll('[data-heard]')) d.hidden = true; }
-    if (this.woke <= 3) $('ceil-at').textContent = AT.sleep; this.state('end'); (own ? $('ceil-more') : $('ceil-go')).focus({ preventScroll: true });
+    if (this.woke <= 3) $('ceil-at').textContent = AT.sleep; $('ceil-go').textContent = own && !own.play ? '이제 할 일 보기' : this.ask; this.state('end'); (own ? $('ceil-more') : $('ceil-go')).focus({ preventScroll: true });
     const rest = () => { if (this.turn !== turn || !this.box.open) return; this.sway(); if (Math.abs(this.x) + Math.abs(this.y) + Math.abs(this.vx) + Math.abs(this.vy) > 0.3) requestAnimationFrame(rest); }; rest();
   }
   hush() { this.turn++; try { speechSynthesis.cancel(); } catch { /* 음성 없음 */ } navigator.vibrate?.(0); this.audio?.close?.().catch(() => {}); this.audio = null; $('kungs').replaceChildren();

@@ -62,7 +62,7 @@ export function saidText(k, { cmp, by }) {
 const claims = (motion, facts, root, own) => Object.keys(MOTIONS).map((k) => `<div class="claim" data-for="${k}"${k === motion ? '' : ' hidden'}>${k === motion && own ? own : claim(k, facts)}<p class="more"><a href="${root}noise/">이 숫자가 어디서 왔는지 보기</a></p></div>`).join('');
 
 // 벽에 걸린 일력. 받는 날을 적어 두면 반품할 수 있는 날이 며칠 남았는지 여기에 나온다
-const sheet = '<svg viewBox="0 0 60 70" aria-hidden="true"><path class="nail" d="M30 0v9"/><path class="leaf" d="M2 8h56v60H2z"/><path class="band" d="M2 8h56v17H2z"/><text id="cal-m" x="30" y="21" text-anchor="middle">달력</text><text id="cal-d" class="num" x="30" y="50" text-anchor="middle">7</text><text id="cal-s" class="sub" x="30" y="63" text-anchor="middle">받는 날?</text></svg>';
+const sheet = '<svg viewBox="0 0 60 70" aria-hidden="true"><path class="nail" d="M30 0v9"/><path class="leaf" d="M2 8h56v60H2z"/><path class="band" d="M2 8h56v17H2z"/><text id="cal-m" x="30" y="21" text-anchor="middle">달력</text> <text id="cal-d" class="num" x="30" y="50" text-anchor="middle">7</text> <text id="cal-s" class="sub" x="30" y="63" text-anchor="middle">받는 날?</text></svg>';
 
 // 두 층을 자른 첫 화면. 위층에서 고르고, 바닥에서 재고, 아래층에서 결과를 읽는다
 export const house = ({ motion, facts, root, h1, own, sub = '아파트에서 홈트 기구 사기 전, 아래층 침대에서 먼저 들어 보고 우리 집 바닥을 재 보세요' }) => `<section class="house" id="house" data-motion="${motion}" data-state="idle" data-act="still"><p id="due" class="due" hidden></p>
@@ -97,12 +97,12 @@ function heard(k, { by, quiet: q, dates }) {
 }
 export const mark = (t) => { const [a, b, c] = calm(t).map(h); return `${a}<mark>${b}</mark>${c}`; };
 export const overhead = ({ motion, facts, mine }) => { const x = facts.words[motion]?.[0], w = mine ?? (x && { text: x.text, who: `${x.model}, ${day(x.week)} 주 답` }); return `<dialog id="ceil" class="ceil" data-state="ready" data-motion="${motion}" aria-labelledby="ceil-at"${mine ? ` data-mine="${h(JSON.stringify(mine))}"` : ''}>
-<div class="view"><i></i><i></i><i></i><i></i><div class="top">${ceiling}<div id="kungs" class="kungs" aria-hidden="true"></div></div></div>
+<div class="view"><i></i><i></i><i></i><i></i><div class="plate">${ceiling}<div id="kungs" class="kungs" aria-hidden="true"></div></div></div>
 <div class="roof"><p id="ceil-at">밤 11시, 아랫집 침대</p><button id="ceil-off" type="button">일어나기</button></div>
 <div class="words"><div id="ceil-ready"><p class="lie">폰을 들고 누우세요.<br>이 화면이 아랫집 천장입니다.</p><button id="ceil-on" class="go" type="button">소리 켜고 듣기</button></div>
-<div id="ceil-said" hidden><p class="who"><span id="ceil-who">${w ? h(w.who) : ''}</span><span id="ceil-n" class="tally"></span></p><blockquote id="ceil-q">${w ? mark(w.text) : ''}</blockquote></div>
+<div id="ceil-said" hidden><p class="model"><span id="ceil-who">${w ? h(w.who) : ''}</span><span id="ceil-n" class="tally"></span></p><blockquote id="ceil-q">${w ? mark(w.text) : ''}</blockquote></div>
 <div id="ceil-end" hidden><div id="ceil-own" hidden></div>${Object.keys(MOTIONS).map((k) => `<div class="fact" data-heard="${k}"${k === motion ? '' : ' hidden'}>${heard(k, facts)}</div>`).join('')}
-<button id="ceil-go" class="go" type="button">우리 집 바닥은 얼마나 울릴까</button><div class="hears"><button id="ceil-more" type="button">다시 듣기</button>${Object.entries(MOTIONS).map(([k, m]) => `<button type="button" data-hear="${k}">${m.gear}</button>`).join('')}<button id="ceil-send" type="button">친구에게 들려주기</button></div><p class="small">소리는 계산해 만든 것이고 크기는 폰 음량에 따라 다릅니다.</p></div></div></dialog>`; };
+<button id="ceil-go" class="go" type="button">우리 집 바닥은 얼마나 울릴까</button><div class="hears"><button id="ceil-more" type="button">다시 듣기</button>${Object.entries(MOTIONS).map(([k, m]) => `<button type="button" data-hear="${k}">${m.gear}</button>`).join('')}<button id="ceil-send" type="button">친구에게 들려주기</button></div><p class="small">어느 제품을 녹음한 소리가 아니라 계산해 만든 소리입니다. 크기는 폰 음량에 따라 다릅니다.</p></div></div></dialog>`; };
 
 // 받는 날을 적는 종이. 벽의 일력을 누르면 나온다
 export const planner = () => `<dialog id="plan" class="plan" aria-labelledby="plan-h"><h2 id="plan-h">물건 받는 날을 적어 두세요</h2><p>온라인으로 산 물건은 받은 날부터 ${LAW.days}일 안에 반품할 수 있습니다. 그동안 다시 재 보도록 첫 화면에 남은 날을 보여 줍니다.</p><label for="when">받는 날</label><input id="when" type="date"><p id="plan-say" class="tell" role="status"></p>

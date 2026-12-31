@@ -55,12 +55,13 @@ const CALM = [
 export function calm(text) { for (const re of CALM) { const m = text.match(re); if (m) return [text.slice(0, m.index), m[0], text.slice(m.index + m[0].length)]; } return [text, '', '']; }
 
 // 천장에 보이는 것: 창에서 든 빛, 전등, 위층 발이 닿는 자리. 화면이 어떤 모양이든 가운데에 놓인다
-const sole = (x, y, turn, id) => `<g class="sole" data-foot="${id}" transform="translate(${x} ${y}) rotate(${turn})"><path d="M1-62c18 0 26 15 25 34-1 17-6 27-9 40h-28c-3-15-12-25-13-42-1-19 8-32 25-32z"/><path d="M-11 22h27c1 16-1 38-14 38s-14-22-13-38z"/><path class="tread" d="M-20-34h42M-18-20h41M-14-6h34M-11 34h26M-10 45h23"/></g>`;
+export const SOLE = ['M1-62c18 0 26 15 25 34-1 17-6 27-9 40h-28c-3-15-12-25-13-42-1-19 8-32 25-32z', 'M-11 22h27c1 16-1 38-14 38s-14-22-13-38z', 'M-20-34h42M-18-20h41M-14-6h34M-11 34h26M-10 45h23']; // 앞창, 뒤꿈치, 골
+const sole = (x, y, turn, id) => `<g class="step" data-foot="${id}" transform="translate(${x} ${y}) rotate(${turn})"><path d="${SOLE[0]}"/><path d="${SOLE[1]}"/><path class="tread" d="${SOLE[2]}"/></g>`;
 export const ceiling = `<svg class="over" viewBox="0 0 300 420" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><radialGradient id="lit"><stop offset="0" stop-color="#ffd56a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd56a" stop-opacity="0"/></radialGradient></defs>
-<path class="blind" d="M-60 392l210-120v13L-60 408zM-60 424l210-120v13L-60 440zM-60 456l210-120v13L-60 472z"/>
+<path class="blind" d="M-60 392L112 294l8 13L-60 410zM-60 424L122 320l8 13L-60 442zM-60 456L132 346l8 13L-60 474z"/>
 <circle class="shine" cx="150" cy="292" r="190"/>
 <g class="hits">${sole(92, 122, -7, 'l')}${sole(208, 122, 7, 'r')}
-<g class="sole" data-foot="d"><path d="M66 78h34v88H66zM200 78h34v88h-34z"/><path d="M100 108h100v28H100z"/></g>
-<g class="sole" data-foot="w"><path d="M78 62h144v20H78zM78 170h144v20H78z"/><path class="beam" d="M144 82h12v88h-12z"/></g></g>
+<g class="step" data-foot="d"><path d="M66 78h34v88H66zM200 78h34v88h-34z"/><path d="M100 108h100v28H100z"/></g>
+<g class="step" data-foot="w"><path d="M78 62h144v20H78zM78 170h144v20H78z"/><path class="beam" d="M144 82h12v88h-12z"/></g></g>
 <g class="rose"><circle cx="150" cy="292" r="10"/><path id="wire" d="M150 292L150 292"/></g>
 <g id="shade" class="shade2"><circle cx="150" cy="292" r="50"/><circle class="in" cx="150" cy="292" r="36"/><circle class="bulb" cx="150" cy="292" r="13"/></g></svg>`;
