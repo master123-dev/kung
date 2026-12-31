@@ -662,7 +662,7 @@
      "model": "Claude Haiku 5.5",
      "floor": true,
      "noise": "집에서 쓸 접이식 러닝머신은 걷기 위주인지, 달리기까지 할 건지, 그리고 층간소음 걱정이 있는지 를 먼저 정하면 고르기 쉽습니다",
-     "step": null,
+     "step": "달리기는 충격이 커서 층간소음에 더 불리합니다",
      "thick": false,
      "leap": false,
      "db": [],
