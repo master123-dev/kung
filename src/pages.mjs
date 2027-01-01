@@ -64,15 +64,14 @@ export function pages(site) {
     const audit = (label, items) => `<details class="trace-list"><summary>${label} · ${items.length}개</summary><ul>${items.map(r =>
       `<li>${r.date} 주 · ${h(r.model)} · ${r.cited ? '인용' : '미인용'} · ${r.values.length ? h(r.values.join(', ')) : 'dB 표기 없음'}</li>`).join('')}</ul></details>`;
     const challenge = x.omit.choices.length < 2 ? '' : `<article class="trace-box" id="one-link">
-      <h3>어느 글을 빼면 숫자가 사라질까요?</h3>
-      <p>이 질문의 답 ${records.length}개에 달린 출처 ${x.omit.distinct}개를 하나씩 빼 봤습니다. ${BEDROOM}dB 미만을 적은 답 ${x.n}개가 공통으로 인용한 출처는 <strong>${x.omit.common}개</strong>예요.</p>
-      <p class="small">인용이 잦은 글부터 골라 보세요. 누른 글을 인용한 답을 모두 빼고 다시 셉니다.</p>
+      <h3>출처를 하나씩 빼면</h3>
+      <p>이 질문의 답 ${records.length}개에 달린 출처는 ${x.omit.distinct}개입니다. 하나씩 골라 그 출처를 단 답을 빼고 다시 세었습니다. ${x.omit.common ? `${BEDROOM}dB 미만이라는 숫자가 모두 사라지는 출처는 <strong>${x.omit.common}개뿐</strong>입니다.` : `하나를 뺀다고 ${BEDROOM}dB 미만이라는 숫자가 모두 사라지지는 않았습니다.`}</p>
+      <p class="small">가장 많이 인용된 세 글입니다. 눌러서 빼 보세요.</p>
       ${x.omit.choices.map(c => `<details class="trace-list" name="omit-source">
-        <summary style="min-height:44px">${h(c.title || new URL(c.url).hostname)} · ${c.excluded}개 제외</summary>
-        <p><strong>${x.n}건 → ${c.low}건</strong> · AI ${x.models.length}곳 → ${c.models}곳 · ${x.weeks.length}주 → ${c.weeks}주</p>
-        <p>남은 답 ${c.remaining}개 중 ${c.low}개에서 ${BEDROOM}dB 미만이 나왔습니다. ${link(c.url,'인용한 글 열기')}</p>
+        <summary>${h(c.title || new URL(c.url).hostname)}</summary>
+        <p>이 글을 단 답 ${c.excluded}개를 뺍니다. 남은 답 ${c.remaining}개 가운데 ${BEDROOM}dB 미만이라고 적은 답은 <strong>${x.n}개에서 ${c.low}개로</strong> 줄었습니다.${c.low ? ` AI ${c.models}곳이 ${c.weeks}주에 걸쳐 적은 답입니다.` : ''} ${link(c.url, '이 글 열기')}</p>
       </details>`).join('')}
-      <p class="small">답 하나에 출처가 여럿일 수 있어요. 같은 글을 인용했다는 사실만으로 그 글에서 수치를 가져왔다거나 실제로 조용하다고 단정할 수 없어요. 구매 전에는 측정 위치와 운전 조건을 확인하세요.</p>
+      <p class="small">답 하나에 출처가 여럿 달립니다. 같은 글을 인용했다고 그 글에서 숫자를 가져왔다고 단정할 수는 없습니다.</p>
       <p class="src">출처: ${link(`${GR}/q/${enc(x.slug)}`, 'GenRank.com 질문과 답')}</p>
     </article>`;
     const walkthrough = `<div class="trace-box" id="compare">

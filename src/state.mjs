@@ -20,7 +20,7 @@ export const CUT = { offline: '인터넷이 끊겨 있습니다. 듣기와 재�
 
 // 2. 이름을 찾는 동안. 2.5초가 지나면 느리다고 알리고, 끝내 안 오면 까닭과 단추를, 찾는 이름이 없으면 그다음 할 일을 보여 준다
 export const WAIT = { loading: '이름을 불러오는 중입니다.', slow: '인터넷이 느려 아직 불러오는 중입니다. 조금만 기다려 주세요.' };
-export const reason = (e) => ({ empty: '제품 목록이 비어 있어요. 잠시 후 다시 불러와 주세요.', offline: '인터넷이 끊겨 있습니다.', slow: '12초를 기다려도 자료가 오지 않았습니다.', network: '자료를 받지 못했습니다.' })[e.why] ?? `자료를 받지 못했습니다(오류 ${e.why}).`;
+export const reason = (e) => ({ empty: '제품 목록이 비어 있습니다. 잠시 뒤 다시 불러와 주세요.', offline: '인터넷이 끊겨 있습니다.', slow: '12초를 기다려도 자료가 오지 않았습니다.', network: '자료를 받지 못했습니다.' })[e.why] ?? `자료를 받지 못했습니다(오류 ${e.why}).`;
 export const none = (name, weeks) => `‘${name}’ 이름은 ${weeks}주 동안 AI 답에 나오지 않았습니다. 상표만 적어 보거나, 이름 없이도 바닥은 잴 수 있습니다. `;
 export function failed(box, e, again) {
   const b = Object.assign(document.createElement('button'), { type: 'button', textContent: '다시 불러오기' });
