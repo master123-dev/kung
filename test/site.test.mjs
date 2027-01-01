@@ -1,4 +1,4 @@
-// 받기부터 쪽 만들기까지 한 번에: 가짜 API 를 켜고 fetch.mjs 와 build.mjs 를 그대로 돌린다
+// 받기부터 쪽 만들기까지 한 번에: 모의 API 를 켜고 fetch.mjs 와 build.mjs 를 그대로 돌린다
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
@@ -6,7 +6,7 @@ import { mkdtemp, readFile, readdir, rm, writeFile, mkdir } from 'node:fs/promis
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { serve, WEEKS } from './fake-api.mjs';
+import { serve, WEEKS } from './mock-api.mjs';
 import { describe as say } from '../src/state.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
@@ -66,5 +66,12 @@ test('숫자를 보여 주는 자리마다 그 답이 있는 GenRank.com 쪽으�
 test('키가 화면이나 자료에 들어가지 않는다', async () => { for (const f of await readdir(out, { recursive: true })) if (/\.(html|m?js|json|xml|txt)$/.test(f)) assert.ok(!(await readFile(join(out, f), 'utf8')).includes('test-key'), f); });
 test('화면의 틀과 폭 기준이 첫 HTML 안에 있고, 답장이 놓일 자리와 새로 나온 이름이 있다', () => {
   for (const [f, h] of pages) { const css = h.match(/<style>([\s\S]+?)<\/style>/)[1]; assert.match(css, /--count:clamp/, f); assert.match(css, /@media\(min-width:900px\)/, f); assert.ok(!/\(--(two|wide|flat)\)/.test(css), f); }
-  const home = pages.find(([f]) => f === 'index.html')[1]; assert.match(home, /id="reply" hidden/); assert.match(home, /class="news" data-for="run"><em>매주<\/em><span>12월 20일 주에는 AI 2곳 가운데/);
+  const home = pages.find(([f]) => f === 'index.html')[1]; assert.match(home, /id="reply" hidden/); assert.match(home, /class="news" data-for="run"><em>매주<\/em><span>12월 20일 주 AI 답에/);
+});
+test('첫 화면의 첫 HTML은 제목 다음이 바로 누를 단추이고, 다른 기구의 글은 접어 둔 자리에 있다', () => {
+  const home = pages.find(([f]) => f === 'index.html')[1], body = home.slice(home.indexOf('<body')), at = body.indexOf('id="lie"'), h1 = body.indexOf('</h1>');
+  assert.ok(h1 > 0 && at > h1 && at - h1 < 80, `${h1} ${at}`);
+  const fold = body.indexOf('<template id="later">'); assert.ok(fold > 0);
+  for (const k of ['pedal', 'drop', 'jump']) assert.ok(body.indexOf(`class="claim" data-for="${k}"`) > fold, k);
+  for (const box of body.slice(fold, body.indexOf('</template>', fold)).match(/data-to="[^"]+"/g)) assert.ok(body.slice(0, fold).includes(`id="${box.slice(9, -1)}"`) || body.includes(`id="${box.slice(9, -1)}"`), box);
 });

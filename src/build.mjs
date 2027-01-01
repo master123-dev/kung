@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile, readdir, cp, rm } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { motionCss } from './scene.mjs';
 import { color, rootCss, withWidths } from './design.mjs';
-import { flat, quiet, compare, byMotion, fade, weekly, dots, names } from './finding.mjs';
+import { flat, quiet, compare, byMotion, fade, dots, names } from './finding.mjs';
 import { GR, h, day, db, echo } from './parts.mjs';
 import { pages as plan } from './pages.mjs';
 import { draw } from './og.mjs';
@@ -20,8 +20,10 @@ const weeks = (await Promise.all(files.map(async (f) => JSON.parse(await readFil
 if (!weeks.length) throw new Error('data/ 에 주별 자료가 없습니다. 먼저 src/fetch.mjs 를 돌리세요.');
 const week = weeks.at(-1), checked = JSON.parse(await readFile('src/checked.json', 'utf8')), answers = flat(weeks);
 
-const facts = { cmp: compare(weeks, checked), quiet: quiet(weeks), by: byMotion(weeks), fade: fade(weeks), weekly: weekly(weeks), dots: dots(weeks), cat: week.category, total: answers.length, told: answers.filter((a) => a.db.length).length, weeks: weeks.length, dates: weeks.map((w) => w.week_start), checked };
-const site = { root, week, weeks, facts, all: names(weeks, checked), sources: Object.assign({}, ...weeks.map((w) => w.sources)) };
+const facts = { cmp: compare(weeks, checked), quiet: quiet(weeks), by: byMotion(weeks), fade: fade(weeks), dots: dots(weeks), cat: week.category, total: answers.length, told: answers.filter((a) => a.db.length).length, weeks: weeks.length, dates: weeks.map((w) => w.week_start), checked };
+// AI가 적은 문장을 읽어 둔 소리(voice/make.py). 파일 이름이 문장의 해시라서 문장이 바뀌면 옛 목소리가 붙지 않는다
+const tape = (text) => `${createHash('sha256').update(text).digest('hex').slice(0, 10)}.mp3`, tapes = new Set(await readdir('voice').catch(() => []));
+const site = { root, week, weeks, facts, voice: (text) => (tapes.has(tape(text)) ? `voice/${tape(text)}` : undefined), all: names(weeks, checked), sources: Object.assign({}, ...weeks.map((w) => w.sources)) };
 const main = new Map(site.all.flatMap((n) => n.slugs.map((x) => [x, n.slug])));
 for (const o of [...facts.cmp.off, ...facts.cmp.same]) o.slug = o.items.map((x) => main.get(x)).find(Boolean) ?? o.slug;
 const { pages, kit } = plan(site);
@@ -35,6 +37,7 @@ const first = describe(status);
 
 await rm(OUT, { recursive: true, force: true });
 await cp('site', OUT, { recursive: true });
+await mkdir(`${OUT}/voice`); for (const f of tapes) if (f.endsWith('.mp3')) await cp(`voice/${f}`, `${OUT}/voice/${f}`);
 // src/ 에 있지만 브라우저도 같이 쓰는 파일. 화면 없이도 돌아서 npm test 가 그대로 시험한다
 for (const f of ['design', 'state', 'meter', 'pair', 'through', 'words', 'ceiling', 'thud', 'plan']) await cp(`src/${f}.mjs`, `${OUT}/${f}.mjs`);
 await writeFile(`${OUT}/style.css`, `${withWidths(await readFile('src/style.css', 'utf8'))}\n/* src/scene.mjs 가 계산한 다리 움직임 */\n${motionCss}\n`);
@@ -48,7 +51,9 @@ for (const f of code.filter((x) => x.endsWith('.mjs'))) await writeFile(`${OUT}/
 
 const NAV = [['noise/', 'AI 출처 비교'], ['c/products-sports-fitness/', '이름 찾기'], ['listen/', '아랫집 폰']];
 const script = (f) => `<script type="module" src="${root}${f}?v=${stamp}"></script>`;
-const page = ({ path, title, desc, body, og, app, find, listen }) => {
+const ways = (path) => `<nav aria-label="쪽">${NAV.map(([p, t]) => `<a href="${root}${p}"${path === p ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
+// 듣고 재는 쪽(app)은 로고와 제목 다음에 바로 빨간 단추가 온다. 다른 쪽으로 가는 길은 맨 아래에 두고, 눌러야 나오는 것(tail)은 맨 끝에 둔다
+const page = ({ path, title, desc, body, tail = '', og, app, find, listen }) => {
   const url = `${ORIGIN}${root}${path}`;
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${h(title)}</title><meta name="description" content="${h(desc)}"><link rel="canonical" href="${url}">
@@ -57,21 +62,13 @@ const page = ({ path, title, desc, body, og, app, find, listen }) => {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&display=swap">
 <style>
 ${firstCss}
-.routes{background:var(--ink);color:var(--paper)}
-.routes .in,.routes .in>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 14px}
-.routes a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:inherit}
-.routes .in>a{color:var(--lamp);font-weight:bold}
-@media(max-width:359px),(max-height:480px){.routes .in>a{display:none}}
-.trace-box{margin:18px 0;padding:16px;background:var(--wall);color:var(--ink);border-left:5px solid var(--ink);overflow-wrap:anywhere}
-.trace-list summary{cursor:pointer;padding:10px 0;font-weight:bold;text-decoration:underline}
-.trace-list ul{max-height:18em;overflow:auto;padding-left:20px}
-.trace-list li{padding:6px 0;font-size:15px}
 </style>
 <link rel="stylesheet" href="${root}style.css?v=${stamp}"></head><body data-root="${root}" data-relay="${relay}">
-<header><a class="logo" href="${root}">쿵</a><nav aria-label="쪽">${NAV.map(([p, t]) => `<a href="${root}${p}"${path === p ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></header>
-<p id="notice" class="notice" role="status" data-level="${first.level}"${first.level === 'ok' ? ' hidden' : ''}>${h(first.text)}</p>
+<header><a class="logo" href="${root}">쿵</a>${app ? '' : ways(path)}</header>
+<p id="notice" class="notice" role="status" data-level="${first.level}"${first.level === 'ok' ? ' hidden></p>' : `>${h(first.text)}</p>`}
 <main>${body}</main>
-<footer><div class="in"><p id="fresh">${h(first.text)}</p><p>출처: GenRank.com (<a href="${GR}/c/${week.category}" rel="noopener">홈트레이닝 및 피트니스 기구</a>, ${day(weeks[0].week_start)} 주부터 ${day(week.week_start)} 주까지 측정). 제품 사양은 다나와에서 ${day(checked.on)}에 확인했습니다.</p><p><a href="https://github.com/master123-dev/kung" rel="noopener">코드와 세는 방법</a></p></div></footer>
+<footer><div class="in">${app ? ways(path) : ''}<p id="fresh">${h(first.text)}</p><p>출처: GenRank.com (<a href="${GR}/c/${week.category}" rel="noopener">홈트레이닝 및 피트니스 기구</a>, ${day(weeks[0].week_start)} 주부터 ${day(week.week_start)} 주까지 측정). 제품 사양은 다나와에서 ${day(checked.on)}에 확인했습니다.</p><p><a href="https://github.com/master123-dev/kung" rel="noopener">코드와 세는 방법</a></p></div></footer>
+${tail}
 ${app ? `<script type="application/json" id="kit">${JSON.stringify(kit).replace(/</g, '\\u003c')}</script>${script('app.mjs')}` : ''}${find ? script('find.mjs') : ''}${listen ? script('listen.mjs') : ''}${script('state.mjs')}</body></html>`;
 };
 

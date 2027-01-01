@@ -1,4 +1,4 @@
-// 시험용 가짜 GenRank.com API. 제품과 문장은 모두 지어낸 것이고 응답 모양만 진짜와 같다.
+// 시험용 모의 GenRank.com API. 제품과 문장은 시험을 위해 적은 것이고 응답 모양은 실제와 같다. 배포하는 쪽(site.yml)은 이 파일을 쓰지 않고 실제 API 응답으로만 만든다.
 import { createServer } from 'node:http';
 
 export const WEEKS = ['2026-12-06', '2026-12-13', '2026-12-20'];

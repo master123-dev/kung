@@ -98,15 +98,6 @@ export function fade(weeks, motion = 'run') {
   };
 }
 
-// 이번 주에 그 말을 한 AI 수와 한 주 전 수. 다시 온 사람에게 무엇이 달라졌는지 보여 준다
-const TELLS = { run: (a) => a.step, pedal: (a) => a.db.some((d) => (d.hi ?? d.v) < BEDROOM), drop: (a) => a.floor, jump: (a) => a.floor };
-export function weekly(weeks) {
-  return Object.fromEntries(Object.entries(TELLS).map(([k, tell]) => {
-    const l = weeks.flatMap((w) => w.questions.filter((q) => q.motion === k && q.answers.length).slice(0, 1).map((q) => ({ week: w.week_start, slug: q.slug, n: q.answers.filter(tell).length, of: q.answers.length }))), now = l.at(-1), was = l.at(-2);
-    return [k, now ? { ...now, was: was && apart(was, now) === 7 ? { n: was.n, of: was.of } : null } : null];
-  }));
-}
-
 // 모든 주에 나온 이름을 한데 모은다. 소음 문장과 숫자는 가장 새 주의 것을 앞에 둔다.
 // 같은 상표가 주소 두 개로 갈라져 있으면(바이줌, 바이줌-운동기구-브랜드) 하나로 합치고 slugs 에 모두 남긴다
 export function names(weeks, checked) {

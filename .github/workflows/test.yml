@@ -14,5 +14,5 @@ jobs:
       - run: npm test
       - name: 떠 있는 중계가 두 폰을 이어 주는지
         run: node test/live.mjs
-      - name: 가짜 마이크로 윗집 폰과 아랫집 폰을 처음부터 끝까지
+      - name: 모의 마이크로 윗집 폰과 아랫집 폰을 처음부터 끝까지
         run: npm i --no-save playwright && npx playwright install --with-deps chromium && npm run sample && node test/pair.mjs

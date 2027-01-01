@@ -1,8 +1,8 @@
-// 윗집 폰과 아랫집 폰을 브라우저 두 개로 띄우고, 가짜 마이크로 위층의 쿵과 아래층까지 간 쿵을 넣어 처음부터 끝까지 재 본다.
+// 윗집 폰과 아랫집 폰을 브라우저 두 개로 띄우고, 모의 마이크로 위층의 쿵과 아래층까지 간 쿵을 넣어 처음부터 끝까지 재 본다.
 // 중계는 src/relay.mjs 를 그대로 돌린다. 진짜 바닥과 진짜 마이크에서 생기는 차이는 들어 있지 않다.
 // 쓰는 법: npm run sample 다음에 node test/pair.mjs [이름 일부]. SHOTS=폴더 를 주면 도중의 두 화면을 그림으로 남긴다
-import { playwright, serve, fakeMic } from './browser.mjs';
-import { rooms } from './fake-room.mjs';
+import { playwright, serve, mockMic } from './browser.mjs';
+import { rooms } from './mock-room.mjs';
 
 const ALL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], SEVEN = [1, 2, 4, 5, 7, 9, 10];
 // walk·move 아래층까지 간 쿵의 차례, stray 문 닫는 소리(걷기나 뛰기를 시작하고 몇 ms 뒤), clock 아랫집 폰 시계가 빠른 만큼(ms), link 두 폰이 이어지는 길
@@ -44,7 +44,7 @@ async function once(job, seed) {
       if (job.link === 'reply') return ws.close({ code: 1011 }); const p = await enter(new URL(ws.url()).pathname.slice(1)); if (p.status !== 101) return ws.close({ code: 1011 });
       lines[side].push(ws); for (const t of p.got) ws.send(t); p.line.onmessage = (t) => ws.send(t); p.line.onclose = (code, reason) => ws.close({ code, reason }); ws.onMessage((t) => p.say(t)); ws.onClose(() => p.leave()); ws.cut = () => { p.leave(); ws.close({ code: 1012 }); };
     });
-    await g.addInitScript(fakeMic, { seed, noise: 0.0012 }); await g.addInitScript(init, job); return g;
+    await g.addInitScript(mockMic, { seed, noise: 0.0012 }); await g.addInitScript(init, job); return g;
   };
   const up = await open('up', 'Pixel 7', above), down = await open('down', job.link === 'desk' ? 'Desktop Chrome' : 'iPhone 15', below);
   await up.exposeFunction('fell', async (now, start, at) => {

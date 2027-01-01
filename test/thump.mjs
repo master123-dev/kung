@@ -1,7 +1,7 @@
 // 크기를 아는 쿵 소리를 진짜 브라우저의 마이크 자리에 넣고, 쿵이 화면에 적는 배수를 읽는다.
 // 폰 마이크와 집 바닥에서 생기는 차이는 들어 있지 않다. 세는 법과 견주는 법이 맞는지만 본다.
 // 쓰는 법: npm run sample 다음에 node test/thump.mjs (6분쯤 걸린다)
-import { playwright, serve, fakeMic } from './browser.mjs';
+import { playwright, serve, mockMic } from './browser.mjs';
 
 const SEEDS = [111, 2037, 33327, 480011, 5550133], quiet = { noise: 0.0015, walk: 0.03 }, jobs = [];
 for (const t of [1, 1.5, 2, 3, 5, 10]) for (const s of SEEDS) jobs.push({ name: `${t}배`, times: [t], seed: s + t * 10, ...quiet });
@@ -20,7 +20,7 @@ function feet(cfg) {
 }
 
 async function once(browser, site, job) {
-  const c = await browser.newContext({ ...playwright.devices['Pixel 7'], locale: 'ko-KR', permissions: ['microphone'] }), g = await c.newPage(); await g.addInitScript(fakeMic, job); await g.addInitScript(feet, job);
+  const c = await browser.newContext({ ...playwright.devices['Pixel 7'], locale: 'ko-KR', permissions: ['microphone'] }), g = await c.newPage(); await g.addInitScript(mockMic, job); await g.addInitScript(feet, job);
   const read = async () => { await g.waitForFunction(() => document.getElementById('house').dataset.state === 'done' || document.getElementById('note').classList.contains('bad'), null, { timeout: 90000 }); return g.evaluate(() => (document.getElementById('note').classList.contains('bad') ? { bad: document.getElementById('note').textContent } : { edge: document.querySelector('#big small').textContent.match(/적어도|많아야/)?.[0] ?? '', v: document.querySelector('#big b').textContent, cut: document.getElementById('say').textContent.match(/(\d+)% 작아/)?.[1] })); };
   await g.goto(site, { waitUntil: 'load' }); await g.waitForTimeout(900); await g.locator('#go').click(); let r = await read();
   if (!r.bad && job.times[1]) { await g.evaluate(() => { window.round = 1; }); await g.locator('#mat').click(); await g.waitForFunction(() => document.getElementById('house').dataset.state !== 'done'); r = await read(); }

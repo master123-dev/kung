@@ -9,7 +9,7 @@ const SCREENS = [['작은 폰', 320, 568], ['안드로이드 폰', 360, 800], ['
 const PAGES = ['', 'run/', 'bike/', 'dumbbell/', 'mat/', 'noise/', 'listen/', 'c/products-sports-fitness/'];
 const look = () => {
   const box = (s) => document.querySelector(s)?.getBoundingClientRect(), px = (s) => Math.round(parseFloat(getComputedStyle(document.querySelector(s)).fontSize));
-  const go = [...document.querySelectorAll('.deck .go')].find((b) => !b.hidden).getBoundingClientRect(), room = box('.room'), h1 = box('h1');
+  const go = box('#lie'), room = box('.room'), h1 = box('h1');
   return { h1: px('h1'), body: px('.tell'), visible: go.top >= 0 && go.bottom <= innerHeight && go.left >= 0 && go.right <= innerWidth && go.height >= 44 && go.width >= 44, go: Math.round(go.bottom), wide: Math.round(go.width), tall: Math.round(go.height), beside: room.left >= h1.right - 1, facts: Math.round(box('.pair').bottom) };
 };
 // 그림 속 글자(기구에 달린 표, 벽시계)는 빼고 읽는 글자 가운데 가장 작은 것과, 손가락으로 누르는 것 가운데 가장 낮은 것

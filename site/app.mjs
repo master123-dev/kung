@@ -12,17 +12,19 @@ import { Lie } from './lie.mjs';
 import { Due } from './due.mjs';
 
 const $ = (id) => document.getElementById(id), house = $('house');
+// 첫 화면을 짧게 두려고 쪽 맨 끝에 접어 둔 것(다른 기구의 글, 재고 난 뒤 화면)을 제자리에 놓는다
+for (const box of $('later').content.children) $(box.dataset.to).append(...box.children);
 const kit = JSON.parse($('kit').textContent), root = document.body.dataset.root, M = kit.motions;
 const touch = matchMedia('(pointer: coarse)').matches;
 const WALK = 13000, MOVE = { run: 12000, pedal: 13000, drop: 20000, jump: 20000 }, LEAST = 4500; // 열 번을 들으면 이보다 일찍 끝난다
 const stage = new Stage(house), after = new After({ kit, root, room: () => duo.room() });
 const duo = new Duo({ relay: document.body.dataset.relay, start: () => measure(), draw: (own, low, desk) => { const r = paint(own, low, { loose: 100, desk }); $('pairs').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); told.then(() => { if (!job) speak($('p-say').querySelector('strong').textContent); }); return r; } }); // 두 폰 모두 중계의 시계에 맞췄다
-const lie = new Lie({ kit, root, touch, send: (b, d) => after.send(b, d), next: () => $('after').scrollIntoView({ block: 'start', behavior: 'smooth' }), measure: () => { if (touch) return measure(); house.scrollIntoView({ block: 'start' }); $('note').textContent = '벽에 붙은 QR을 폰으로 찍으면 폰에서 이 화면이 열립니다.'; } });
+const lie = new Lie({ kit, root, touch, send: (b, d) => after.send(b, d), next: () => $('after').scrollIntoView({ block: 'start', behavior: 'smooth' }), measure: () => { if (touch) return measure(); $('poster').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('note').textContent = '옆의 QR을 폰으로 찍으면 폰에서 이 화면이 열립니다.'; } });
 let told = Promise.resolve(), motion = house.dataset.motion, mine = null, job = null, first = null, practice = false, ear = null, meter = null, unit = 0, mat = false, bareOn = null, seen = null;
 
 const state = (s) => { house.dataset.state = s; house.dataset.act = s === 'walk' || s === 'move' ? s : 'still'; if (!practice) duo.step(s, motion); };
 const live = (s) => { $('live').textContent = s; };
-const show = (id, on) => { $(id).hidden = !on; };
+const show = (id, on) => { $(id).hidden = !on; if (id === 'claims') house.toggleAttribute('data-told', on); }; // 아래층에 숫자가 놓인 동안에는 이웃이 그 옆에서 잔다
 const stopped = (name) => Object.assign(new Error(name), { name });
 const check = () => { if (!job) throw stopped('stopped'); if (job.away) throw Object.assign(stopped('away'), { say: '화면이 꺼지거나 다른 앱으로 넘어가서 멈췄습니다. 화면을 켜 둔 채 다시 눌러 주세요.' }); };
 const pause = async (ms) => { await wait(ms); check(); };
@@ -50,7 +52,7 @@ async function measure({ on = false, play = false } = {}) {
   if (job) return; job = {}; practice = play; mat = on; if (!mat) first = bareOn = null;
   stage.hush(); stage.stay = false; after.close(); show('lie', false); show('go', false); show('try', false); show('outside', false); show('stop', true); show('claims', false); show('reply', false); show('pairs', false); show('out', false); show('past', false);
   $('note').classList.remove('bad'); $('note').textContent = practice ? '실제 바닥이 아니라 어떻게 재는지 보는 연습입니다.' : '화면을 켜 두세요. 소리 크기만 재고 녹음하지 않습니다.'; delete house.dataset.band;
-  try { await steps(); } catch (e) { const how = ear?.report(); ear?.close(); fail(e, how); } finally { clearInterval(meter?.fake); meter = null; ear?.close(); job = null; show('stop', false); }
+  try { await steps(); } catch (e) { const how = ear?.report(); ear?.close(); fail(e, how); } finally { clearInterval(meter?.drill); meter = null; ear?.close(); job = null; show('stop', false); }
 }
 
 async function steps() {
@@ -63,7 +65,7 @@ async function steps() {
   for (let i = practice ? 0 : 4; i > 0; i--) { live(`폰 옆에 서세요. ${i}`); await pause(1000); }
   // 아이폰은 말하는 동안 마이크를 멈추므로, 말이 끝난 여기서 소리를 잇는다
   state('quiet'); live('잠깐 그대로 서 계세요'); meter = new Meter(); unit = walk ?? 0;
-  if (practice) { let thump = 0; meter.fake = setInterval(() => { thump = Math.max(thump * 0.8, pushed); pushed = 0; take(0.001 + Math.random() * 0.0004 + thump * 0.05); }, 20); }
+  if (practice) { let thump = 0; meter.drill = setInterval(() => { thump = Math.max(thump * 0.8, pushed); pushed = 0; take(0.001 + Math.random() * 0.0004 + thump * 0.05); }, 20); }
   else if (!await ear.connect()) throw Object.assign(stopped('silent'), { say: `마이크에서 소리가 들어오지 않습니다. 다른 앱이 마이크를 쓰고 있는지 보고 다시 눌러 주세요. (${ear.report()})` });
   await hear(2000); meter.settle();
 
@@ -85,13 +87,13 @@ function done({ heard, got, clip, evened, facts, wave, move, own }) {
   const c = compare(facts.lv, facts.walk), again = mat && first, bare = again ? first.ratio : null;
   if (!again) first = { walk: facts.walk, heard, count: facts.count, ratio: c.ratio, wave, bare: move };
   seen = { ...c, bare, heard, got, clip, evened }; const v = verdict(seen);
-  state('done'); live(''); house.dataset.band = c.band; stage.stay = c.band !== 'night'; stage.hit(0.01); show('count', false); show('out', true); show('go', touch); $('go').textContent = '다시 재기'; show('try', practice); show('lie', true); $('lie').textContent = `${practice ? '연습' : '우리 집'} 소리로 천장에서 듣기`; mine = { hops: own, ratio: c.ratio, bare, wakes: c.band !== 'night', play: practice, html: ownHtml(own, c.ratio, practice) };
+  state('done'); live(''); house.dataset.band = c.band; stage.stay = c.band !== 'night'; stage.hit(0.01); show('count', false); show('out', true); show('go', touch); $('go').textContent = '다시 재기'; show('try', practice); show('lie', true); $('deck').prepend($('lie')); $('lie').textContent = `${practice ? '연습' : '우리 집'} 소리로 천장에서 듣기`; mine = { hops: own, ratio: c.ratio, bare, wakes: c.band !== 'night', play: practice, html: ownHtml(own, c.ratio, practice) };
   $('note').textContent = practice ? '연습 값입니다. 우리 집 바닥은 폰으로 재세요.' : '같은 자리에서 잰 값끼리만 견주세요.';
   $('big').innerHTML = `<small>${practice ? '연습 값, ' : ''}${again ? '매트를 깔면 ' : ''}내 걸음의 ${v.edge}</small><b>${times(c.ratio)}</b><i>배</i>`;
   $('say').innerHTML = `<strong>${v.head}</strong>${v.body}`; $('half').textContent = practice ? '' : much(own); $('said').replaceChildren(...saidBy());
   after.open({ motion, practice, ratio: c.ratio, bare, band: c.band, edge: v.edge, facts, waves: { walk: first.wave ?? wave, bare: again ? first.bare : move, mat: again ? move : null } });
   let both = false;
-  if (practice) paint(own, pretend(own, Math.min(1, Math.max(0, (c.ratio - 0.9) / 2.6)), !again), { made: '아랫집 폰도 같이 켰다면 이렇게 나옵니다. 아래층 값은 지어낸 보기입니다. ' }); else { after.hops(own); both = duo.finish(own); }
+  if (practice) paint(own, pretend(own, Math.min(1, Math.max(0, (c.ratio - 0.9) / 2.6)), !again), { made: '아랫집 폰도 같이 켰다면 이렇게 나옵니다. 아래층 값은 보기로 넣은 것입니다. ' }); else { after.hops(own); both = duo.finish(own); }
   $('out').scrollIntoView({ block: 'center', behavior: 'smooth' });
   if (!practice) told = speak(`${again ? '매트를 깔면 ' : ''}내 걸음의 ${v.edge}${times(c.ratio)}배. ${both ? '두 폰을 맞춰 봅니다.' : v.head}`);
 }
@@ -137,8 +139,9 @@ const due = new Due({ gear: (k) => M[k].thing, now: () => motion, save: (b, n) =
 const hello = $('mine').innerHTML;
 function past() { const mine = after.past(motion); $('mine').innerHTML = mine || hello; $('past').classList.toggle('told', /새로 나온/.test(mine)); show('past', true); }
 function ready() {
-  mine = null; show('lie', true); $('lie').textContent = '아랫집에 누워 들어 보기'; show('go', touch); show('try', !touch); $('go').textContent = '폰을 바닥에 놓고 우리 집 재기'; $('try').textContent = touch ? '두드려서 연습해 보기' : '스페이스바로 연습해 보기';
-  $('note').classList.remove('bad'); $('note').textContent = touch ? `누르면 폰이 아랫집 천장이 됩니다. 소리를 켜세요. ${night().quiet ? '밤이라 뛰어서 재는 것은 낮에 하세요.' : '재는 것은 1분, 녹음하지 않습니다.'}` : '누르면 이 화면이 아랫집 천장이 됩니다. 소리를 켜세요. 바닥은 벽의 QR을 폰으로 찍어서 잽니다.';
+  mine = null; show('lie', true); $('tip').before($('lie')); $('lie').textContent = '아랫집에 누워 들어 보기'; $('tip').textContent = `누르면 ${touch ? '폰이' : '이 화면이'} 아랫집 천장이 됩니다. 소리를 켜세요.`;
+  show('go', touch); show('try', !touch); $('go').textContent = '폰을 바닥에 놓고 우리 집 재기'; $('try').textContent = touch ? '두드려서 연습해 보기' : '스페이스바로 연습해 보기';
+  $('note').classList.remove('bad'); $('note').textContent = !touch ? '우리 집 바닥은 QR을 폰으로 찍어서 잽니다.' : night().quiet ? '밤에는 뛰지 말고, 재는 것은 낮에 하세요.' : '1분이면 됩니다. 녹음하지 않습니다.';
 }
 // 아랫집이 보낸 답장 주소로 열었을 때: 재던 창이면 두 폰의 시각을 맞추고, 아니면 아랫집이 센 횟수만 보여 준다
 const GAP = { run: 420, pedal: 650, drop: 1700, jump: 1050 }; // 보기로 든 결과에서 한 번 한 번 사이(ms)

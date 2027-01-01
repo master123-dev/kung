@@ -1,6 +1,6 @@
 // 화면 조각. 문장에 들어가는 숫자는 모두 finding.mjs 가 센 값이거나 checked.json 에 확인한 날짜와 함께 적어 둔 값이다.
 import { room, trace, neighbour, twin, twinKey } from './scene.mjs';
-import { KNOWN } from './finding.mjs';
+import { KNOWN, FOREST } from './finding.mjs';
 import { josa } from './words.mjs';
 import { ceiling, calm, session, count } from './ceiling.mjs';
 import { LAW } from './plan.mjs';
@@ -37,21 +37,15 @@ export const pair = (a, b) => `<p class="pair"><span class="ai"><small>AI 답</s
 // 두 수를 나란히. 왼쪽은 밤의 노란빛, 오른쪽은 쿵의 빨강
 export const two = (a, n, u, b, m, v) => `<p class="pair"><span class="spec"><small>${a}</small><b>${n}</b><i>${u}</i></span><span class="ai"><small>${b}</small><b>${m}</b><i>${v}</i></span></p>`;
 export const lone = (n, unit) => `<p class="pair"><span class="ai"><small>AI 답</small><b>${n}</b><i>${unit}</i></span></p>`;
-// 발이 바닥을 치는 소리를 알린 AI가 주마다 몇 곳이었는지. 말이 사라진 주에는 발자국이 끊긴다
+// 발자국 하나. 게시판과 /noise/ 에서 AI 한 곳의 답 하나를 나타낸다
 const FOOT = 'M5 0q5 0 5 7 0 5-2 9H2Q0 12 0 7q0-7 5-7zM2 18.500h6q0 5-3 5t-3-5z', md = (d) => d.slice(5).split('-').map(Number).join('/');
-export function trail({ weeks }) {
-  const W = 330 / weeks.length, most = Math.max(3, ...weeks.map((w) => w.n)), each = Math.min(11, (W - 1) / most);
-  return `<figure class="trail"><svg viewBox="0 0 330 62" role="img" aria-label="${h(`발소리를 알린 AI 수. ${weeks.map((w) => `${day(w.week)} 주 ${w.of}곳 가운데 ${w.n}곳`).join(', ')}`)}">${weeks.map((w, i) => {
-    const x = i * W, left = x + (W - w.n * each) / 2; return `${w.n ? Array.from({ length: w.n }, (_, j) => `<path d="${FOOT}" transform="translate(${(left + j * each + each / 2).toFixed(1)} ${j % 2 ? 24 : 9}) scale(.8) translate(-5 0)"/>`).join('') : `<text class="none" x="${(x + W / 2).toFixed(1)}" y="33" text-anchor="middle">0</text>`}<text x="${(x + W / 2).toFixed(1)}" y="58" text-anchor="middle">${md(w.week)}</text>`; }).join('')}</svg></figure>`;
-}
 // 알려 준 AI에게 한 주 뒤 같은 질문을 다시 했을 때
 const share = (f) => { const r = f.lost / f.asked; return r > 0.55 ? '절반 넘게' : r >= 0.45 ? '절반이' : r > 0.35 ? '절반 가까이' : '몇 곳이'; };
-export const gap = (f) => (f?.gone ? `${day(f.gone.from)} 주에는 AI ${f.gone.of}곳 가운데 ${f.gone.n}곳이 알렸는데, 한 주 뒤 같은 곳에 다시 묻자 한 곳도 말하지 않았습니다. 한 번 물어본 사람은 모르는 일입니다.` : f?.lost ? `같은 AI에 한 주 뒤 다시 물으면 ${f.asked}번 가운데 ${f.lost}번은 그 말이 빠졌습니다.` : '');
-export function claim(k, { cmp, by, dates, quiet: q, fade: f }) {
+export function claim(k, { cmp, by, dates, quiet: q }) {
   const o = cmp.off.find((x) => x.motion === k), n = by[k] ?? { n: 0, noise: 0, floor: 0, step: 0, told: 0, thick: 0, leap: 0 };
   const one = q?.source && q.motion === k && q.shared === q.n && !q.without.told, foot = k === 'run' && n.step > 0 && n.step < n.noise; // 글 한 편에서 온 숫자, 발소리가 빠진 답
   const src = o && !one && !foot ? from(o.qslug, o.rows.map((r) => r.week)) : n.slug ? from(n.slug, n.weeks ?? dates) : '';
-  const say = foot ? two('소음을 말한 AI 답', n.noise, '개', '발소리도 알린 답', n.step, '개') + (f?.lost ? `<p class="tell"><strong>알려 준 AI도 한 주 뒤엔 ${share(f)} 그 말을 뺐습니다.</strong> ${gap(f)}</p>${trail(f)}<p class="tell">모터가 조용해도 발이 바닥을 치는 소리는 따로입니다. 그래서 쿵은 기계가 아니라 우리 집 바닥을 잽니다.</p>` : `<p class="tell"><strong>${n.noise - n.step}개에는 발소리가 빠져 있었습니다.</strong> 모터가 조용해도 발이 바닥을 치는 소리는 따로입니다. 그래서 쿵은 기계가 아니라 우리 집 바닥을 잽니다.</p>`)
+  const say = foot ? two('소음을 말한 AI 답', n.noise, '개', '발소리도 알린 답', n.step, '개') + `<p class="tell"><strong>${n.noise - n.step}개에는 발소리가 빠져 있었습니다.</strong> 모터가 조용해도 발이 바닥을 치는 소리는 따로입니다.</p>`
     : one ? two('조용하다는 AI 답', q.n, '개', '그 답들이 단 출처', 1, '편') + `<p class="tell"><strong>모두 같은 글을 출처로 달았습니다.</strong> 실내 자전거를 ${range(q.lo, q.hi)}라고 적은 답입니다. 그 글을 달지 않은 답 ${q.without.n}개에는 이런 숫자가 없었습니다.</p>`
     : o ? pair(o.said, o.listed) + `<p class="tell"><strong>같은 ${MOTIONS[k].gear}입니다.</strong> ${o.note ? h(o.note) : `${h(josa(o.name, '을', '를'))} ${o.said}dB라고 적은 답이 ${o.n}개입니다.${o.said < 10 ? ' 숲속보다 조용하다는 숫자입니다.' : ''}`}</p>`
     : k === 'drop' ? lone(n.told, '개') + `<p class="tell"><strong>덤벨 답 ${n.n}개 가운데</strong> 내려놓는 소리가 몇 dB인지 적은 답입니다. 층간소음이라는 말은 ${n.floor}개에 있었습니다.</p>`
@@ -75,48 +69,54 @@ export function saidText(k, { cmp, by }) {
 
 // 첫 화면의 숫자마다, 그 숫자를 이루는 답을 하나씩 볼 수 있는 자리로 보낸다
 const proof = (k, { fade: f, quiet: q }) => (k === 'run' && f?.n ? ['#feet', `알린 답 ${f.n}개와 한 주 뒤 답 하나씩 보기`] : q?.source && q.motion === k ? ['#sources', `이 답 ${q.n}개와 출처 하나씩 보기`] : ['', '이 숫자가 어디서 왔는지 보기']);
-const claims = (motion, facts, root, own) => Object.keys(MOTIONS).map((k) => { const [at, say] = k === motion && own ? ['', '이 숫자가 어디서 왔는지 보기'] : proof(k, facts); return `<div class="claim" data-for="${k}"${k === motion ? '' : ' hidden'}>${k === motion && own ? own : claim(k, facts)}<p class="more"><a href="${root}noise/${at}">${say}</a></p></div>`; }).join('');
+const told = (k, on, facts, root, own) => { const [at, say] = own ? ['', '이 숫자가 어디서 왔는지 보기'] : proof(k, facts); return `<div class="claim" data-for="${k}"${on ? '' : ' hidden'}>${own ?? claim(k, facts)}<p class="more"><a href="${root}noise/${at}">${say}</a></p></div>`; };
+const rest = (motion) => Object.keys(MOTIONS).filter((k) => k !== motion);
 
 // 벽에 걸린 일력. 받는 날을 적어 두면 반품할 수 있는 날이 며칠 남았는지 여기에 나온다
 const sheet = '<svg viewBox="0 0 60 70" aria-hidden="true"><path class="nail" d="M30 0v9"/><path class="leaf" d="M2 8h56v60H2z"/><path class="band" d="M2 8h56v17H2z"/><text id="cal-m" x="30" y="21" text-anchor="middle">달력</text> <text id="cal-d" class="num" x="30" y="50" text-anchor="middle">7</text> <text id="cal-s" class="sub" x="30" y="63" text-anchor="middle">받는 날?</text></svg>';
 
-// 다시 오면 달라지는 것. 매주 새 답, 날마다 줄어드는 반품 날짜, 재 둔 우리 집 값
-const TELLS = { run: ['발소리를 알렸습니다', '발소리를 알리지 않았습니다'], pedal: ['20dB보다 조용하다고 적었습니다', '20dB보다 조용하다고 적지 않았습니다'], drop: ['층간소음을 말했습니다', '층간소음을 말하지 않았습니다'], jump: ['층간소음을 말했습니다', '층간소음을 말하지 않았습니다'] };
-export function lately(k, { weekly: w }) {
-  const x = w?.[k]; if (!x) return ''; const few = x.n * 2 <= x.of;
-  return `${day(x.week)} 주에는 AI ${x.of}곳 가운데 ${x.n ? `<b>${x.n}곳</b>${few ? '만' : '이'} ${TELLS[k][0]}` : `<b>한 곳도</b> ${TELLS[k][1]}`}.${x.was ? ` 한 주 전에${x.was.n === x.n ? '도' : '는'} ${x.was.n ? `${x.was.n}곳이었습니다` : '한 곳도 없었습니다'}.` : ''}`;
-}
-const again = (motion, facts, root) => `<div id="past" class="past"><h2>다시 오면 달라지는 것</h2><div class="turns">
-${Object.keys(MOTIONS).map((k) => { const l = facts.news?.[k] ?? [], q = facts.by[k]?.slug; return `<p class="news" data-for="${k}"${k === motion ? '' : ' hidden'}><em>매주</em><span>${lately(k, facts)}<span class="newer"> ${l.length ? `처음 나온 ${MOTIONS[k].thing} 이름은 ${l.slice(0, 3).map((x) => `<a href="${root}e/${enc(x.slug)}/">${h(x.name)}</a>`).join(', ')}${l.length > 3 ? ` 밖에 ${l.length - 3}개` : ''}입니다.` : '새로 나온 이름은 없었습니다.'}</span>${q ? ` ${link(`${GR}/q/${enc(q)}`, 'GenRank.com에서 이 답 보기')}` : ''}</span></p>`; }).join('')}
+// 다시 올 까닭 셋: 날마다 줄어드는 반품 날짜, 재 둔 우리 집 값, 매주 AI 답에 새로 나온 이름
+const newer = (k, on, facts, root) => {
+  const l = facts.news?.[k] ?? [], { thing } = MOTIONS[k], q = facts.by[k]?.slug, some = l.slice(0, 3).map((x) => `<a href="${root}e/${enc(x.slug)}/">${h(x.name)}</a>`).join(', ');
+  return `<p class="news" data-for="${k}"${on ? '' : ' hidden'}><em>매주</em><span>${day(facts.dates.at(-1))} 주 AI 답에 처음 나온 ${thing} ${l.length ? `${some}${l.length > 3 ? ` 밖에 ${l.length - 3}개` : ''}` : '이름은 없습니다'}. ${q ? link(`${GR}/q/${enc(q)}`, 'GenRank.com에서 이 답 보기') : ''}</span></p>`;
+};
+const again = (motion, facts, root) => `<div id="past" class="past"><h2>다시 올 때마다 달라집니다</h2><div class="turns">
 <p><em>날마다</em><span>받는 날을 적어 두면 반품할 수 있는 날이 며칠 남았는지 맨 위에 나옵니다.</span><button class="plain" type="button" data-cal>받는 날 적어 두기</button></p>
-<div id="mine"><p><em>재고 나면</em><span>우리 집 값이 여기에 남습니다. 아랫집 답장이 오면 몇 번 들렸는지도 여기에 나옵니다.</span></p></div></div></div>`;
+<div id="mine"><p><em>재고 나면</em><span>우리 집 값이 여기에 남아 매트를 깐 뒤와 견줍니다. 아랫집이 몇 번 들었는지도 남습니다.</span></p></div>
+<div id="news">${newer(motion, true, facts, root)}</div></div></div>`;
 
-// 두 층을 자른 첫 화면. 위층에서 고르고, 바닥에서 재고, 아래층에서 결과를 읽는다
-export const house = ({ motion, facts, root, h1, own, sub = '아파트에서 홈트 기구 사기 전, 아래층 침대에서 먼저 들어 보고 우리 집 바닥을 재 보세요' }) => `<section class="house" id="house" data-motion="${motion}" data-state="idle" data-act="still"><p id="due" class="due" hidden></p>
-<div class="up"><div class="wall"><h1${h1.replace(/<br>/g, '').length > 28 ? ' class="long"' : ''}>${h1}</h1><p class="sub">${sub}</p>
-<fieldset class="pick"><legend>사려는 기구</legend>${Object.entries(MOTIONS).map(([k, m]) => `<label><input type="radio" name="m" value="${k}"${k === motion ? ' checked' : ''}><span>${m.gear}</span></label>`).join('')}</fieldset>
-<div id="poster" class="poster" hidden><div id="qr"></div><p>폰으로 찍으면<br>바로 잴 수 있습니다</p><a href="${root}listen/">이 컴퓨터는 아랫집 폰으로 쓰기</a></div></div>
+// 두 층을 자른 첫 화면. 제목 바로 밑이 누를 단추다. 위층에서 고르고, 바닥에서 재고, 아래층에서 결과를 읽는다
+export const house = ({ motion, facts, root, h1, own }) => `<section class="house${own && !own.includes('class="pair"') ? ' wordy' : ''}" id="house" data-motion="${motion}" data-state="idle" data-act="still" data-told><p id="due" class="due" hidden></p>
+<div class="up"><div class="wall"><h1${h1.replace(/<br>/g, '').length > 28 ? ' class="long"' : ''}>${h1}</h1>
+<button id="lie" class="go" type="button">아랫집에 누워 들어 보기</button><p id="tip" class="tip">누르면 폰이 아랫집 천장이 됩니다. 소리를 켜세요.</p>
+<fieldset class="pick"><legend>사려는 기구</legend>${Object.entries(MOTIONS).map(([k, m]) => `<label><input type="radio" name="m" value="${k}"${k === motion ? ' checked' : ''}><span>${m.gear}</span></label>`).join('')}</fieldset></div>
 <p id="live" class="live" aria-live="polite"></p><div class="room">${room.replace('id="tag" x="345" y="142" text-anchor="middle" class="t2">?', `id="tag" x="345" y="142" text-anchor="middle" class="t2">${tagText(motion, facts)}`)}<a id="tagl" class="tagl" href="${h(tagUrl(motion, facts))}" rel="noopener" aria-label="${h(tagSay(motion, facts))}"></a><button id="cal" class="cal" type="button" aria-haspopup="dialog" aria-label="물건 받는 날 적어 두기. 반품 마지막 날까지 남은 날을 날마다 보여 줍니다">${sheet}</button></div></div>
-<div class="slab">${trace}<div class="deck"><button id="lie" class="go" type="button">아랫집에 누워 들어 보기</button><button id="go" class="go two" type="button">폰을 바닥에 놓고 우리 집 재기</button><button id="try" class="go two" type="button" hidden>스페이스바로 연습해 보기</button><button id="stop" class="stop" type="button" hidden>그만두기</button><p id="note" class="note">누르면 폰이 아랫집 천장이 됩니다. 소리를 켜 주세요.</p><button id="outside" class="plain" type="button" hidden>크롬이나 사파리에서 열기</button></div></div>
-<div class="down"><div class="talk">
-<div id="claims">${claims(motion, facts, root, own)}</div>
+<div class="slab">${trace}<div id="deck" class="deck"><button id="go" class="go two" type="button">폰을 바닥에 놓고 우리 집 재기</button><button id="try" class="go two" type="button" hidden>스페이스바로 연습해 보기</button><button id="stop" class="stop" type="button" hidden>그만두기</button><p id="note" class="note">1분이면 됩니다. 녹음하지 않습니다.</p><button id="outside" class="plain" type="button" hidden>크롬이나 사파리에서 열기</button>
+<div id="poster" class="poster" hidden><div id="qr"></div><p>폰으로 찍으면<br>바로 잴 수 있습니다</p><a href="${root}listen/">이 컴퓨터는 아랫집 폰으로 쓰기</a></div></div></div>
+<div class="down">${neighbour}<div class="talk">
+<div id="claims">${told(motion, true, facts, root, own)}</div>
 <div id="reply" hidden><p class="pair"><span id="r-up" class="spec"><small>우리 집, 내 걸음의</small><b></b><i>배</i></span><span id="r-down" class="ai"><small>아랫집 폰에, 1분 동안</small><b></b><i>번 들림</i></span></p><p id="r-say" class="tell"></p></div>
 <p id="count" class="count" hidden><span><b>0</b>번째 쿵</span><span id="lower" class="lower" hidden>아랫집 폰<i>0</i>번 들음</span></p>
 <div id="out" class="out" hidden><p id="big" class="big"></p><p id="say" class="say"></p><p id="half" class="half"></p><p id="said" class="saidby"></p></div>
 <div id="pairs" class="pairs" hidden><p id="p-say" class="tell met"></p><figure class="fall"></figure><p id="p-more" class="tell"></p></div>
-</div>${neighbour}${again(motion, facts, root)}</section>
+</div>${again(motion, facts, root)}</div></section>
 <div id="duo" class="duo" role="status" hidden><p id="duo-say"></p><button id="duo-go" type="button" hidden>지금 재기</button><button id="duo-off" class="plain" type="button">그만 잇기</button></div>
-<section id="after" class="after" hidden><h2>이제 할 일</h2><p id="next" class="next"></p>
+<div id="then"></div>
+<noscript><p class="notice" data-level="warn">자바스크립트가 꺼져 있어 듣기와 재기가 되지 않습니다. AI가 적은 소음은 아래에서 읽을 수 있습니다.</p></noscript>`;
+
+// 재고 나서 아래층 밑에 펼쳐지는 종이
+const done = `<section id="after" class="after" hidden><h2>이제 할 일</h2><p id="next" class="next"></p>
 <div class="acts"><button id="mat" type="button">매트 깔고 다시 재기</button><button id="memo" type="button">아랫집 폰과 같이 재기</button><button id="keep" type="button">기록지 그림으로 보내기</button><button id="ics" type="button">밤 10시 멈춤 알림</button><button id="again" class="plain" type="button">처음부터 다시 재기</button></div>
 <div id="slip" class="slip" hidden><label for="words">아랫집에 보낼 쪽지. 고쳐 써도 됩니다</label><textarea id="words" rows="8"></textarea><p>아랫집이 쪽지에 적힌 주소를 열면 이 화면 아래에 알려 드립니다. 그때 다시 재면 두 폰이 적은 시각을 맞춰, 우리 집이 낸 쿵이 아래층에 몇 번 들렸는지 나옵니다.</p><button id="send" type="button">쪽지 보내기</button></div>
-<div id="fit" class="fit"></div><h2>오늘 잰 기록지</h2><div id="paper" class="paper"></div><p id="facts" class="facts"></p></section>
-<noscript><p class="notice" data-level="warn">자바스크립트가 꺼져 있어 바닥 재기와 이름 찾기가 되지 않습니다. AI가 적은 소음은 아래에서 읽을 수 있습니다.</p></noscript>`;
+<div id="fit" class="fit"></div><h2>오늘 잰 기록지</h2><div id="paper" class="paper"></div><p id="facts" class="facts"></p></section>`;
+// 처음 여는 사람에게 필요한 것만 본문에 두고, 기구를 바꾸거나 다 잰 뒤에 볼 것은 맨 끝에 접어 둔다. 켜질 때 site/app.mjs 가 제자리(data-to)에 놓는다
+export const later = ({ motion, facts, root, more = '' }) => `<template id="later"><div data-to="claims">${rest(motion).map((k) => told(k, false, facts, root)).join('')}</div><div data-to="news">${rest(motion).map((k) => newer(k, false, facts, root)).join('')}</div><div data-to="facts-heard">${rest(motion).map((k) => `<div class="fact" data-heard="${k}" hidden>${heard(k, facts)}</div>`).join('')}</div><div data-to="then">${done}</div>${more}</template>`;
 
 // 아랫집 천장. 첫 단추를 누르면 화면을 다 덮고, 다 듣고 나면 AI 답이 이 소리를 얼마나 말했는지 센 값이 나온다
 const CADENCE = 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7607923';
-function heard(k, { by, quiet: q, dates, fade: f }) {
+function heard(k, { by, quiet: q, dates }) {
   const n = by[k], s = session(k); if (!n) return '';
-  const say = k === 'run' ? two('소음을 말한 AI 답', n.noise, '개', '이 소리도 알린 답', n.step, '개') + `<p class="tell"><strong>${n.noise - n.step}개에는 방금 들은 소리가 빠져 있었습니다.</strong> ${f?.lost ? `알려 준 AI도 한 주 뒤엔 ${share(f)} 그 말을 뺐습니다. ` : ''}${s.text} 천장이 ${count(s.n)}번 울립니다.</p>`
+  const say = k === 'run' ? two('소음을 말한 AI 답', n.noise, '개', '이 소리도 알린 답', n.step, '개') + `<p class="tell"><strong>${n.noise - n.step}개에는 방금 들은 소리가 빠져 있었습니다.</strong> ${s.text} 천장이 ${count(s.n)}번 울립니다.</p>`
     : k === 'pedal' && q?.source ? two('조용하다는 AI 답', q.n, '개', '그 답들이 단 출처', q.shared === q.n ? 1 : q.shared, q.shared === q.n ? '편' : '개가 같음') + `<p class="tell"><strong>자전거는 웅 하는 떨림만 전해집니다.</strong> 발이 바닥을 치지 않아 러닝머신보다 작습니다. 그래도 ${range(q.lo, q.hi)}라는 숫자는 ${q.shared === q.n ? '모두' : `${q.shared}개가`} 같은 글에서 왔습니다.</p>`
     : k === 'drop' ? two('덤벨 답', n.n, '개', '내려놓는 소리를 잰 답', n.told, '개') + `<p class="tell"><strong>${n.told ? `내려놓는 소리를 숫자로 적은 답은 ${n.told}개입니다.` : '몇 dB인지 적은 답은 하나도 없었습니다.'}</strong> ${s.text} ${s.n}번 내려놓습니다.</p>`
     : two('답', n.n, '개', '뛰어도 되는지 말한 답', n.leap, '개') + `<p class="tell"><strong>${n.leap ? `매트 위에서 뛰면 어떤지 말한 답은 ${n.leap}개입니다.` : '매트 위에서 뛰면 어떤지 말한 답은 없었습니다.'}</strong> ${s.text} 천장이 ${count(s.n)}번 울립니다.</p>`;
@@ -128,8 +128,8 @@ export const overhead = ({ motion, facts, mine }) => { const x = facts.words[mot
 <div class="roof"><p id="ceil-at">밤 11시, 아랫집 침대</p><button id="ceil-off" type="button">일어나기</button></div>
 <div class="words"><div id="ceil-ready"><p class="lie">폰을 들고 누우세요.<br>이 화면이 아랫집 천장입니다.</p><button id="ceil-on" class="go" type="button">소리 켜고 듣기</button></div>
 <div id="ceil-said" hidden><p class="model"><a id="ceil-who" href="${h(w.url)}" target="_blank" rel="noopener">${h(w.who)}</a><span id="ceil-n" class="tally"></span></p><blockquote id="ceil-q">${mark(w.text)}</blockquote></div>
-<div id="ceil-end" hidden><div id="ceil-own" hidden></div>${Object.keys(MOTIONS).map((k) => `<div class="fact" data-heard="${k}"${k === motion ? '' : ' hidden'}>${heard(k, facts)}</div>`).join('')}
-<button id="ceil-go" class="go" type="button">우리 집 바닥은 얼마나 울릴까</button><div class="hears"><button id="ceil-more" type="button">다시 듣기</button>${Object.entries(MOTIONS).map(([k, m]) => `<button type="button" data-hear="${k}">${m.gear}</button>`).join('')}<button id="ceil-send" type="button">친구에게 들려주기</button></div><p class="small">어느 제품을 녹음한 소리가 아니라 계산해 만든 소리입니다. 크기는 폰 음량에 따라 다릅니다.</p></div></div></dialog>`; };
+<div id="ceil-end" hidden><div id="ceil-own" hidden></div><div id="facts-heard"><div class="fact" data-heard="${motion}">${heard(motion, facts)}</div></div>
+<button id="ceil-go" class="go" type="button">우리 집 바닥은 얼마나 울릴까</button><div class="hears"><button id="ceil-more" type="button">다시 듣기</button>${Object.entries(MOTIONS).map(([k, m]) => `<button type="button" data-hear="${k}">${m.gear}</button>`).join('')}<button id="ceil-send" type="button">친구에게 들려주기</button></div><p class="small">쿵은 녹음이 아니라 계산해 만든 소리이고, 읽는 목소리도 기계가 만들었습니다. 크기는 폰 음량에 따라 다릅니다.</p></div></div></dialog>`; };
 
 // 받는 날을 적는 종이. 벽의 일력을 누르면 나온다
 export const planner = () => `<dialog id="plan" class="plan" aria-labelledby="plan-h"><h2 id="plan-h">물건 받는 날을 적어 두세요</h2><p>온라인으로 산 물건은 받은 날부터 ${LAW.days}일 안에 반품할 수 있습니다. 그동안 다시 재 보도록 첫 화면에 남은 날을 보여 줍니다.</p><label for="when">받는 날</label><input id="when" type="date"><p id="plan-say" class="tell" role="status"></p>
@@ -170,14 +170,14 @@ export function steps({ rows, weeks, gone }) {
 export function board({ cmp, quiet: q, by, total, told, weeks, dates, checked, dots, fade: f, cat }, root, full = false) {
   const [first] = cmp.off, H = full ? 'h2' : 'h3', shelf = checked.shelf.values, low = shelf.filter((v) => v < 20), rest = shelf.filter((v) => v >= 20), noted = cmp.off.find((o) => o.note);
   const stamp = `<span class="stamp">${day(checked.on)}<br>확인</span>`, piled = `${link(`${GR}/c/${cat}`, 'GenRank.com에 쌓인')} ${weeks}주 치(${span(dates)}) 홈트 기구 답 ${total}개를 겹쳐 봤습니다.`;
-  const same = q?.source && `${q.shared === q.n ? `조용하다는 답 ${q.n}개가 모두` : `조용하다는 답 ${q.n}개 중 ${q.shared}개가`}`, read = q?.source && checked.read[q.source.url];
-  const found = q?.source && `실내 자전거를 ${range(q.lo, q.hi)}라고 적은 답은 ${q.n}개입니다. AI ${q.models.length}종이 ${q.weeks.length}주에 걸쳐 따로 적었는데, 출처를 모아 보니 ${q.shared === q.n ? '하나도 빠짐없이' : `${q.shared}개가`} ${link(q.source.url, '블로그 글 한 편')}을 달고 있었습니다. 그 글을 달지 않은 답 ${q.without.n}개에는 이런 숫자가 ${q.without.told ? `${q.without.told}번 나왔습니다` : '한 번도 없었습니다'}.`;
+  const same = q?.source && `${q.shared === q.n ? `조용하다는 답 ${q.n}개가 모두` : `조용하다는 답 ${q.n}개 중 ${q.shared}개가`}`, read = q?.source && checked.read[q.source.url], called = (q?.source && checked.called?.[q.source.url]) || '글 한 편';
+  const found = q?.source && `실내 자전거를 ${range(q.lo, q.hi)}라고 적은 답은 ${q.n}개입니다. ${q.lo <= FOREST ? `${link(KNOWN.url, '서울시 안내')}로 숲속이 ${FOREST}dB이니 숲속만큼 조용하다는 말입니다. ` : ''}${q.shared === q.n ? '하나도 빠짐없이' : `${q.shared}개가`} ${link(q.source.url, '이 글')}을 출처로 달았고, 그 글을 달지 않은 답 ${q.without.n}개에는 이런 숫자가 ${q.without.told ? `${q.without.told}번 나왔습니다` : '한 번도 없었습니다'}.`;
   const post = q?.source && `<article class="sheet wide${full ? '' : ' pic'}"><div>${full ? `<${H}>${same} 같은 글을 가리켰습니다</${H}><p>${found}</p>${read ? `<p class="small">${h(read)}</p>` : ''}` : `<${H}>그 글에는 어떻게 쟀는지가 없습니다</${H}>${read ? `<p>${h(read)}</p>` : ''}${first?.motion === q.motion ? `<p class="small">답 ${first.n}개가 ${first.said}dB라고 적은 ${h(josa(first.name, '은', '는'))} ${link(first.url, '다나와')}에 ${first.listed}dB로 올라와 있습니다.</p>` : ''}`}<p class="src">${from(q.slug, by[q.motion]?.weeks ?? dates)}</p>${stamp}</div>${threads(q)}</article>`;
   const then = f?.gone && f.said.find((x) => x.week === f.gone.from && x.next && !x.next.told);
-  const foot = f && by.run && `<article class="sheet"><${H}>${f.gone ? `${f.gone.n}곳이 알린 발소리, 한 주 뒤에는 한 곳도 말하지 않았습니다` : `발소리를 알린 답은 ${by.run.n}개 중 ${by.run.step}개였습니다`}</${H}>${steps(f)}<p class="marks"><span class="k7">발소리를 알린 답</span> <span class="k8">말하지 않은 답</span> 한 줄이 같은 AI입니다. 빈칸은 묻지 않은 주입니다.</p>
+  const foot = f && by.run && `<article class="sheet"><${H}>${f.lost ? `발소리를 알려 준 AI도 한 주 뒤엔 ${share(f)} 그 말을 뺐습니다` : `발소리를 알린 답은 ${by.run.n}개 중 ${by.run.step}개였습니다`}</${H}>${steps(f)}<p class="marks"><span class="k7">발소리를 알린 답</span> <span class="k8">말하지 않은 답</span> 한 줄이 같은 AI입니다. 빈칸은 묻지 않은 주입니다.</p>
 ${then ? `<dl class="then"><dt>${day(then.week)} 주</dt><dd>${quote(then.text)}</dd><dt>한 주 뒤, 같은 AI</dt><dd>${quote(then.next.text)}</dd></dl>` : ''}<p>모터가 조용해도 발이 바닥을 치는 소리는 따로입니다. 이 말을 해 준 답은 러닝머신 답 ${by.run.n}개 가운데 ${by.run.step}개였습니다. ${f.lost ? `같은 AI에 한 주 뒤 다시 물으면 ${f.asked}번 가운데 ${f.lost}번은 빠졌고${f.always ? '' : `, ${f.weeks.length}주 내내 알린 AI는 없었습니다`}. 언제 물었느냐에 따라 듣기도, 못 듣기도 하는 말입니다.` : ''}</p><p class="src">${from(f.slug, f.weeks.map((w) => w.week))}. <a href="${root}noise/#feet">알린 문장 ${f.n}개와 한 주 뒤 보기</a></p></article>`;
   const spot = noted && `<article class="sheet"><${H}>숫자마다 잰 자리가 다릅니다</${H}>${floors(noted)}<p>${h(noted.name)}의 ${noted.said}dB는 ${link(noted.from, 'AI가 인용한 글')}에서 아래층에 전해진 소리였고, ${link(noted.url, '다나와')}의 ${noted.listed}dB는 기계 소리입니다. 답에서는 어디서 쟀는지가 빠졌습니다.</p><p class="src">${from(noted.qslug, noted.rows.map((r) => r.week))}</p></article>`;
-  const head = !full && same ? `자전거가 조용하다는 답 ${q.n}개,<br>${q.shared === q.n ? '모두' : `${q.shared}개가`} 같은 글을 가리켰습니다` : first ? `AI 답 ${first.n}개가 ${first.said}dB라고 적은 자전거,<br>다나와에는 ${first.listed}dB입니다` : 'AI가 적은 소음 숫자, 어디서 왔을까';
+  const head = !full && same ? `AI ${q.models.length}곳이 ${q.weeks.length}주에 걸쳐 적은 자전거 소음 ${range(q.lo, q.hi)},<br>출처는 ${q.shared === q.n ? '모두' : `${q.n}번 가운데 ${q.shared}번이`} ${called}이었습니다` : first ? `AI 답 ${first.n}개가 ${first.said}dB라고 적은 자전거,<br>다나와에는 ${first.listed}dB입니다` : 'AI가 적은 소음 숫자, 어디서 왔을까';
   return `<section class="board" id="why"><div class="in"><${full ? 'p' : 'h2'} class="head">${head}</${full ? 'p' : 'h2'}>
 ${full ? `<p class="lead">${piled} 소음을 숫자로 적은 답은 ${told}개뿐이었습니다.${cmp.off.length ? ` 그 제품들을 다나와 사양과 맞춰 보니 ${cmp.n}개 가운데 ${cmp.off.length}개가 ${Math.floor(cmp.gaps[0])}~${Math.ceil(cmp.gaps[1])}dB 달랐습니다. 나머지 ${cmp.same.length}개는 같았습니다.` : ''}</p>
 ${ruler({ cmp, dots, checked }, root)}<p class="lead after-ruler">다나와에서 소음을 적은 실내 자전거 ${shelf.length}개 가운데 20dB 아래는 ${low.length}개였고 모두 멜킨스포츠 제품이었습니다. 나머지 ${rest.length}개는 ${Math.min(...rest)}~${Math.max(...rest)}dB입니다. 어떻게 쟀는지 적힌 곳은 없었습니다.</p>` : `<p class="lead">${piled} ${found || `소음을 숫자로 적은 답은 ${told}개뿐이었습니다.`}</p>`}
@@ -205,3 +205,5 @@ export const limits = `<section class="limits"><div class="in"><h2>쿵이 재는
 <p>아랫집과 맞춘 횟수는 아랫집 폰이 들은 횟수입니다. 폰을 어디에 두었는지에 따라 달라지고, 사람 귀에 얼마나 거슬리는지는 알려 주지 않습니다. 두 폰 사이를 지나가는 것은 지금 하는 일과 쿵 소리가 난 시각뿐이고 어디에도 저장하지 않습니다.</p>
 <p>서울시는 밤 10시부터 아침 6시까지 헬스기구 같은 운동기구를 쓰는 것을 ${link(KNOWN.url, '하지 말아야 할 일')}로 안내합니다. 법에서 정한 층간소음 기준은 뛰거나 걷는 소리일 때 1분 평균 낮 39dB, 밤 34dB이고 아래층에서 소음계로 잽니다(${link('https://www.easylaw.go.kr/CSA/template/hwp/csm/1890/2-1-1-5/parsed/content.view.html', '생활법령정보')}).</p>
 <p>이름은 AI가 답에 적은 것이고 품질이나 판매 순위가 아닙니다. 협찬과 광고는 없습니다.</p></div></section>`;
+// 자료를 못 받은 날에도 무엇이 보이는지. 줄마다 [언제, 미리 보기 주소, 그때 나오는 말]
+export const silence = (rows) => `<section class="limits says"><div class="in"><h2>자료를 못 받은 날에는</h2><p>까닭을 화면에 적고 저장해 둔 답을 보여 줍니다. 듣기와 재기는 그대로 됩니다.</p><ul>${rows.map(([when, url, say]) => `<li><a href="${h(url)}">${when}</a> “${h(say)}”</li>`).join('')}</ul></div></section>`;

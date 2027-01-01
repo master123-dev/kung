@@ -17,7 +17,7 @@ export async function serve(dist = resolve(import.meta.dirname, '../dist')) {
 }
 
 // 페이지 안에서 먼저 돈다: 말하는 소리는 건너뛰고, 마이크 대신 만든 소리를 준다. window.thump(크기)를 부르면 쿵이 한 번 난다
-export function fakeMic(cfg) {
+export function mockMic(cfg) {
   Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { cancel() {}, speak(u) { setTimeout(() => u.onend?.({}), 20); } } });
   let seed = cfg.seed, ac, dest; const rnd = window.rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   navigator.mediaDevices.getUserMedia = async () => {

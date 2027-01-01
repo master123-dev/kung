@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rooms } from './fake-room.mjs';
+import { rooms } from './mock-room.mjs';
 
 const HOME = 'https://home.test', kinds = (p) => p.heard().map((m) => m.t);
 

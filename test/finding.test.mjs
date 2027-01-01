@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { quiet, compare, byMotion, names, fade, weekly } from '../src/finding.mjs';
+import { quiet, compare, byMotion, names, fade } from '../src/finding.mjs';
 
 const a = (model, db, cites, more = {}) => ({ model, db, cites, noise: null, floor: false, step: null, ...more });
 const week = (start, answers, items = [{ slug: 'x', name: '가나 A1', by: ['가'] }]) => ({ week_start: start, questions: [{ slug: 'bike', text: '자전거', motion: 'pedal', asked: answers.length, answers, items }], sources: { m1: { url: 'https://a.kr/1', title: '글' } } });
@@ -36,7 +36,4 @@ test('발소리를 알린 AI에게 한 주 뒤 다시 물었을 때 그 말이 �
 test('빠진 주가 있으면 건너뛰어 견주지 않고, 묻는 곳이 달라졌으면 사라졌다고 하지 않는다', () => {
   const skip = fade([run('2026-12-06', [['가', '뛰면 울립니다'], ['나', '뛰면 울립니다']]), run('2026-12-20', [['가', null], ['나', null]])]); assert.deepEqual([skip.asked, skip.lost, skip.gone], [0, 0, null]);
   const other = fade([run('2026-12-06', [['가', '뛰면 울립니다'], ['나', '뛰면 울립니다']]), run('2026-12-13', [['가', null], ['다', null]])]); assert.deepEqual([other.asked, other.lost, other.gone], [1, 1, null]); assert.equal(fade(weeks), null);
-});
-test('이번 주와 한 주 전을 견준다', () => {
-  assert.deepEqual(weekly(weeks).pedal, { week: '2026-12-13', slug: 'bike', n: 1, of: 2, was: { n: 1, of: 2 } }); assert.equal(weekly(weeks).run, null);
 });

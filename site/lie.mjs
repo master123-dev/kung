@@ -10,7 +10,7 @@ const AT = { bed: '밤 11시, 아랫집 침대', up: '밤 11시, 아랫집이 �
 const SPOT = { l: [25, 47], r: [75, 47], b: [50, 46], d: [50, 47], w: [50, 50] }; // '쿵' 글자가 찍히는 자리(%). 발과 전등 사이다
 
 export class Lie {
-  turn = 0; n = 0; woke = 0; audio = null; x = 0; y = 0; vx = 0; vy = 0;
+  turn = 0; n = 0; woke = 0; audio = null; bed = null; tapes = {}; x = 0; y = 0; vx = 0; vy = 0;
   constructor({ kit, root, measure, next, touch, send }) {
     Object.assign(this, { kit, root }); const box = (this.box = $('ceil')); this.kind = box.dataset.motion; this.mine = box.dataset.mine ? JSON.parse(box.dataset.mine) : null; this.home = this.kind;
     this.ask = touch ? $('ceil-go').textContent : '폰으로 우리 집 바닥 재기';
@@ -19,7 +19,7 @@ export class Lie {
     for (const b of box.querySelectorAll('[data-hear]')) b.addEventListener('click', () => this.play(b.dataset.hear));
     $('ceil-go').addEventListener('click', () => { this.hush(); box.close(); if (this.own && !this.own.play) next(); else measure(); });
     $('ceil-send').addEventListener('click', () => send($('ceil-send'), { text: `이 주소를 열고 누르면 네 폰이 우리 아랫집 천장이 돼. AI가 조용하다던 ${kit.motions[this.kind].gear} 소리야. ${new URL(`${root}#lie=${this.kind}`, location.href).href}` }));
-    addEventListener('resize', () => this.fit());
+    addEventListener('resize', () => this.fit()); setTimeout(() => this.warm(1), 2500);
     document.addEventListener('visibilitychange', () => { if (document.hidden && box.open && box.dataset.state === 'hear') box.close(); });
   }
   state(s) { this.box.dataset.state = s; $('ceil-ready').hidden = s !== 'ready'; $('ceil-said').hidden = s !== 'hear'; $('ceil-end').hidden = s !== 'end'; this.fit(); }
@@ -31,7 +31,7 @@ export class Lie {
   open() { if (!this.box.open) this.box.showModal(); }
   // 받은 주소로 열었을 때. 브라우저는 누르기 전에는 소리를 내지 못한다
   ready(kind) { this.own = null; this.pick(kind); this.state('ready'); this.open(); $('ceil-on').focus(); }
-  pick(kind) { this.kind = this.box.dataset.motion = kind; for (const b of this.box.querySelectorAll('[data-hear]')) b.setAttribute('aria-pressed', b.dataset.hear === kind); for (const d of this.box.querySelectorAll('[data-heard]')) d.hidden = d.dataset.heard !== kind; }
+  pick(kind) { this.kind = this.box.dataset.motion = kind; for (const b of this.box.querySelectorAll('[data-hear]')) b.setAttribute('aria-pressed', b.dataset.hear === kind); for (const d of this.box.querySelectorAll('[data-heard]')) d.hidden = d.dataset.heard !== kind; this.warm(); }
 
   // own 이 있으면 우리 집에서 잰 박자와 크기로, 없으면 그 기구를 쓰는 보통 사람의 박자로 울린다
   async play(kind, own = null) {
@@ -48,22 +48,32 @@ export class Lie {
     };
     requestAnimationFrame(loop); $('ceil-off').focus();
   }
-  // 소리는 0.35초 앞서 오디오 시계에 건다. 아이폰이 말하는 동안 소리를 끊으면 말을 멈추고 쿵을 살린다
+  // 소리는 0.35초 앞서 오디오 시계에 건다. 폰에 든 음성이 읽는 동안 아이폰이 소리를 끊으면 말을 멈추고 쿵을 살린다
   sound(cues, now) {
-    let bed, zero = null, k = 0; this.dumb = false;
+    let zero = null, k = 0; this.dumb = false; this.bed = null;
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* 없는 브라우저 */ }
-    try { this.audio = new (window.AudioContext ?? window.webkitAudioContext)(); this.audio.resume(); bed = room(this.audio); } catch { return () => {}; } // 소리를 못 내는 창에서는 그림만 움직인다
+    try { this.audio = new (window.AudioContext ?? window.webkitAudioContext)(); this.audio.resume(); this.bed = room(this.audio); } catch { return () => {}; } // 소리를 못 내는 창에서는 그림만 움직인다
     return () => {
-      const a = this.audio, t = now(); if (!a) return;
+      const a = this.audio, bed = this.bed, t = now(); if (!a) return;
       if (a.state !== 'running') { if (a.state === 'interrupted' && !this.dumb) { this.dumb = true; speechSynthesis.cancel(); } a.resume().catch(() => {}); zero = null; return; }
       const start = a.currentTime - t / 1000; if (zero === null || Math.abs(start - zero) > 0.1) zero = start;
       for (; k < cues.length && cues[k].t < t + 350; k++) { const c = cues[k], at = Math.max(a.currentTime, zero + c.t / 1000); if (c.t < t - 80) continue; if (!c.loud) tick(a, bed, at); else if (c.weight) thud(a, bed, at, c.loud, c.weight); else hum(a, bed, at, c.loud, 0.62); }
     };
   }
-  // AI가 적은 말을 한 문장씩 띄우고 읽는다. 읽는 목소리는 폰에 든 한국어 음성이다
+  // 미리 읽어 둔 목소리(voice/make.py)를 받아 둔다
+  tape(v) { return (this.tapes[v] ??= fetch(this.root + v).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((d) => new Promise((ok, no) => { new (window.OfflineAudioContext ?? window.webkitOfflineAudioContext)(1, 1, 44100).decodeAudioData(d, ok, no); })).catch(() => { delete this.tapes[v]; return null; })); }
+  warm(n = 3) { for (const w of (this.kit.words[this.kind] ?? []).slice(0, n)) if (w.v) this.tape(w.v); }
+  // 읽어 둔 목소리는 쿵과 같은 소리 통로로 튼다. 그래야 아이폰이 말하는 동안 쿵을 끊지 않는다. 없거나 늦으면 폰에 든 한국어 음성이 읽는다
+  async say({ text, v }) {
+    const turn = this.turn, b = v && !this.dumb ? await Promise.race([this.tape(v), wait(1500)]) : null, a = this.audio;
+    if (b && a && a.state !== 'running') await Promise.race([a.resume().catch(() => {}), wait(800)]); if (this.turn !== turn) return;
+    if (!b || !this.bed || a?.state !== 'running') return this.dumb ? wait(1200 + text.length * 90) : speak(text);
+    const s = a.createBufferSource(); s.buffer = b; s.connect(this.bed.dry); s.start(); await wait(b.duration * 1000 + 300);
+  }
+  // AI가 적은 말을 한 문장씩 띄우고 읽는다
   async read(kind, more) {
     const list = [...(this.mine && kind === this.home ? [this.mine] : []), ...(this.kit.words[kind] ?? [])]; if (!list.length) list.push({ text: this.kit.said[kind], who: 'GenRank.com에 쌓인 답', url: this.kit.tagged[kind].url });
-    for (const w of list) { const [a, b, c] = calm(w.text), m = Object.assign(document.createElement('mark'), { textContent: b }); this.who(w.who, w.url); $('ceil-q').replaceChildren(a, m, c); await Promise.all([this.dumb ? wait(1200 + w.text.length * 90) : speak(w.text), wait(3200)]); if (!more()) return; }
+    for (const w of list) { const [a, b, c] = calm(w.text), m = Object.assign(document.createElement('mark'), { textContent: b }); this.who(w.who, w.url); $('ceil-q').replaceChildren(a, m, c); await Promise.all([this.say(w), wait(3200)]); if (!more()) return; }
   }
   // 누가 언제 적은 말인지. 누르면 GenRank.com 의 그 답으로 간다
   who(text, url) { const a = $('ceil-who'); a.textContent = text; if (url) a.href = url; else a.removeAttribute('href'); }

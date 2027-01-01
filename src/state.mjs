@@ -7,13 +7,16 @@ const HOUR = 3600000;
 // 1. API 오류, 이틀 넘게 확인 못 함, 답이 빈 주, 새 주를 재는 중. src/fetch.mjs 가 적어 둔 결과를 사람 말로 바꾼다
 export function describe(s, now = Date.now()) {
   const kept = `${weekName(s.week)} 답 ${s.answers}개를 보여 줍니다.`;
-  if (s.state === 'error') return { level: 'warn', text: `오늘 GenRank.com에서 새 답을 받지 못했습니다${s.code ? `(${s.code})` : ''}. 저장해 둔 ${kept} 바닥 재기는 그대로 됩니다.` };
+  if (s.state === 'error') return { level: 'warn', text: `오늘 GenRank.com에서 새 답을 받지 못했습니다${s.code ? `(${s.code})` : ''}. 저장해 둔 ${kept} 듣기와 재기는 그대로 됩니다.` };
   if (now - Date.parse(s.checked_at) > 50 * HOUR) return { level: 'warn', text: `이틀 넘게 새 답을 확인하지 못했습니다. 저장해 둔 ${kept}` };
   if (s.state === 'empty') return { level: 'warn', text: `${weekName(s.empty_week)}는 답이 비어 있었습니다. 대신 ${kept}` };
   if (s.state === 'measuring') return { level: 'info', text: `GenRank.com이 ${weekName(s.next_week)}를 재는 중입니다. 끝나면 하루 안에 바뀝니다. 지금은 ${kept}` };
   const gone = s.asked - s.answers;
   return { level: 'ok', text: `${kept} ${gone ? `${s.asked}개 가운데 ${gone}개는 비어 있어 뺐습니다.` : '빠진 답은 없습니다.'} 매일 아침 새 답이 있는지 봅니다.` };
 }
+
+// 인터넷이 끊겼거나, 새 답이 있는지 묻지 못했을 때
+export const CUT = { offline: '인터넷이 끊겨 있습니다. 듣기와 재기는 그대로 되고, 이름 찾기는 연결되면 됩니다.', lost: '새 답이 있는지 확인하지 못했습니다. 저장해 둔 답을 보여 줍니다. 듣기와 재기는 그대로 됩니다.' };
 
 // 2. 이름을 찾는 동안. 2.5초가 지나면 느리다고 알리고, 끝내 안 오면 까닭과 단추를, 찾는 이름이 없으면 그다음 할 일을 보여 준다
 export const WAIT = { loading: '이름을 불러오는 중입니다.', slow: '인터넷이 느려 아직 불러오는 중입니다. 조금만 기다려 주세요.' };
@@ -49,6 +52,6 @@ if (typeof document !== 'undefined') {
   const box = document.getElementById('notice'), line = document.getElementById('fresh'), root = document.body.dataset.root;
   const show = ({ level, text }) => { line.textContent = text; box.hidden = level === 'ok'; box.dataset.level = level; box.textContent = text; };
   const look = () => load(`${root}status.json`).then((s) => { const p = PREVIEW[preview]?.(s), d = describe({ ...s, ...p }); show(p ? { ...d, text: `[확인용 화면] ${d.text}` } : d); })
-    .catch((e) => show({ level: 'warn', text: e.why === 'offline' ? '인터넷이 끊겨 있습니다. 바닥 재기는 그대로 되고, 이름 찾기는 연결되면 됩니다.' : '새 답이 있는지 확인하지 못했습니다. 저장해 둔 답을 보여 줍니다. 바닥 재기는 그대로 됩니다.' }));
+    .catch((e) => show({ level: 'warn', text: e.why === 'offline' ? CUT.offline : CUT.lost }));
   look(); addEventListener('online', look); addEventListener('offline', look);
 }
