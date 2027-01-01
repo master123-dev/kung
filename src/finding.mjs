@@ -12,18 +12,43 @@ export function flat(weeks) {
 const count = (list, by) => { const m = new Map(); for (const x of list) m.set(by(x), (m.get(by(x)) ?? 0) + 1); return [...m].sort((a, b) => b[1] - a[1]); };
 
 // 침실(20dB)보다 작은 숫자를 적은 답들과, 그 답들이 함께 단 출처
+// 같은 글을 여러 번 인용해도 한 답에서 한 번만 센다.
+// 출처의 중복을 보는 민감도 분석이다. 문장의 원출처를 추정하지 않는다.
+export function leaveOneOut(answers, sources) {
+  const rows = answers.map(a => ({
+    cites: new Set(a.cites),
+    model: a.model, week: a.week,
+    low: a.db.some(d => (d.hi ?? d.v) < BEDROOM),
+  }));
+  const hits = rows.filter(a => a.low);
+  const marks = count(rows.flatMap(a => [...a.cites]), x => x);
+  const choices = marks.map(([key, excluded]) => {
+    const left = hits.filter(a => !a.cites.has(key));
+    return {
+      key, excluded, remaining: rows.length - excluded, low: left.length,
+      models: new Set(left.map(a => a.model)).size, weeks: new Set(left.map(a => a.week)).size,
+      title: sources[key]?.title, url: sources[key]?.url,
+    };
+  });
+  return {
+    distinct: choices.length,
+    common: hits.length ? choices.filter(c => !c.low).length : 0,
+    choices: choices.filter(c => /^https?:\/\//i.test(c.url || '') && c.remaining).slice(0, 3),
+  };
+}
+
 export function quiet(weeks) {
   const all = flat(weeks), sources = Object.assign({}, ...weeks.map((w) => w.sources));
   const low = (a) => a.db.filter((d) => (d.hi ?? d.v) < BEDROOM);
   const told = all.filter((a) => low(a).length);
   if (!told.length) return null;
   const [slug] = count(told, (a) => a.slug)[0], same = all.filter((a) => a.slug === slug), hit = told.filter((a) => a.slug === slug);
-  const [mark, shared] = count(hit.flatMap((a) => a.cites), (c) => c)[0] ?? [null, 0];
+  const [mark, shared] = count(hit.flatMap((a) => [...new Set(a.cites)]), (c) => c)[0] ?? [null, 0];
   const nums = hit.flatMap((a) => low(a).flatMap((d) => [d.v, d.hi ?? d.v]));
   return {
     slug, question: hit[0].question, motion: hit[0].motion, n: hit.length, of: same.length, lo: Math.min(...nums), hi: Math.max(...nums),
     models: [...new Set(hit.map((a) => a.model))], weeks: [...new Set(hit.map((a) => a.week))],
-    source: mark && { mark, ...sources[mark] }, shared,
+    source: mark && { mark, ...sources[mark] }, shared, omit: leaveOneOut(same, sources),
     without: { n: same.filter((a) => !a.cites.includes(mark)).length, told: hit.filter((a) => !a.cites.includes(mark)).length },
     rows: hit.map((a) => ({ week: a.week, model: a.model, text: low(a).sort((x, y) => (y.item ? 1 : 0) - (x.item ? 1 : 0) || x.v - y.v)[0].text, nums: [...new Set(low(a).map((d) => (d.hi ? `${d.v}~${d.hi}` : `${d.v}`)))] })),
   };

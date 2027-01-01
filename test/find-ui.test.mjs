@@ -16,7 +16,7 @@ async function setup(preview = false) {
   const scope = {
     document: { body:{dataset:{root:'/'}}, getElementById:id => nodes[id], createElement:element },
     location: { search: preview ? '?state=slow' : '', hash:'#find' },
-    failed(node) { node.textContent = 'retry'; }, URLSearchParams, clearTimeout, setTimeout,
+    failed(node, e) { node.textContent = 'retry'; node.why = e.why; }, URLSearchParams, clearTimeout, setTimeout,
     WAIT:{loading:'loading',slow:'slow'}, weekName: (d) => d, load(url, late) { delay = late; return pending; },
   };
   vm.runInNewContext(source.replace(/^import .*$/m, ''), scope);
@@ -73,4 +73,29 @@ test('형식이 깨진 자료는 검색 캐시에 넣지 않고 다시 받도록
   await ui.find();
   assert.equal(ui.fs.textContent,'retry');
   assert.equal(ui.fr.children.length,0);
+});
+
+test('첫 응답을 기다리며 검색을 바꿔도 최신 검색의 첫 8개가 보인다', async () => {
+  const ui = await setup();
+  ui.q.value = 'AAA';
+  const first = ui.find();
+  ui.q.value = 'BBB';
+  const second = ui.find();
+  ui.finish(Array.from({ length: 12 }, (_,i) => ({ n:'BBB '+i, s:String(i), l:'2026-12-27' })));
+  await Promise.all([first, second]);
+  assert.equal(ui.fr.children.length, 8);
+  assert.equal(ui.fr.children[0].children[0].href, '/e/0/');
+  ui.fr.more.click();
+  assert.equal(ui.fr.children.length, 12);
+});
+
+test('빈 목록은 미등재라고 단정하지 않고 재시도를 제공한다', async () => {
+  const ui = await setup();
+  ui.q.value = 'ES370';
+  const result = ui.find();
+  ui.finish([]);
+  await result;
+  assert.equal(ui.fs.why, 'empty');
+  assert.equal(ui.fs.textContent, 'retry');
+  assert.equal(ui.fr.children.length, 0);
 });
