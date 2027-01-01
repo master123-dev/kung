@@ -37,3 +37,21 @@ test('빠진 주가 있으면 건너뛰어 견주지 않고, 묻는 곳이 달�
   const skip = fade([run('2026-12-06', [['가', '뛰면 울립니다'], ['나', '뛰면 울립니다']]), run('2026-12-20', [['가', null], ['나', null]])]); assert.deepEqual([skip.asked, skip.lost, skip.gone], [0, 0, null]);
   const other = fade([run('2026-12-06', [['가', '뛰면 울립니다'], ['나', '뛰면 울립니다']]), run('2026-12-13', [['가', null], ['다', null]])]); assert.deepEqual([other.asked, other.lost, other.gone], [1, 1, null]); assert.equal(fade(weeks), null);
 });
+
+test('한 글을 뺄 때 중복 인용, 겹친 모델, 상한 20dB를 구별한다', () => {
+  const sample = week('2026-12-06', [
+    a('가', [{ v: 8 }, { v: 12 }], ['m1','m1','m2']),
+    a('나', [{ v: 10 }], ['m1']),
+    a('가', [{ v: 8, hi: 20 }], ['m2']),
+    a('다', [], []),
+  ]);
+  sample.sources.m2 = { url: 'https://a.kr/2', title:'다른 글' };
+  const q = quiet([sample]);
+  assert.deepEqual([q.n, q.shared, q.omit.distinct, q.omit.common], [2,2,2,1]);
+  assert.deepEqual(q.omit.choices.map(c => [c.excluded, c.remaining, c.low, c.models, c.weeks]), [[2,2,0,0,0],[2,2,1,1,1]]);
+});
+
+test('비교할 그룹이 비면 0건으로 오인할 선택지를 만들지 않는다', () => {
+  const q = quiet([week('2026-12-06', [a('가', [{ v: 8 }], ['m1'])])]);
+  assert.deepEqual(q.omit.choices, []);
+});

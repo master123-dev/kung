@@ -63,6 +63,18 @@ export function pages(site) {
     const [hits, cited, rest, others] = total;
     const audit = (label, items) => `<details class="trace-list"><summary>${label} · ${items.length}개</summary><ul>${items.map(r =>
       `<li>${r.date} 주 · ${h(r.model)} · ${r.cited ? '인용' : '미인용'} · ${r.values.length ? h(r.values.join(', ')) : 'dB 표기 없음'}</li>`).join('')}</ul></details>`;
+    const challenge = x.omit.choices.length < 2 ? '' : `<article class="trace-box" id="one-link">
+      <h3>어느 글을 빼면 숫자가 사라질까요?</h3>
+      <p>이 질문의 답 ${records.length}개에 달린 출처 ${x.omit.distinct}개를 하나씩 빼 봤습니다. ${BEDROOM}dB 미만을 적은 답 ${x.n}개가 공통으로 인용한 출처는 <strong>${x.omit.common}개</strong>예요.</p>
+      <p class="small">인용이 잦은 글부터 골라 보세요. 누른 글을 인용한 답을 모두 빼고 다시 셉니다.</p>
+      ${x.omit.choices.map(c => `<details class="trace-list" name="omit-source">
+        <summary style="min-height:44px">${h(c.title || new URL(c.url).hostname)} · ${c.excluded}개 제외</summary>
+        <p><strong>${x.n}건 → ${c.low}건</strong> · AI ${x.models.length}곳 → ${c.models}곳 · ${x.weeks.length}주 → ${c.weeks}주</p>
+        <p>남은 답 ${c.remaining}개 중 ${c.low}개에서 ${BEDROOM}dB 미만이 나왔습니다. ${link(c.url,'인용한 글 열기')}</p>
+      </details>`).join('')}
+      <p class="small">답 하나에 출처가 여럿일 수 있어요. 같은 글을 인용했다는 사실만으로 그 글에서 수치를 가져왔다거나 실제로 조용하다고 단정할 수 없어요. 구매 전에는 측정 위치와 운전 조건을 확인하세요.</p>
+      <p class="src">출처: ${link(`${GR}/q/${enc(x.slug)}`, 'GenRank.com 질문과 답')}</p>
+    </article>`;
     const walkthrough = `<div class="trace-box" id="compare">
       <p class="small">GenRank.com API · 같은 질문에 대한 ${records.length}개 답</p>
       <h3>이 글을 인용한 답을 빼면?</h3>
@@ -77,6 +89,7 @@ export function pages(site) {
     return `<section class="ask" id="sources"><div class="in">
     <h2>같은 질문, 다른 출처<br>낮은 소음 수치는 어디에 많을까?</h2>
     <p>“${h(x.question)}”에 달린 답 ${x.of}개를 ${link(x.source.url,'이 글')}의 인용 여부로 나눴습니다. 그중 ${BEDROOM}dB 미만을 언급한 답을 셌습니다.</p>
+    ${challenge}
     ${walkthrough}
     <table style="width:100%;max-width:34em;text-align:center;font-variant-numeric:tabular-nums"><caption class="src">${day(rows[0].date)} 주부터 ${day(rows.at(-1).date)} 주까지 · 해당 답 / 전체 답</caption>
     <thead><tr><th scope="col">측정 주</th><th scope="col">인용함</th><th scope="col">인용 안 함</th></tr></thead>

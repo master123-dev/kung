@@ -27,6 +27,7 @@ const terms = () => box.value.trim().split(/\s+/).map(flat).filter(Boolean);
 function get() {
   tell(slow ? WAIT.slow : WAIT.loading, true);
   return (coming ??= load(`${root}names.json`, () => { slow = true; if (terms().length) tell(WAIT.slow, true); }).then((d) => { 
+    if (Array.isArray(d?.names) && !d.names.length) throw Object.assign(new Error('빈 이름 목록'), { why: 'empty' });
     if (!Array.isArray(d?.names) || !d.names.every(n => typeof n?.n === 'string' && typeof n.s === 'string' && n.s.length && typeof n.l === 'string')) {
       throw Object.assign(new Error('이름 자료 형식 오류'), { why: 'network' });
     }
@@ -40,10 +41,13 @@ function row(n) {
   li.append(' ', el('a', `GenRank.com, ${weekName(n.l)}`, { className: 'gr', href: `https://www.genrank.com/ko-kr/e/${encodeURIComponent(n.s)}`, rel: 'noopener' }));
   return li;
 }
+let revision = 0;
 async function find() {
+  const ticket = ++revision;
   more.hidden = true; matches = []; shown = 0;
   const words = terms(); if (!words.length) { say.classList.remove('busy'); say.innerHTML = intro; list.replaceChildren(); return; }
-  if (!data) try { await get(); } catch (e) { if (!terms().length) return; list.replaceChildren(); return failed(say, e, find); }
+  if (!data) try { await get(); } catch (e) { if (ticket !== revision || !terms().length) return; list.replaceChildren(); return failed(say, e, find); }
+  if (ticket !== revision) return;
   const now = terms();
   if (!now.length) return;
   matches = data.names.filter((n) => now.every((w) => n.f.includes(w))).sort((a, b) => Boolean(b.a) - Boolean(a.a) || Boolean(b.q) - Boolean(a.q));
