@@ -71,3 +71,12 @@ export function pretend({ walk, move }, share, other = true) {
 }
 // 박자가 조금씩 흔들리는 열 번. 화면에 넣을 보기 그림에 쓴다
 export const beat = (from, gap, n = 10) => Array.from({ length: n }, (_, i) => Math.round(from + i * gap + Math.sin(i * 7.3) * gap * 0.08));
+
+// 두 상황에 같은 열 번을 쓴다. 시각 차이를 아는 두 폰의 예시로만 쓰고, 실측과 합치지 않는다.
+export function matExample(k, ratio) {
+  const gap = { run: 420, pedal: 650, drop: 1700, jump: 1050 }[k];
+  const walk = beat(1.8e12, 560);
+  const own = { k, walk, move: beat(walk.at(-1) + 3600, gap), about: 70 };
+  const base = pretend(own, 0.7);
+  return { own, base, before: match(own, base).move, after: pretend(own, 0.2, false), ratio };
+}

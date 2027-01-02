@@ -554,10 +554,19 @@ footer a{display:inline-block;padding:6px 0}
 footer nav{margin-bottom:8px}
 footer nav a{padding:0}
 /* 다른 쪽으로 가는 길 */
+.browse{margin-left:auto;gap:clamp(6px,3vw,24px)}
+.browse a{display:inline-block;min-width:44px;text-align:center;font-size:15px}
+.follow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:16px 0;max-width:520px}
+.follow button{font-size:16px;padding:9px 12px;line-height:1.5;min-height:46px;max-width:100%;border:1px solid var(--moon)}
+.follow #compare-mat,.follow:not([data-example]) #measure-next{background:var(--lamp);color:var(--ink);border-color:var(--lamp)}
+.follow p{width:100%;margin:0 0 4px;color:var(--lamp);font-size:16px}
 .routes{background:var(--ink);color:var(--paper)}
 .routes .in{padding-top:14px}
-.routes .in,.routes .in>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 14px}
-.routes a{display:inline-flex;align-items:center;min-height:44px;font-size:15px}
+.routes .in>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:0 22px;padding:4px 0 18px}
+.routes a{display:flex;align-items:center;min-height:44px;font-size:16px}
+.routes .in>div a{border-top:1px solid #786e60;gap:12px;line-height:1.5;padding:10px 0}
+.routes small{font-size:14px;flex-shrink:0;color:var(--lamp)}
+.routes :focus-visible{outline-color:var(--lamp)}
 .routes .in>a{color:var(--lamp)}
 .routes+footer,.says+.routes{border-top:0}
 .says ul{margin:0;padding-left:1.2em;max-width:42em}
