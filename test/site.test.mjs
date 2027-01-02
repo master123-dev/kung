@@ -87,7 +87,9 @@ test('상단에서 이름·질문·카테고리 원문 쪽으로 이동한다. �
     assert.ok(doc?.includes('rel="canonical" href="https://ex.test/k/' + path + '"'), path);
   }
   for (const [, doc] of pages.filter(([, html]) => html.includes('id="house"'))) {
-    const next = doc.split('id="pairs"')[1].split('id="duo"')[0];
+    const next = doc.split('id="out"')[1].split('id="pairs"')[0];
+    assert.match(doc, /id="see-demo" href="#k=(run|pedal|jump|drop)&amp;r=4&amp;heard=8&amp;demo"/);
+    assert.match(next, /id="follow"/);
     for (const id of ['compare-mat', 'measure-next', 'pair-next']) assert.ok(next.includes('id="' + id + '"'), id);
     assert.match(next, /data-cal/);
     assert.match(next, /role="status"/);

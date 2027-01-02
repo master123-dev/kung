@@ -110,7 +110,7 @@ const ownHtml = (own, r, play) => `<p class="pair"><span class="spec"><small>내
 
 // 두 폰이 적은 시각을 맞춘 그림과 말. 아랫집 값이 진짜가 아니면 made 에 그렇게 적는다. 집 안의 컴퓨터가 대신했으면(desk) 아랫집 값으로 남기지 않는다
 function paint(own, low, { loose, made = '', desk = false } = {}) {
-  const r = match(own, low, loose), did = M[own.k].did, v = paired(r, { did, mat: own.mat, was: own.was, desk }); if (!own.mat) bareOn = r.sure ? r.move.on : null;
+  const r = match(own, low, loose), did = M[own.k].did, v = paired(r, { did, mat: own.mat, was: own.was, desk }); if (!example && !own.mat) bareOn = r.sure ? r.move.on : null;
   $('pairs').querySelector('figure').innerHTML = through(r, { did: own.mat ? `매트 위 ${did}` : did, ...(desk ? { desk, who: '이 폰', low: '컴퓨터' } : {}) }); $('p-say').innerHTML = `${made}<strong>${v.head}</strong>`; $('p-more').textContent = v.body;
   if (!made && r.sure) $('half').textContent = much(own, r.move);
   if (seen) { const w = verdict({ ...seen, both: true }); $('say').innerHTML = `<strong>${w.head}</strong>${w.body}`; } // 무엇을 할지는 아랫집 결과가 말한다
@@ -163,7 +163,7 @@ function drawExample(soft) {
   $('r-down').querySelector('b').textContent = r.move.on;
   $('compare-note').textContent = soft
     ? `같은 동작 ${before.all}번 중 시각이 맞은 소리 · 맨바닥 ${before.on}번 → 매트 위 ${r.move.on}번. 비교용 예시이며 매트 성능을 예측한 값이 아닙니다.`
-    : '두 폰의 기록을 겹친 예시입니다. 매트를 깐 경우와 비교해 보세요. 내 기록에는 남지 않습니다.';
+    : '맨바닥 예시입니다. 아래층에서 감지한 8번 중 1번은 시각이 달라 뺐습니다. 두 폰의 시각이 맞아도 소음원을 단정할 수 없습니다. 내 기록에 남지 않습니다.';
   $('compare-mat').textContent = soft ? '맨바닥으로 돌아가기 · 예시' : '매트 전후 비교하기 · 예시';
   example.soft = soft;
   return r;
@@ -200,6 +200,7 @@ function answered() {
 function pick(k, showing) {
   example = null; show('follow', false);
   show('reply', false); show('pairs', false); if (house.dataset.state === 'idle') { stage.stay = false; show('claims', true); }
+  $('see-demo').hash = 'k=' + k + '&r=4&heard=8&demo';
   motion = k; house.dataset.motion = k; first = seen = null; $('tag').textContent = kit.tags[k]; $('tagl').href = kit.tagged[k].url; $('tagl').setAttribute('aria-label', kit.tagged[k].say);
   if (house.dataset.state === 'done') { stage.stay = false; state('idle'); after.close(); show('out', false); show('claims', true); ready(); }
   for (const d of document.querySelectorAll('[data-for]')) d.hidden = d.dataset.for !== k;
@@ -207,6 +208,10 @@ function pick(k, showing) {
 }
 for (const r of house.querySelectorAll('[name=m]')) r.addEventListener('change', () => { if (!job) pick(r.value, true); });
 $('lie').addEventListener('click', () => lie.play(motion, mine));
+$('see-demo').addEventListener('click', (e) => {
+  if (job) { e.preventDefault(); return; }
+  if (location.hash === e.currentTarget.hash) { e.preventDefault(); answered(); }
+});
 $('go').addEventListener('click', () => measure());
 $('try').addEventListener('click', () => measure({ play: true }));
 $('mat').addEventListener('click', () => measure({ on: true, play: practice }));

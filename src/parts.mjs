@@ -89,7 +89,7 @@ const again = (motion, facts, root) => `<div id="past" class="past"><h2>다시 �
 export const house = ({ motion, facts, root, h1, own }) => `<section class="house${own && !own.includes('class="pair"') ? ' wordy' : ''}" id="house" data-motion="${motion}" data-state="idle" data-act="still" data-told><p id="due" class="due" hidden></p>
 <div class="up"><div class="wall"><h1${h1.replace(/<br>/g, '').length > 28 ? ' class="long"' : ''}>${h1}</h1>
 <button id="lie" class="go" type="button">아랫집에 누워 들어 보기</button><p id="tip" class="tip">누르면 폰이 아랫집 천장이 됩니다. 소리를 켜세요.</p>
-<fieldset class="pick"><legend>사려는 기구</legend>${Object.entries(MOTIONS).map(([k, m]) => `<label><input type="radio" name="m" value="${k}"${k === motion ? ' checked' : ''}><span>${m.gear}</span></label>`).join('')}</fieldset></div>
+<fieldset class="pick"><legend>비교할 기구</legend>${Object.entries(MOTIONS).map(([k, m]) => `<label><input type="radio" name="m" value="${k}"${k === motion ? ' checked' : ''}><span>${m.gear}</span></label>`).join('')}</fieldset><a class="see-demo" id="see-demo" href="#k=${motion}&amp;r=4&amp;heard=8&amp;demo">이미 샀다면? 두 집의 매트 전후 비교 예시 →</a></div>
 <p id="live" class="live" aria-live="polite"></p><div class="room">${room.replace('id="tag" x="345" y="142" text-anchor="middle" class="t2">?', `id="tag" x="345" y="142" text-anchor="middle" class="t2">${tagText(motion, facts)}`)}<a id="tagl" class="tagl" href="${h(tagUrl(motion, facts))}" rel="noopener" aria-label="${h(tagSay(motion, facts))}"></a><button id="cal" class="cal" type="button" aria-haspopup="dialog" aria-label="물건 받는 날 적어 두기. 반품 마지막 날까지 남은 날을 날마다 보여 줍니다">${sheet}</button></div></div>
 <div class="slab">${trace}<div id="deck" class="deck"><button id="go" class="go two" type="button">폰을 바닥에 놓고 우리 집 재기</button><button id="try" class="go two" type="button" hidden>스페이스바로 연습해 보기</button><button id="stop" class="stop" type="button" hidden>그만두기</button><p id="note" class="note">1분이면 됩니다. 녹음하지 않습니다.</p><button id="outside" class="plain" type="button" hidden>크롬이나 사파리에서 열기</button>
 <div id="poster" class="poster" hidden><div id="qr"></div><p>폰으로 찍으면<br>바로 잴 수 있습니다</p><a href="${root}listen/">이 컴퓨터는 아랫집 폰으로 쓰기</a></div></div></div>
@@ -98,7 +98,6 @@ export const house = ({ motion, facts, root, h1, own }) => `<section class="hous
 <div id="reply" hidden><p class="pair"><span id="r-up" class="spec"><small>우리 집, 내 걸음의</small><b></b><i>배</i></span><span id="r-down" class="ai"><small>아랫집 폰에, 1분 동안</small><b></b><i>번 들림</i></span></p><p id="r-say" class="tell"></p></div>
 <p id="count" class="count" hidden><span><b>0</b>번째 쿵</span><span id="lower" class="lower" hidden>아랫집 폰<i>0</i>번 들음</span></p>
 <div id="out" class="out" hidden><p id="big" class="big"></p><p id="say" class="say"></p><p id="half" class="half"></p><p id="said" class="saidby"></p></div>
-<div id="pairs" class="pairs" hidden><p id="p-say" class="tell met"></p><figure class="fall"></figure><p id="p-more" class="tell"></p></div>
 <div id="follow" class="follow" role="group" aria-label="결과에서 이어하기" hidden>
 <p id="compare-note" role="status" hidden></p>
 <button id="compare-mat" type="button" hidden>매트 전후 비교하기 · 예시</button>
@@ -106,6 +105,7 @@ export const house = ({ motion, facts, root, h1, own }) => `<section class="hous
 <button id="pair-next" type="button">아랫집 폰 연결하기</button>
 <button type="button" data-cal aria-haspopup="dialog">받은 날 등록하기</button>
 </div>
+<div id="pairs" class="pairs" hidden><p id="p-say" class="tell met"></p><figure class="fall"></figure><p id="p-more" class="tell"></p></div>
 </div>${again(motion, facts, root)}</div></section>
 <div id="duo" class="duo" role="status" hidden><p id="duo-say"></p><button id="duo-go" type="button" hidden>지금 재기</button><button id="duo-off" class="plain" type="button">그만 잇기</button></div>
 <div id="then"></div>
@@ -192,7 +192,7 @@ ${ruler({ cmp, dots, checked }, root)}<p class="lead after-ruler">다나와에�
 }
 
 // 폰 두 대로 재기
-export const both = (root) => `<section class="twin" id="twin"><figure>${twin}<figcaption class="key">${twinKey}</figcaption></figure><div class="in"><h2>아랫집 폰도 같이 켜 보세요</h2><p>주소를 보내면 두 집 폰이 바로 이어집니다. 윗집이 걷고 뛰는 동안 아랫집 폰이 쿵 소리가 난 때를 적고, 다 재면 두 폰의 시각을 하나씩 맞춥니다. 그래서 문 닫는 소리나 다른 집 소리는 빼고, <strong>우리 집이 낸 쿵이 몇 번 바닥을 지나갔는지</strong>만 셉니다. 앱도 가입도 없습니다.</p><p class="small">그림 속 값은 보기입니다. <a href="${root}#k=run&amp;r=4&amp;heard=8&amp;demo">결과 화면으로 보기</a></p><div class="acts"><button id="invite" class="btn" type="button">아랫집에 주소 보내기</button><a id="peek" class="plain" href="${root}listen/">아랫집 폰 화면 보기</a></div></div></section>`;
+export const both = (root) => `<section class="twin" id="twin"><figure>${twin}<figcaption class="key">${twinKey}</figcaption></figure><div class="in"><h2>아랫집 폰도 같이 켜 보세요</h2><p>이웃이 동의하면 연결 주소를 보내세요. 윗집이 열 번 움직이는 동안 아래층 폰이 쿵 소리를 감지한 시각을 적습니다. <strong>두 폰에서 시각이 맞은 횟수</strong>만 세고, 어긋난 소리는 따로 표시합니다. 동시에 난 다른 소리도 잡힐 수 있어 소음원을 증명할 수는 없습니다. 앱도 가입도 없습니다.</p><p class="small">그림 속 값은 보기입니다. <a href="${root}#k=run&amp;r=4&amp;heard=8&amp;demo">결과 화면으로 보기</a></p><div class="acts"><button id="invite" class="btn" type="button">아랫집에 주소 보내기</button><a id="peek" class="plain" href="${root}listen/">아랫집 폰 화면 보기</a></div></div></section>`;
 
 export const finder = (root, n, weeks) => `<section class="find" id="find"><div class="in"><h2>사려는 제품이 정해졌다면</h2><form id="ff" role="search"><label for="q">AI가 그 제품에 적은 소음 찾기</label><div class="line"><input id="q" type="search" placeholder="예: 이고진 U3" autocomplete="off" enterkeyhint="search"><button type="submit">찾기</button></div></form><p id="fs" class="fs" role="status">${weeks}주 동안 ${link(`${GR}/c/products-sports-fitness`, 'GenRank.com의 AI 답')}에 나온 이름 ${n}개에서 찾습니다. <a href="${root}c/products-sports-fitness/">이름 모두 보기</a></p><ul id="fr" class="names"></ul></div></section>`;
 

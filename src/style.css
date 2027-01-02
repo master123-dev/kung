@@ -108,7 +108,7 @@ legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50
 
 /* 콘크리트 바닥 */
 .slab{position:relative;padding:4px var(--side) 12px;background:var(--slab) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='70'%3E%3Cg fill='%238d8679'%3E%3Ccircle cx='9' cy='14' r='2.500'/%3E%3Ccircle cx='48' cy='6' r='1.500'/%3E%3Ccircle cx='77' cy='25' r='3'/%3E%3Ccircle cx='31' cy='40' r='2'/%3E%3Ccircle cx='106' cy='52' r='2.500'/%3E%3Ccircle cx='62' cy='58' r='1.500'/%3E%3Ccircle cx='14' cy='62' r='1.500'/%3E%3Ccircle cx='110' cy='11' r='1.500'/%3E%3C/g%3E%3C/svg%3E");border-bottom:5px solid var(--slab-d)}
-.strip{display:block;position:relative;width:100vw;margin-left:calc(50% - 50vw);height:42px}
+.strip{display:block;position:relative;width:calc(100% + 2 * var(--side));margin-left:calc(-1 * var(--side));height:42px}
 .zero{stroke:var(--slab-d);stroke-width:1.500;stroke-dasharray:3 6;vector-effect:non-scaling-stroke}
 .trace{fill:none;stroke:var(--red);stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 button{font:inherit;color:inherit;background:none;border:2px solid currentColor;padding:9px 16px;min-height:var(--tap);cursor:pointer;border-radius:0}
@@ -554,6 +554,20 @@ footer a{display:inline-block;padding:6px 0}
 footer nav{margin-bottom:8px}
 footer nav a{padding:0}
 /* 다른 쪽으로 가는 길 */
+.room{max-width:100%}
+.see-demo{display:inline-flex;align-items:center;min-height:44px;font-size:15px;line-height:1.45;padding:6px 0}
+#reply .pair{gap:12px;flex-wrap:wrap;align-items:flex-end}
+#reply .pair span{max-width:100%}
+#reply .pair small{white-space:normal}
+@media(max-width:380px){
+ #reply .pair span{flex:1 1 110px;min-width:0}
+ #reply .pair b{font-size:42px}
+ #reply .pair i{font-size:19px}
+ #reply .pair small{font-size:14px}
+ #reply .pair span:only-child{flex-basis:100%}
+ .pick span{font-size:14px;padding:0 2px}
+ .see-demo{font-size:14px}
+}
 .browse{margin-left:auto;gap:clamp(6px,3vw,24px)}
 .browse a{display:inline-block;min-width:44px;text-align:center;font-size:15px}
 .follow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:16px 0;max-width:520px}
