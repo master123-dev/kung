@@ -53,7 +53,7 @@ const NAV = [['noise/', 'AI 출처 비교'], ['c/products-sports-fitness/', '이
 const script = (f) => `<script type="module" src="${root}${f}?v=${stamp}"></script>`;
 const ways = (path) => `<nav aria-label="쪽">${NAV.map(([p, t]) => `<a href="${root}${p}"${path === p ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
 // 듣고 재는 쪽(app)은 로고와 제목 다음에 바로 빨간 단추가 온다. 다른 쪽으로 가는 길은 맨 아래에 두고, 눌러야 나오는 것(tail)은 맨 끝에 둔다
-const page = ({ path, title, desc, body, tail = '', og, app, find, listen }) => {
+const page = ({ path, title, desc, body, tail = '', og, app, find, listen, browse = '' }) => {
   const url = `${ORIGIN}${root}${path}`;
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${h(title)}</title><meta name="description" content="${h(desc)}"><link rel="canonical" href="${url}">
@@ -64,7 +64,7 @@ const page = ({ path, title, desc, body, tail = '', og, app, find, listen }) => 
 ${firstCss}
 </style>
 <link rel="stylesheet" href="${root}style.css?v=${stamp}"></head><body data-root="${root}" data-relay="${relay}">
-<header><a class="logo" href="${root}">쿵</a>${app ? '' : ways(path)}</header>
+<header><a class="logo" href="${root}">쿵</a>${app ? browse : ways(path)}</header>
 <p id="notice" class="notice" role="status" data-level="${first.level}"${first.level === 'ok' ? ' hidden></p>' : `>${h(first.text)}</p>`}
 <main>${body}</main>
 <footer><div class="in">${app ? ways(path) : ''}<p id="fresh">${h(first.text)}</p><p>출처: GenRank.com (<a href="${GR}/c/${week.category}" rel="noopener">홈트레이닝 및 피트니스 기구</a>, ${day(weeks[0].week_start)} 주부터 ${day(week.week_start)} 주까지 측정). 제품 사양은 다나와에서 ${day(checked.on)}에 확인했습니다.</p><p><a href="https://github.com/master123-dev/kung" rel="noopener">코드와 세는 방법</a></p></div></footer>

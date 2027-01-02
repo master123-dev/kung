@@ -4,6 +4,16 @@
 
 홈트 기구를 사려고 AI에게 물으면 "층간 소음 걱정 없이"라는 답이 돌아옵니다. 쿵의 빨간 단추를 누르면 화면이 밤 11시 아랫집 천장으로 바뀝니다. 목소리가 그 AI 답을 읽는 동안 위에서 뛰는 발이 천장을 치고, 전등이 흔들리고, 참다 못한 이웃이 불을 켭니다. 15초면 끝나고 읽을 설명도, 마이크도, 가입도 없습니다.
 
+## 아랫집에서 들린 여덟 번, 전부 우리 집 소리일까요?
+
+기구를 이미 들인 두 집이 매트를 깔기 전후에 **같은 동작 열 번**을 비교합니다. 먼저 [두 폰 결과 예시][demo]를 열고 **매트 전후 비교하기 · 예시**를 누르세요. 가입도 마이크도 필요 없습니다.
+
+1. 위층이 열 번 움직이는 동안 아래층 폰이 소리 여덟 번을 잡습니다. 동작 시각과 맞지 않는 한 번을 따로 표시해 일곱 번만 셉니다.
+2. 매트 위에서 같은 동작을 했다고 가정한 화면에서는 두 번이 겹칩니다. 맨바닥과 매트 위를 오가며 어느 동작과 겹쳤는지 살펴보세요. 기기에 저장되지 않는 예시이며 실제 매트 성능을 예측하거나 소음의 출처를 증명하지 않습니다.
+3. 직접 해 보려면 결과에서 폰으로 재거나 PC의 QR을 찍으세요. 이웃이 동의하면 아래층 폰과 연결해 보고, 같은 자리에 폰을 둔 채 매트를 깔고 다시 잴 수 있습니다. **받은 날 등록하기**로 판매처에 문의할 날짜도 챙기세요. 반품 가능 여부는 판매처에서 확인하세요.
+
+첫 화면 상단에서 검색어 없이 바로 열립니다. [브랜드 · 이고진](https://master123-dev.github.io/kung/e/이고진/) · [질문 · 실내 자전거 추천](https://master123-dev.github.io/kung/q/sports-fitness-best-general-2/) · [카테고리 · 홈트 기구](https://master123-dev.github.io/kung/c/products-sports-fitness/). [제품 · 엑사이더 ES370](https://master123-dev.github.io/kung/e/엑사이더-es370/)은 두 집 그림 아래에서 찾을 수 있습니다.
+
 ![폰 화면 네 장: 제목 바로 밑에 빨간 단추가 있는 첫 화면, 천장에 발자국과 쿵이 찍히고 이웃이 불을 켠 장면, 소음을 말한 답 72개 가운데 20개만 이 소리도 알렸다는 끝 화면, 우리 집에서 잰 4.1배로 다시 들은 뒤](docs/ceiling.png)
 
 ## AI 답을 쌓아 봐야 보이는 것
@@ -340,7 +350,7 @@ GitHub Actions([`site.yml`](.github/workflows/site.yml), `cron: '20 1 * * *'`)�
 | `test/phone.mjs` `test/thump.mjs` `test/pair.mjs` | 진짜 브라우저로 배치, 재는 값, 폰 두 대를 처음부터 끝까지(playwright 필요) |
 | `test/live.mjs` | 떠 있는 중계가 두 폰을 이어 주는지 |
 
-코드와 문구, 코드로 그린 SVG 그림은 Claude Code와 ChatGPT(Codex)의 도움으로 만들었습니다. Codex로 출처를 하나씩 제외하는 비교와 검색 오류 복구를 구현하고 테스트를 추가했습니다. 이미지 생성 도구는 쓰지 않았습니다. QR은 qrcode-generator(MIT), 공유 그림은 resvg-js(MPL-2.0), 글꼴은 Black Han Sans와 Gowun Dodum(OFL), 천장에서 읽는 목소리는 Supertonic 3(코드 MIT, 모델 BigScience OpenRAIL-M)으로 만든 기계 목소리입니다.
+코드와 문구, 코드로 그린 SVG 그림은 Claude Code와 ChatGPT(Codex)의 도움으로 만들었습니다. Codex로 출처를 하나씩 제외하는 비교, 검색 오류 복구, 자료 바로가기, 결과에서 이어지는 측정과 매트 전후 예시를 구현하고 테스트와 설명을 보완했습니다. 이미지 생성 도구는 쓰지 않았습니다. QR은 qrcode-generator(MIT), 공유 그림은 resvg-js(MPL-2.0), 글꼴은 Black Han Sans와 Gowun Dodum(OFL), 천장에서 읽는 목소리는 Supertonic 3(코드 MIT, 모델 BigScience OpenRAIL-M)으로 만든 기계 목소리입니다.
 
 출처: GenRank.com
 

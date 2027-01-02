@@ -99,6 +99,13 @@ export const house = ({ motion, facts, root, h1, own }) => `<section class="hous
 <p id="count" class="count" hidden><span><b>0</b>번째 쿵</span><span id="lower" class="lower" hidden>아랫집 폰<i>0</i>번 들음</span></p>
 <div id="out" class="out" hidden><p id="big" class="big"></p><p id="say" class="say"></p><p id="half" class="half"></p><p id="said" class="saidby"></p></div>
 <div id="pairs" class="pairs" hidden><p id="p-say" class="tell met"></p><figure class="fall"></figure><p id="p-more" class="tell"></p></div>
+<div id="follow" class="follow" role="group" aria-label="결과에서 이어하기" hidden>
+<p id="compare-note" role="status" hidden></p>
+<button id="compare-mat" type="button" hidden>매트 전후 비교하기 · 예시</button>
+<button id="measure-next" type="button">같은 기구로 다시 재기</button>
+<button id="pair-next" type="button">아랫집 폰 연결하기</button>
+<button type="button" data-cal aria-haspopup="dialog">받은 날 등록하기</button>
+</div>
 </div>${again(motion, facts, root)}</div></section>
 <div id="duo" class="duo" role="status" hidden><p id="duo-say"></p><button id="duo-go" type="button" hidden>지금 재기</button><button id="duo-off" class="plain" type="button">그만 잇기</button></div>
 <div id="then"></div>

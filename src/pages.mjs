@@ -109,19 +109,25 @@ ${told.length ? `<ul class="names wide">${told.slice(0, few).map((n) => nameRow(
 
   const listed = (k, on) => `<div data-for="${k}"${on ? '' : ' hidden'}>${qs.filter((q) => q.motion === k).map((q) => asked(q, 5)).join('')}</div>`;
   const featured = all.find(n => n.slugs.includes('엑사이더-es370'));
-  const maker = all.find(n => n.name === '이고진');
+  const maker = all.find(n => n.name === '이고진') ?? all[0];
   const topic = qs.find(v => v.slug === facts.quiet?.slug) ?? qs[0];
+  const routes = [
+    maker && [`e/${enc(maker.slug)}/`, '브랜드', maker.name],
+    topic && [`q/${enc(topic.slug)}/`, '질문', topic.text],
+    [`c/${CAT}/`, '카테고리', '홈트 기구'],
+  ].filter(Boolean);
+  // 소리를 켜거나 검색어를 넣지 않아도 각 자료의 첫 HTML로 바로 간다.
+  const browse = `<nav class="browse" aria-label="쿵에서 찾아보기">${routes.map(([path, label, name]) =>
+    `<a href="${root}${path}" aria-label="${label} · ${h(name)}">${label}</a>`).join('')}</nav>`;
   const entry = `<div class="routes"><div class="in">
     <a href="${root}noise/${facts.quiet?.source?.url ? '#sources' : ''}">AI 답 ${facts.total}개 분석 · 소음 수치의 근거 보기 →</a>
     <div>${[
       featured && [`e/${enc(featured.slug)}/`, '제품', featured.name],
-      maker && [`e/${enc(maker.slug)}/`, '브랜드', maker.name],
-      topic && [`q/${enc(topic.slug)}/`, '질문', topic.text],
-      [`c/${CAT}/`, '카테고리', '홈트 기구'],
-    ].filter(Boolean).map(([path,label,name]) => `<a href="${root}${path}" aria-label="${label} · ${h(name)}">${label}</a>`).join('')}</div>
+      ...routes,
+    ].filter(Boolean).map(([path,label,name]) => `<a href="${root}${path}" aria-label="${label} · ${h(name)}"><small>${label}</small>${h(name)}</a>`).join('')}</div>
   </div></div>`;
   add({ path: '', og: { k: 'home', a: 'AI는 조용하다는데,', b: '아랫집도 그럴까', roof: facts.by.run && [facts.by.run.noise, facts.by.run.step] }, title: '쿵: AI는 조용하다는데, 아랫집도 그럴까', desc: '누르면 폰이 아랫집 천장이 됩니다. AI가 층간소음 걱정 없다고 적은 러닝머신을 아래층 침대에서 먼저 들어 보세요. 우리 집 바닥이 얼마나 울리는지, 뛴 열 번 가운데 몇 번이 아랫집에 들리는지도 폰으로 잽니다.',
-    app: true, find: true, tail: folded('run', null, `<div data-to="lists">${Object.keys(MOTIONS).filter((k) => k !== 'run').map((k) => listed(k)).join('')}</div>`), body: tool('run', 'AI는 조용하다는데,<br>아랫집도 그럴까') + both(root) + board(facts, root) + find + `<div id="lists">${listed('run', true)}</div>` + limits + broken + entry });
+    app: true, browse, find: true, tail: folded('run', null, `<div data-to="lists">${Object.keys(MOTIONS).filter((k) => k !== 'run').map((k) => listed(k)).join('')}</div>`), body: tool('run', 'AI는 조용하다는데,<br>아랫집도 그럴까') + entry + both(root) + board(facts, root) + find + `<div id="lists">${listed('run', true)}</div>` + limits + broken });
 
   for (const [k, m] of Object.entries(MOTIONS)) add({ path: `${m.path}/`, og: { k, a: m.h1.split('<br>')[0], b: m.h1.split('<br>')[1], c: null }, title: `${m.title} | 쿵`, desc: `폰을 바닥에 놓고 ${josa(m.act, '을', '를')} 열 번 하면 내 걸음의 몇 배로 울리는지 나옵니다. AI가 추천한 ${m.thing} 이름과 답에 적힌 소음 이야기도 봅니다.`,
     app: true, find: true, tail: folded(k), body: tool(k, m.h1) + qs.filter((q) => q.motion === k).map((q) => asked(q, 24)).join('') + both(root) + find + limits });

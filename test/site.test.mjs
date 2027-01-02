@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { serve, WEEKS } from './mock-api.mjs';
 import { describe as say } from '../src/state.mjs';
+import { matExample, match } from '../src/pair.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const run = (file, cwd, env, ...args) => new Promise((ok) => execFile(process.execPath, [join(ROOT, file), ...args], { cwd, env: { ...process.env, CI: '', GENRANK_API_KEY: 'test-key', FETCH_GAP: '0', ...env } }, (e, out, err) => ok({ code: e?.code ?? 0, out: out + err })));
@@ -74,4 +75,31 @@ test('첫 화면의 첫 HTML은 제목 다음이 바로 누를 단추이고, 다
   const fold = body.indexOf('<template id="later">'); assert.ok(fold > 0);
   for (const k of ['pedal', 'drop', 'jump']) assert.ok(body.indexOf(`class="claim" data-for="${k}"`) > fold, k);
   for (const box of body.slice(fold, body.indexOf('</template>', fold)).match(/data-to="[^"]+"/g)) assert.ok(body.slice(0, fold).includes(`id="${box.slice(9, -1)}"`) || body.includes(`id="${box.slice(9, -1)}"`), box);
+});
+
+test('상단에서 이름·질문·카테고리 원문 쪽으로 이동한다. 각각 해시 없는 독립 문서다', () => {
+  const home = pages.find(([f]) => f === 'index.html')[1];
+  const header = home.match(/<header>([\s\S]+?)<\/header>/)[1];
+  for (const [kind, label] of [['e','브랜드'], ['q','질문'], ['c','카테고리']]) {
+    const path = header.match(new RegExp('href="/k/(' + kind + '/[^"#?]+/)" aria-label="' + label + ' ·'))?.[1];
+    assert.ok(path, label);
+    const doc = pages.find(([f]) => f === decodeURIComponent(path) + 'index.html')?.[1];
+    assert.ok(doc?.includes('rel="canonical" href="https://ex.test/k/' + path + '"'), path);
+  }
+  for (const [, doc] of pages.filter(([, html]) => html.includes('id="house"'))) {
+    const next = doc.split('id="pairs"')[1].split('id="duo"')[0];
+    for (const id of ['compare-mat', 'measure-next', 'pair-next']) assert.ok(next.includes('id="' + id + '"'), id);
+    assert.match(next, /data-cal/);
+    assert.match(next, /role="status"/);
+  }
+});
+
+test('예시의 매트 전후는 네 운동 모두 같은 열 번으로 계산하고, 무관한 소리를 뺀다', () => {
+  for (const k of ['run','pedal','drop','jump']) {
+    const {own, base, before, after} = matExample(k, 4);
+    const a = match(own, base), b = match(own, after);
+    assert.deepEqual([a.sure, b.sure, a.move.all, b.move.all, before.on, b.move.on, a.other.length], [true,true,10,10,7,2,1]);
+    assert.deepEqual(b.move.at.map(x => x.t), a.move.at.map(x => x.t));
+    assert.deepEqual(match(own, base).move, before);
+  }
 });
